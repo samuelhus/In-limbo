@@ -158,7 +158,6 @@ const isLoggedIn = user && typeof user === 'object';
 
   return (
     <div className="min-h-[calc(100vh-4rem)]" data-testid="landing-page">
-      <MoveNoticeBanner />
 
       {/* HERO */}
       <section ref={heroRef} className="relative overflow-hidden border-b border-border">
