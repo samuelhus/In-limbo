@@ -11,6 +11,11 @@ MongoDB (`backend/`), frontend is Create React App via craco (`frontend/`). All 
 and user-facing copy are in Dutch (with French as a secondary UI language via i18next) — match that convention
 in new code.
 
+`firmware/ledscherm/` is a self-contained Arduino IDE sketch (ESP32) for a physical LED info panel that
+polls the public `/api/impact/platform/ytd` endpoint — it's not part of the backend/frontend build or test
+commands below, has its own README and PRD (`prd/PRD_ledscherm.md`), and firmware code comments are in English
+per embedded convention (see that README for why it lives in this monorepo rather than a separate repo).
+
 ## Commands
 
 ### Backend (`backend/`)
