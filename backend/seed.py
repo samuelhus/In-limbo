@@ -4,8 +4,8 @@ import os
 import uuid
 import typing
 from datetime import datetime, timezone, timedelta
-from auth import hash_password
-from deps import KIOSK_EMAIL
+from auth import hash_password, verify_password
+from deps import KIOSK_EMAIL, log
 from models import OrgCategory
 
 VALID_ORG_CATEGORIES = set(typing.get_args(OrgCategory)) - {""}
@@ -40,7 +40,22 @@ def _assert_valid_categories(orgs: list[dict]) -> None:
 
 async def seed(db) -> None:
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@inlimbo.be")
-    admin_password = os.environ.get("ADMIN_PASSWORD", "Admin123!")
+    is_production = os.environ.get("ENVIRONMENT", "").strip().lower() in ("production", "prod")
+
+    # In productie bestaat er géén default wachtwoord: zonder ADMIN_PASSWORD
+    # weigert de app op te starten (fail-fast). Anders zou seed.py bij elke
+    # boot een voorspelbaar admin-wachtwoord (terug)zetten — een achterdeur.
+    # In dev/test blijft de default bestaan, zodat de integratietests (die
+    # inloggen met admin@inlimbo.be / Admin123!) ongewijzigd blijven werken.
+    admin_password = os.environ.get("ADMIN_PASSWORD")
+    if admin_password is None:
+        if is_production:
+            raise RuntimeError(
+                "ADMIN_PASSWORD is niet gezet — seed.py weigert op te starten in "
+                "productie. Zet ADMIN_EMAIL en ADMIN_PASSWORD in het .env-bestand "
+                "van de server (zie .env.example)."
+            )
+        admin_password = "Admin123!"  # dev/test-default; kan niet in productie
 
     # 1. Admin -----------------------------------------------------------
     admin = await db.users.find_one({"email": admin_email})
@@ -61,12 +76,29 @@ async def seed(db) -> None:
             "createdAt": _iso_now(),
         })
     else:
-        # Update password if it has changed
-        from auth import verify_password
-        if not verify_password(admin_password, admin["passwordHash"]):
+        # Enkel syncen als het opgeslagen wachtwoord (nog) het bekende default
+        # is — eenmalige veiligheidsrotatie voor bestaande deployments die op
+        # Admin123! stonden. Zodra een admin het wachtwoord via de app veranderd
+        # heeft, wordt het hier NOOIT meer aangeraakt: het oude gedrag (forceer-
+        # reset naar de env/default bij elke boot) maakte elke wachtwoordwijziging
+        # tijdelijk en was daarmee een persistente achterdeur. Noodgeval (wachtwoord
+        # kwijt)? Gebruik scripts/reset_admin_password.py via docker compose exec.
+        if verify_password(admin_password, admin["passwordHash"]):
+            pass  # env/wachtwoord is in sync
+        elif verify_password("Admin123!", admin["passwordHash"]):
             await db.users.update_one(
                 {"email": admin_email},
                 {"$set": {"passwordHash": hash_password(admin_password)}},
+            )
+            log.warning(
+                "seed: admin-wachtwoord van %s was nog het bekende default — "
+                "eenmalig ge-rotateerd naar ADMIN_PASSWORD.", admin_email,
+            )
+        else:
+            log.warning(
+                "seed: ADMIN_PASSWORD komt niet overeen met het opgeslagen "
+                "wachtwoord van %s — wordt NIET overschreven. Wachtwoord kwijt? "
+                "Gebruik scripts/reset_admin_password.py.", admin_email,
             )
 
     # 1b. Kiosk-account ---------------------------------------------------
@@ -74,17 +106,24 @@ async def seed(db) -> None:
     # routes/auth.py::kiosk_login, opgezocht via het gedeelde KIOSK_EMAIL uit
     # deps.py) — los van de anonieme "kiosk-modus"-laag (il_kiosk_mode,
     # PRD_kiosk_modus.md). Draait, net als het admin-account hierboven,
-    # altijd (ongeacht SEED_TEST_DATA) zodat dit account op elke omgeving
-    # beschikbaar is. Het wachtwoord wordt hier enkel gezet voor schema-
-    # consistentie — de kiosk-login-route gebruikt het niet, ze logt
-    # rechtstreeks in op basis van KIOSK_EMAIL.
-    kiosk_password = os.environ.get("KIOSK_PASSWORD", "Kiosk123!")
+    # altijd (ongeacht SEED_TEST_DATA).
+    #
+    # Het wachtwoord van dit account wordt NOOIT gebruikt: kiosk-login gaat
+    # rechtstreeks op basis van KIOSK_EMAIL. Daarom wordt het default
+    # ("Kiosk123!") bewust onbruikbaar gemaakt ("!" kan nooit matchen met
+    # verify_password), zodat niemand via de gewone /auth/login met een
+    # bekend wachtwoord een kiosk-sessie kan nemen. Zet enkel een
+    # KIOSK_PASSWORD als je bewust een bruikbaar wachtwoord op dit
+    # systeemaccount wilt (af te raden).
+    kiosk_password = os.environ.get("KIOSK_PASSWORD")
     kiosk_user = await db.users.find_one({"email": KIOSK_EMAIL})
     if kiosk_user is None:
         await db.users.insert_one({
             "id": str(uuid.uuid4()),
             "email": KIOSK_EMAIL,
-            "passwordHash": hash_password(kiosk_password),
+            # Onbruikbaar wachtwoord: kiosk-login gebruikt het niet, en zo kan
+            # dit systeemaccount ook niet via /auth/login binnengekomen worden.
+            "passwordHash": hash_password(kiosk_password) if kiosk_password else "!",
             "firstName": "Kiosk",
             "lastName": None,
             "phone": None,
@@ -96,11 +135,23 @@ async def seed(db) -> None:
             "createdAt": _iso_now(),
         })
     else:
-        from auth import verify_password
-        if not verify_password(kiosk_password, kiosk_user["passwordHash"]):
+        if verify_password("Kiosk123!", kiosk_user["passwordHash"]):
+            # Bestaand account met nog het bekende default: eenmalig onbruikbaar
+            # maken (of zetten naar een expliciet gezette KIOSK_PASSWORD).
+            new_hash = hash_password(kiosk_password) if kiosk_password else "!"
             await db.users.update_one(
                 {"email": KIOSK_EMAIL},
-                {"$set": {"passwordHash": hash_password(kiosk_password)}},
+                {"$set": {"passwordHash": new_hash}},
+            )
+            log.warning(
+                "seed: kiosk-account had nog het bekende default-wachtwoord "
+                "(Kiosk123!) — eenmalig onbruikbaar gemaakt (kiosk-login "
+                "gebruikt het wachtwoord niet)."
+            )
+        elif kiosk_password and not verify_password(kiosk_password, kiosk_user["passwordHash"]):
+            log.warning(
+                "seed: KIOSK_PASSWORD komt niet overeen met het opgeslagen "
+                "wachtwoord van het kiosk-account — wordt NIET overschreven."
             )
 
     # 2. Validated orgs --------------------------------------------------
