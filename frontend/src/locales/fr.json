@@ -89,7 +89,7 @@
     "type_aanbieden": "Je veux offrir du matériel",
     "type_andere": "Autre",
     "photo_required_hint": "Pour les offres de matériel, l'ajout d'au moins une photo est obligatoire pour pouvoir traiter la demande.",
-    "photos_label": "Ajouter des photos (facultatif)",
+    "photos_label": "Ajouter des photos (fortement recommandé)",
     "photos_hint": "Max. 5 photos, chacune max. 10 Mo (jpg, png, webp ou heic).",
     "photos_uploading": "Envoi des photos…",
     "photos_remove": "Supprimer la photo",
