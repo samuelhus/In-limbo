@@ -47,7 +47,9 @@ async def seed(db) -> None:
     # boot een voorspelbaar admin-wachtwoord (terug)zetten — een achterdeur.
     # In dev/test blijft de default bestaan, zodat de integratietests (die
     # inloggen met admin@inlimbo.be / Admin123!) ongewijzigd blijven werken.
-    admin_password = os.environ.get("ADMIN_PASSWORD")
+    # Lege waarde (ADMIN_PASSWORD= in .env) telt als niet gezet, anders zou
+    # een leeg wachtwoord stilweg een admin-account zonder wachtwoord maken.
+    admin_password = os.environ.get("ADMIN_PASSWORD") or None
     if admin_password is None:
         if is_production:
             raise RuntimeError(
