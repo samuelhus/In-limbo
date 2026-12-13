@@ -73,6 +73,74 @@ class TestContact:
         r = api_client.post(f"{API}/contact", json={"name": "", "email": _unique_email("e"), "message": "ok"})
         assert r.status_code == 422
 
+    def test_contact_with_type_and_photos_persists(self, api_client):
+        email = _unique_email("photos")
+        photos = [f"https://res.cloudinary.com/demo/image/upload/v1/in-limbo/contact/{i}.jpg" for i in range(2)]
+        payload = {
+            "name": "Test User", "email": email, "message": "Ik wil dit aanbieden.",
+            "type": "aanbieden", "photos": photos,
+        }
+        r = api_client.post(f"{API}/contact", json=payload)
+        assert r.status_code == 200, r.text
+
+        async def check():
+            db, client = _db()
+            try:
+                return await db.contact_messages.find_one({"email": email.lower()})
+            finally:
+                client.close()
+
+        doc = asyncio.run(check())
+        assert doc is not None
+        assert doc["type"] == "aanbieden"
+        assert doc["photos"] == photos
+
+    def test_contact_defaults_to_type_vraag_without_photos(self, api_client):
+        email = _unique_email("default")
+        r = api_client.post(f"{API}/contact", json={
+            "name": "X", "email": email, "message": "Gewone vraag zonder type-veld."
+        })
+        assert r.status_code == 200, r.text
+
+        async def check():
+            db, client = _db()
+            try:
+                return await db.contact_messages.find_one({"email": email.lower()})
+            finally:
+                client.close()
+
+        doc = asyncio.run(check())
+        assert doc is not None
+        assert doc["type"] == "vraag"
+        assert doc["photos"] == []
+
+    def test_contact_more_than_5_photos_422(self, api_client):
+        photos = [f"https://res.cloudinary.com/demo/image/upload/v1/in-limbo/contact/{i}.jpg" for i in range(6)]
+        r = api_client.post(f"{API}/contact", json={
+            "name": "X", "email": _unique_email("many"), "message": "ok", "photos": photos
+        })
+        assert r.status_code == 422
+
+    def test_contact_non_https_photo_422(self, api_client):
+        r = api_client.post(f"{API}/contact", json={
+            "name": "X", "email": _unique_email("http"), "message": "ok",
+            "photos": ["http://evil.example/foto.jpg"],
+        })
+        assert r.status_code == 422
+
+    def test_contact_invalid_type_422(self, api_client):
+        r = api_client.post(f"{API}/contact", json={
+            "name": "X", "email": _unique_email("type"), "message": "ok", "type": "spam"
+        })
+        assert r.status_code == 422
+
+    def test_contact_photo_signature_public(self, api_client):
+        r = api_client.get(f"{API}/contact/photo-signature")
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert data["folder"] == "in-limbo/contact"
+        assert data["signature"] and data["api_key"] and data["cloud_name"]
+
 
 # ----------------- /api/newsletter/subscribe -----------------
 

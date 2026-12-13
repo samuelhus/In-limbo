@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
+import { uploadToCloudinary } from '@/lib/cloudinary';
+
+// Limieten voor contactfoto's (afgesproken: max. 5 × 10 MB) — de backend
+// valideert het aantal en de URL-vorm, het bestandsgewicht controleren we hier.
+const MAX_PHOTOS = 5;
+const MAX_PHOTO_MB = 10;
 
 export default function Contact() {
   const { t } = useTranslation();
@@ -9,6 +15,55 @@ export default function Contact() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+
+  const [type, setType] = useState('vraag');
+  const [photos, setPhotos] = useState([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const fileInputRef = useRef(null);
+
+  const onPhotoSelect = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    setPhotoError('');
+
+    const room = MAX_PHOTOS - photos.length;
+    if (room <= 0) {
+      setPhotoError(t('contact.photos_too_many'));
+      return;
+    }
+    if (files.length > room) setPhotoError(t('contact.photos_too_many'));
+
+    setPhotoBusy(true);
+    const uploaded = [];
+    for (const file of files.slice(0, room)) {
+      const okType = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes((file.type || '').toLowerCase())
+        || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '');
+      if (!okType) {
+        setPhotoError(t('contact.photos_wrong_type'));
+        continue;
+      }
+      if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+        setPhotoError(t('contact.photos_too_large'));
+        continue;
+      }
+      try {
+        // compressImage (in uploadToCloudinary) maakt van heic en te grote
+        // bestanden een web-vriendelijke jpeg — zelfde pad als listingfoto's.
+        const url = await uploadToCloudinary(file, '/contact/photo-signature');
+        uploaded.push(url);
+      } catch (err) {
+        setPhotoError(t('contact.photos_upload_failed'));
+      }
+    }
+    if (uploaded.length) setPhotos((prev) => [...prev, ...uploaded].slice(0, MAX_PHOTOS));
+    setPhotoBusy(false);
+  };
+
+  const removePhoto = (url) => {
+    setPhotos((prev) => prev.filter((p) => p !== url));
+  };
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [nlSubmitting, setNlSubmitting] = useState(false);
@@ -20,9 +75,11 @@ export default function Contact() {
     setError('');
     setSubmitting(true);
     try {
-      await api.post('/contact', form);
+      await api.post('/contact', { ...form, type, photos });
       setSent(true);
       setForm({ name: '', email: '', message: '', website: '' });
+      setPhotos([]);
+      setType('vraag');
     } catch (err) {
       setError(formatApiError(err) || t('contact.error'));
     } finally {
@@ -144,6 +201,22 @@ export default function Contact() {
                   />
                 </div>
                 <div>
+                  <label className="overline block mb-2" htmlFor="contact-type">
+                    {t('contact.field_type')}
+                  </label>
+                  <select
+                    id="contact-type"
+                    data-testid="contact-type-select"
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                    className="input-flat w-full"
+                  >
+                    <option value="vraag">{t('contact.type_vraag')}</option>
+                    <option value="aanbieden">{t('contact.type_aanbieden')}</option>
+                    <option value="andere">{t('contact.type_andere')}</option>
+                  </select>
+                </div>
+                <div>
                   <label className="overline block mb-2" htmlFor="contact-message">
                     {t('contact.field_message')}
                   </label>
@@ -160,6 +233,64 @@ export default function Contact() {
                   <p className="text-xs text-muted-foreground mt-1">
                     {form.message.length}/1000
                   </p>
+                </div>
+
+                {/* Foto's: frontend uploadt naar Cloudinary (map in-limbo/contact)
+                    vóór het versturen; de backend krijgt enkel de URL's. */}
+                <div>
+                  <label className="overline block mb-2" htmlFor="contact-photos">
+                    {t('contact.photos_label')}
+                  </label>
+                  {type === 'aanbieden' && (
+                    <p
+                      className="text-sm text-foreground/80 border border-border bg-muted/40 px-3 py-2 mb-3"
+                      data-testid="contact-photo-required-hint"
+                    >
+                      {t('contact.photo_required_hint')}
+                    </p>
+                  )}
+                  <input
+                    id="contact-photos"
+                    ref={fileInputRef}
+                    data-testid="contact-photos-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                    multiple
+                    disabled={photoBusy || photos.length >= MAX_PHOTOS}
+                    onChange={onPhotoSelect}
+                    className="input-flat w-full"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {t('contact.photos_hint')}
+                  </p>
+                  {photoBusy && (
+                    <p className="text-xs text-muted-foreground mt-1" data-testid="contact-photos-busy">
+                      {t('contact.photos_uploading')}
+                    </p>
+                  )}
+                  {photoError && (
+                    <p className="text-sm text-destructive mt-2" data-testid="contact-photos-error">
+                      {photoError}
+                    </p>
+                  )}
+                  {photos.length > 0 && (
+                    <div className="grid grid-cols-5 gap-2 mt-3" data-testid="contact-photo-previews">
+                      {photos.map((url) => (
+                        <div key={url} className="relative aspect-square bg-muted overflow-hidden group">
+                          <img src={url} alt="" className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => removePhoto(url)}
+                            aria-label={t('contact.photos_remove')}
+                            data-testid={`contact-photo-remove-${photos.indexOf(url)}`}
+                            className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-foreground/80 text-surface text-sm leading-none opacity-90 hover:opacity-100"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {error && (

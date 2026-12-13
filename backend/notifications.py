@@ -273,23 +273,45 @@ async def backfill_mailerlite(db) -> dict:
     return {"skipped": False, "newsletter_synced": newsletter_synced, "users_synced": users_synced}
 
 
+CONTACT_TYPE_LABELS = {
+    "aanbieden": "Materiaal aanbieden",
+    "vraag": "Vraag of idee",
+    "andere": "Andere",
+}
+
+
 async def notify_admins_contact_message(
     db, name: str, email: str, message: str,
+    msg_type: str = "vraag", photos: Optional[list] = None,
 ) -> None:
     """Notify about a new public contact-form submission.
 
     E-mail gaat uitsluitend naar CONTACT_FALLBACK_EMAIL (vast adres). Admins
     krijgen nog wel een in-app notificatie in het admin-panel, maar geen
     aparte e-mail meer — zo komt er maar één mail binnen per bericht.
+    Foto's (Cloudinary-URLs, geüpload vóór het versturen) worden als klikbare
+    links in de mail opgenomen — geen echte bijlagen, zoals afgesproken.
     """
     safe_msg = (message or "").replace("\n", "<br/>")
-    in_app = f"Nieuw contactbericht van {name} ({email})"
+    type_label = CONTACT_TYPE_LABELS.get(msg_type, msg_type)
+    body_lines = [
+        f"<strong>{name}</strong> ({email}) heeft een bericht achtergelaten via /contact.",
+        f"<strong>Type:</strong> {type_label}",
+        f"<em>{safe_msg}</em>",
+    ]
+    for i, url in enumerate(photos or [], start=1):
+        safe_url = url.replace('"', "&quot;")
+        body_lines.append(
+            f'Foto {i}: <a href="{safe_url}" target="_blank" rel="noopener noreferrer">'
+            f'<img src="{safe_url}" width="160" alt="foto {i}" style="border:0;"/>'
+            f'</a>'
+        )
+    in_app = f"Nieuw contactbericht ({type_label}) van {name} ({email})"
+    if photos:
+        in_app += f" — {len(photos)} foto('s)"
     email_html = render_email(
         title="Nieuw contactbericht",
-        body_lines=[
-            f"<strong>{name}</strong> ({email}) heeft een bericht achtergelaten via /contact.",
-            f"<em>{safe_msg}</em>",
-        ],
+        body_lines=body_lines,
         cta_text="Admin panel openen →",
         cta_url=f"{FRONTEND_URL}/admin",
     )

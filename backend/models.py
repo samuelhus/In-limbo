@@ -544,15 +544,31 @@ class AdminUserUpdate(BaseModel):
 
 
 # ---------- Contact / Newsletter ----------
+ContactMessageType = Literal["aanbieden", "vraag", "andere"]
+
+
 class ContactMessageCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
     message: str = Field(..., min_length=1, max_length=1000)
+    # Berichttype uit de dropdown op /contact. Default 'vraag' zodat oudere
+    # clients (zonder type) blijven werken — de UI stuurt altijd expliciet.
+    type: ContactMessageType = "vraag"
+    # Cloudinary-URLs van meegestuurde foto's (frontend uploadt vóór het
+    # versturen, zie /contact/photo-signature). Max 5, enkel https-URLs.
+    photos: List[str] = Field(default_factory=list, max_length=5)
     # Honeypot: verborgen veld in de UI. Mensen laten dit leeg; spambots
     # vullen het vaak automatisch in. Niet als spam-signaal naar de client
     # communiceren — gewoon stilletjes negeren in de route.
     website: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _validate_photos(self):
+        for url in self.photos:
+            if not (url.startswith("https://") and 0 < len(url) <= 500):
+                raise ValueError("Elke foto moet een https-URL zijn (max. 500 tekens).")
+        return self
 
 
 class NewsletterSubscribeCreate(BaseModel):

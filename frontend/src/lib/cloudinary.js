@@ -31,9 +31,9 @@ export async function compressImage(file) {
   }
 }
 
-async function _uploadImage(file) {
+async function _uploadImage(file, signaturePath = '/cloudinary/signature') {
   // 1. Get signature from backend
-  const { data: sig } = await api.get('/cloudinary/signature');
+  const { data: sig } = await api.get(signaturePath);
 
   // 2. Compress
   const compressed = await compressImage(file);
@@ -57,8 +57,11 @@ async function _uploadImage(file) {
   return res.json();
 }
 
-export async function uploadToCloudinary(file) {
-  const data = await _uploadImage(file);
+// signaturePath: eigen signature-route voor anonieme flows — het publieke
+// contactformulier gebruikt /contact/photo-signature (vaste map
+// in-limbo/contact), de ingelogde flows blijven de default gebruiken.
+export async function uploadToCloudinary(file, signaturePath = '/cloudinary/signature') {
+  const data = await _uploadImage(file, signaturePath);
   return data.secure_url;
 }
 
