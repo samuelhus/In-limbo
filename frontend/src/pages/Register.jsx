@@ -100,9 +100,10 @@ export default function Register() {
 
   const canNextStep1 = terms;
   const canNextStep2 = path !== null;
-  const canNextStep3 = user.firstName && user.lastName && user.email && user.password.length >= 8;
+  const canUser = user.firstName && user.lastName && user.email && user.password.length >= 8;
+  const canOrg = org.orgName && org.orgDescription && org.orgCategories.length > 0;
   const canSubmit = path === 'new'
-    ? org.orgName && org.orgDescription && org.orgCategories.length > 0
+    ? canOrg && canUser
     : !!selectedOrgId;
 
   return (
@@ -196,8 +197,8 @@ export default function Register() {
         </section>
       )}
 
-      {/* STEP 3: Personal details */}
-      {step === 3 && (
+      {/* STEP 3 (bestaande org) of STEP 4 (nieuwe org): persoonlijke gegevens */}
+      {step === (path === 'new' ? 4 : 3) && (
         <section className="space-y-6" data-testid="register-step-3">
           <h2 className="text-2xl font-semibold">{t('register.personal_title')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -233,18 +234,27 @@ export default function Register() {
             <PasswordInput id="register-password" className="input-flat" data-testid="register-password" value={user.password}
               onChange={(e) => setUser({...user, password: e.target.value})} />
           </div>
+          {error && path === 'new' && (
+            <p data-testid="register-error" className="text-sm text-destructive bg-destructive/10 border border-destructive/40 px-3 py-2">{error}</p>
+          )}
           <div className="flex justify-between">
-            <button onClick={back} className="btn-ghost" data-testid="register-step3-back">← {t('common.terug')}</button>
-            <button onClick={next} disabled={!canNextStep3} className="btn-primary" data-testid="register-step3-next">
-              {t('common.volgende')}
-            </button>
+            <button onClick={back} className="btn-ghost" data-testid={path === 'new' ? 'register-step4-back' : 'register-step3-back'}>← {t('common.terug')}</button>
+            {path === 'existing' ? (
+              <button onClick={next} disabled={!canUser} className="btn-primary" data-testid="register-step3-next">
+                {t('common.volgende')}
+              </button>
+            ) : (
+              <button onClick={submit} disabled={!canSubmit || submitting} className="btn-primary" data-testid="register-submit">
+                {submitting ? t('register.submitting') : t('register.submit')}
+              </button>
+            )}
           </div>
         </section>
       )}
 
-      {/* STEP 4: New org */}
-      {step === 4 && path === 'new' && (
-        <section className="space-y-6" data-testid="register-step-4-new">
+      {/* STEP 3 (nieuwe organisatie): gegevens van de organisatie */}
+      {step === 3 && path === 'new' && (
+        <section className="space-y-6" data-testid="register-step-3-new">
           <h2 className="text-2xl font-semibold">{t('register.org_title')}</h2>
           <div>
             <label className="label-overline" htmlFor="register-org-name">{t('register.org_name')}</label>
@@ -317,13 +327,10 @@ export default function Register() {
               <span className="block text-xs text-muted-foreground mt-1">{t('register.org_visible_helper')}</span>
             </span>
           </label>
-          {error && (
-            <p data-testid="register-error" className="text-sm text-destructive bg-destructive/10 border border-destructive/40 px-3 py-2">{error}</p>
-          )}
           <div className="flex justify-between">
-            <button onClick={back} className="btn-ghost" data-testid="register-step4-back">← {t('common.terug')}</button>
-            <button onClick={submit} disabled={!canSubmit || submitting} className="btn-primary" data-testid="register-submit">
-              {submitting ? t('register.submitting') : t('register.submit')}
+            <button onClick={back} className="btn-ghost" data-testid="register-step3-back">← {t('common.terug')}</button>
+            <button onClick={next} disabled={!canOrg} className="btn-primary" data-testid="register-step3-next">
+              {t('common.volgende')}
             </button>
           </div>
         </section>
