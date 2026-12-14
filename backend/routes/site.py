@@ -13,7 +13,7 @@ import uuid
 from fastapi import APIRouter, Depends
 
 from deps import db, now_iso, strip_mongo
-from models import SiteBannerSettings
+from models import SiteBannerSettings, SiteContactInfo
 from auth import get_admin_user
 
 router = APIRouter()
