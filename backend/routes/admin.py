@@ -1,8 +1,11 @@
 """Admin routes: validatie-queue, beslissingen, gebruikers/orgs CRUD, onderhoud, statistieken."""
 from __future__ import annotations
 import calendar
+import csv
+import io
 
 from fastapi import APIRouter, HTTPException, Depends, Query, Body
+from fastapi.responses import Response
 
 from deps import db, now_iso, strip_mongo, anonymize_user, slugify, generate_unique_org_slug
 from models import AdminDecision, AdminUserUpdate, AdminOrgUpdate
@@ -223,6 +226,40 @@ async def admin_delete_user(user_id: str, admin: dict = Depends(get_admin_user))
     return {"ok": True}
 
 
+CATEGORY_LABELS = {
+    "beeldende_kunsten": "Beeldende kunsten",
+    "jeugdwerk": "Jeugdwerk",
+    "podiumkunsten": "Podiumkunsten",
+    "noodopvang": "Noodopvang",
+    "sociaal_werk": "Sociaal werk",
+    "sport": "Sport",
+    "educatie": "Educatie",
+    "ander": "Ander",
+}
+
+
+def _org_filter(q: str | None, category: str | None, status: str | None) -> dict:
+    filt: dict = {}
+    if q and len(q) >= 2:
+        filt["name"] = {"$regex": q, "$options": "i"}
+    if category:
+        filt["category"] = category
+    if status:
+        filt["status"] = status
+    return filt
+
+
+def _org_sort(sort: str | None) -> tuple[str, int]:
+    sort_field, sort_dir = "createdAt", -1
+    if sort == "createdAt_asc":
+        sort_field, sort_dir = "createdAt", 1
+    elif sort == "name_asc":
+        sort_field, sort_dir = "name", 1
+    elif sort == "name_desc":
+        sort_field, sort_dir = "name", -1
+    return sort_field, sort_dir
+
+
 @router.get("/admin/organisations")
 async def admin_list_organisations(
     q: str | None = Query(None),
@@ -231,21 +268,8 @@ async def admin_list_organisations(
     sort: str | None = Query("createdAt_desc"),
     admin: dict = Depends(get_admin_user),
 ):
-    filt: dict = {}
-    if q and len(q) >= 2:
-        filt["name"] = {"$regex": q, "$options": "i"}
-    if category:
-        filt["category"] = category
-    if status:
-        filt["status"] = status
-
-    sort_field, sort_dir = "createdAt", -1
-    if sort == "createdAt_asc":
-        sort_field, sort_dir = "createdAt", 1
-    elif sort == "name_asc":
-        sort_field, sort_dir = "name", 1
-    elif sort == "name_desc":
-        sort_field, sort_dir = "name", -1
+    filt = _org_filter(q, category, status)
+    sort_field, sort_dir = _org_sort(sort)
 
     orgs = await db.organisations.find(filt, {"_id": 0}).sort(sort_field, sort_dir).to_list(500)
     for org in orgs:
@@ -254,6 +278,63 @@ async def admin_list_organisations(
         if org.get("status") == "inactive" and org.get("updatedAt"):
             org["inactiveSince"] = org["updatedAt"]
     return orgs
+
+
+@router.get("/admin/organisations/export")
+async def admin_export_organisations(
+    q: str | None = Query(None),
+    category: str | None = Query(None),
+    status: str | None = Query(None),
+    sort: str | None = Query("createdAt_desc"),
+    admin: dict = Depends(get_admin_user),
+):
+    """CSV-export van de organisaties binnen dezelfde filters als de lijst.
+
+    Excel-vriendelijk: UTF-8 met BOM en puntkomma als scheidingsteken.
+    E-mail en telefoon komen van het eerste bijhorende gebruikersaccount.
+    """
+    sort_field, sort_dir = _org_sort(sort)
+    orgs = await db.organisations.find(_org_filter(q, category, status), {"_id": 0}).sort(sort_field, sort_dir).to_list(500)
+
+    org_ids = [o["id"] for o in orgs]
+    contacts: dict = {}
+    if org_ids:
+        async for u in db.users.find(
+            {"organisationId": {"$in": org_ids}},
+            {"_id": 0, "organisationId": 1, "email": 1, "phone": 1},
+        ):
+            oid = u.get("organisationId")
+            if oid and oid not in contacts:
+                contacts[oid] = {"email": u.get("email") or "", "phone": u.get("phone") or ""}
+
+    buf = io.StringIO()
+    buf.write("\ufeff")
+    writer = csv.writer(buf, delimiter=";", quoting=csv.QUOTE_ALL)
+    writer.writerow([
+        "Naam", "Status", "Categorieën", "Beschrijving", "Adres", "Website",
+        "E-mail", "Telefoon", "Profiel-URL", "Aangemaakt op",
+    ])
+    for o in orgs:
+        cats = o.get("categories") or ([o["category"]] if o.get("category") else [])
+        c = contacts.get(o["id"], {})
+        writer.writerow([
+            o.get("name") or "",
+            o.get("status") or "",
+            ", ".join(CATEGORY_LABELS.get(cat, cat) for cat in cats),
+            o.get("description") or "",
+            o.get("address") or "",
+            o.get("website") or "",
+            c.get("email", ""),
+            c.get("phone", ""),
+            f"{FRONTEND_URL}/organisaties/{o.get('slug') or o.get('id')}",
+            (o.get("createdAt") or "")[:10],
+        ])
+
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="organisaties-export.csv"'},
+    )
 
 
 @router.patch("/admin/organisations/{org_id}")

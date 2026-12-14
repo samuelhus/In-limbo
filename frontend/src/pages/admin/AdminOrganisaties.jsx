@@ -60,6 +60,25 @@ export default function AdminOrganisaties() {
     finally { setBusy(false); }
   };
 
+  const exportCsv = async () => {
+    const params = {};
+    if (q.length >= 2) params.q = q;
+    if (filterCategory) params.category = filterCategory;
+    if (filterStatus) params.status = filterStatus;
+    if (sort) params.sort = sort;
+    try {
+      const res = await api.get('/admin/organisations/export', { params, responseType: 'blob' });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'organisaties-export.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) { alert(formatApiError(e)); }
+  };
+
   const formatInactiveSince = (iso) => {
     if (!iso) return null;
     const date = new Date(iso);
@@ -117,6 +136,9 @@ export default function AdminOrganisaties() {
           <option value="name_desc">Naam Z→A</option>
         </select>
         <span className="text-sm text-muted-foreground self-center">{orgs.length} resultaten</span>
+        <button onClick={exportCsv} className="btn-secondary ml-auto" data-testid="admin-organisaties-export">
+          Export CSV
+        </button>
       </div>
 
       {/* Org list */}
