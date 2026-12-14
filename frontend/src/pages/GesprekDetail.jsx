@@ -246,7 +246,11 @@ export default function GesprekDetail() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12 flex flex-col" style={{ minHeight: '75vh' }} data-testid="gesprek-page">
+    <div
+      className="max-w-3xl mx-auto px-4 py-12 flex flex-col"
+      style={{ height: 'calc(100dvh - 4rem)' }}
+      data-testid="gesprek-page"
+    >
       <Link
         to="/berichten"
         className="text-xs text-muted-foreground hover:text-foreground industrial-link mb-4 inline-block"
@@ -295,7 +299,7 @@ export default function GesprekDetail() {
       {blockError && <p className="text-destructive text-sm mb-4" data-testid="gesprek-block-error">{blockError}</p>}
 
       <div
-        className="flex-1 overflow-y-auto border border-border divide-y divide-border mb-4"
+        className="flex-1 min-h-0 overflow-y-auto border border-border divide-y divide-border mb-4"
         data-testid="gesprek-messages"
       >
         {messages.length === 0 && (
@@ -371,7 +375,7 @@ export default function GesprekDetail() {
       )}
       {sendError && <p className="text-destructive text-sm mb-2" data-testid="gesprek-send-error">{sendError}</p>}
 
-      <form onSubmit={send} data-testid="gesprek-compose-form">
+      <form onSubmit={send} className="shrink-0" data-testid="gesprek-compose-form">
         <div className="flex items-center gap-3 mb-2">
           <label className="text-xs text-muted-foreground hover:text-foreground cursor-pointer industrial-link">
             <input
