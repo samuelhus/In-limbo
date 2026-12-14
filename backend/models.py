@@ -406,8 +406,9 @@ class NewsPostBase(BaseModel):
     publicationDate: Optional[str] = Field(None, max_length=10)
 
     # ---- optionele partnerorganisatie (id uit de 'organisations'-collectie) ----
-    # Niets verplicht: zonder partner valt het veld weg en toont de site
-    # enkel de titel. Bij lezen wordt 'partner' (naam + slug) bijgevoegd.
+    # Enkel toegelaten bij inspiratie-categorie 'partner_project'. Niets
+    # verplicht: zonder partner valt het veld weg en toont de site enkel de
+    # titel. Bij lezen wordt 'partner' (naam + slug) bijgevoegd.
     partnerOrgId: Optional[str] = None
 
     # ---- gedeeld: titel/inhoud per taal ----
@@ -443,11 +444,15 @@ class NewsPostBase(BaseModel):
                 raise ValueError("Titel en inhoud in FR zijn verplicht wanneer FR is aangevinkt")
             if self.category in EVENT_DATE_CATEGORIES and not self.eventDate:
                 raise ValueError("Datum van het evenement is verplicht voor deze categorie")
+            if self.partnerOrgId:
+                raise ValueError("Een partner kan enkel aangeduid worden bij inspiratie-categorie 'Project van partner'")
             if self.photos and len(self.photos) > MAX_GALLERY_PHOTOS:
                 raise ValueError(f"Maximaal {MAX_GALLERY_PHOTOS} foto's toegelaten")
         else:
             if self.category not in INSPIRATIE_CATEGORIES:
                 raise ValueError(f"Ongeldige categorie voor inspiratie: {self.category}")
+            if self.partnerOrgId and self.category != 'partner_project':
+                raise ValueError("Een partner kan enkel aangeduid worden bij de categorie 'Project van partner'")
             if not self.titleNl or not self.titleFr:
                 raise ValueError("Titel in NL en FR is verplicht voor inspiratie")
             if not self.contentNl or not self.contentFr:

@@ -138,6 +138,13 @@ async def update_news(post_id: str, body: NewsPostUpdate, admin: dict = Depends(
         finalEventDate = update["eventDate"] if "eventDate" in update else doc.get("eventDate")
         if not finalEventDate:
             raise HTTPException(422, "Datum van het evenement is verplicht voor deze categorie")
+    # Een partner kan enkel gekoppeld worden aan inspiratie-categorie
+    # 'partner_project'. Wissen (None) mag altijd — dat ruimt een oude
+    # koppeling op wanneer de categorie veranderd wordt.
+    if update.get("partnerOrgId") and not (
+        finalPostType == "inspiratie" and finalCategory == "partner_project"
+    ):
+        raise HTTPException(422, "Een partner kan enkel aangeduid worden bij de categorie 'Project van partner'")
 
     await db.news.update_one({"id": post_id}, {"$set": update})
     updated = await db.news.find_one({"id": post_id})

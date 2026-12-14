@@ -197,7 +197,6 @@ export default function AdminNieuws() {
           photos: form.photos,
           eventDate: EVENT_DATE_CATEGORIES.includes(form.category) ? form.eventDate : null,
           publicationDate: form.publicationDate || todayISO(),
-          partnerOrgId: form.partnerOrg ? form.partnerOrg.id : null,
         };
         if (form.languages.includes('nl')) {
           payload.titleNl = form.titleNl.trim();
@@ -223,7 +222,7 @@ export default function AdminNieuws() {
           contentNl: form.contentNl.trim(),
           contentFr: form.contentFr.trim(),
           tags: form.tags,
-          partnerOrgId: form.partnerOrg ? form.partnerOrg.id : null,
+          partnerOrgId: form.category === 'partner_project' && form.partnerOrg ? form.partnerOrg.id : '',
         };
         if (GALLERY_CATEGORIES.includes(form.category)) {
           payload.photos = form.photos;
@@ -347,15 +346,18 @@ export default function AdminNieuws() {
             />
           </div>
 
-          <div>
-            <label className="label-overline" htmlFor="admin-nieuws-partner">
-              Partnerorganisatie <span className="text-muted-foreground normal-case">(optioneel — naam komt klikbaar onder de titel op de detailpagina)</span>
-            </label>
-            <PartnerOrgSearch
-              value={form.partnerOrg}
-              onChange={(org) => setForm({ ...form, partnerOrg: org })}
-            />
-          </div>
+          {form.postType === 'inspiratie' && form.category === 'partner_project' && (
+            <div>
+              <label className="label-overline" htmlFor="admin-nieuws-partner">
+                Partnerorganisatie <span className="text-muted-foreground normal-case">(optioneel — naam komt klikbaar onder de titel op de detailpagina)</span>
+              </label>
+              <PartnerOrgSearch
+                value={form.partnerOrg}
+                onChange={(org) => setForm({ ...form, partnerOrg: org })}
+              />
+            </div>
+          )}
+
 
           {form.postType === 'nieuws' ? (
             <>
