@@ -3,6 +3,7 @@ import { api, formatApiError } from '@/lib/api';
 import { uploadToCloudinary } from '@/lib/cloudinary';
 import { formatDateNL, EVENT_DATE_CATEGORIES } from '../Nieuws';
 import RichTextEditor from '@/components/RichTextEditor';
+import PartnerOrgSearch from '@/components/PartnerOrgSearch';
 import { stripHtml } from '@/lib/richtext';
 
 const NIEUWS_CATEGORIES = ['nieuws', 'helpende_handen', 'opleiding', 'giveaway'];
@@ -41,6 +42,7 @@ const EMPTY = {
   photos: [],
   link: '',
   tags: [],
+  partnerOrg: null,
 };
 
 export default function AdminNieuws() {
@@ -93,6 +95,7 @@ export default function AdminNieuws() {
       photos: p.photos || [],
       link: p.link || '',
       tags: p.tags || [],
+      partnerOrg: p.partner ? { id: p.partner.id, name: p.partner.name } : null,
     });
     setEditing(p);
     setError('');
@@ -194,6 +197,7 @@ export default function AdminNieuws() {
           photos: form.photos,
           eventDate: EVENT_DATE_CATEGORIES.includes(form.category) ? form.eventDate : null,
           publicationDate: form.publicationDate || todayISO(),
+          partnerOrgId: form.partnerOrg ? form.partnerOrg.id : null,
         };
         if (form.languages.includes('nl')) {
           payload.titleNl = form.titleNl.trim();
@@ -219,6 +223,7 @@ export default function AdminNieuws() {
           contentNl: form.contentNl.trim(),
           contentFr: form.contentFr.trim(),
           tags: form.tags,
+          partnerOrgId: form.partnerOrg ? form.partnerOrg.id : null,
         };
         if (GALLERY_CATEGORIES.includes(form.category)) {
           payload.photos = form.photos;
@@ -339,6 +344,16 @@ export default function AdminNieuws() {
               value={form.publicationDate || todayISO()}
               onChange={(e) => setForm({ ...form, publicationDate: e.target.value })}
               data-testid="admin-nieuws-publication-date"
+            />
+          </div>
+
+          <div>
+            <label className="label-overline" htmlFor="admin-nieuws-partner">
+              Partnerorganisatie <span className="text-muted-foreground normal-case">(optioneel — naam komt klikbaar onder de titel op de detailpagina)</span>
+            </label>
+            <PartnerOrgSearch
+              value={form.partnerOrg}
+              onChange={(org) => setForm({ ...form, partnerOrg: org })}
             />
           </div>
 

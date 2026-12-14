@@ -405,6 +405,11 @@ class NewsPostBase(BaseModel):
     # ze gezet is. Oude posts zonder dit veld blijven op createdAt draaien.
     publicationDate: Optional[str] = Field(None, max_length=10)
 
+    # ---- optionele partnerorganisatie (id uit de 'organisations'-collectie) ----
+    # Niets verplicht: zonder partner valt het veld weg en toont de site
+    # enkel de titel. Bij lezen wordt 'partner' (naam + slug) bijgevoegd.
+    partnerOrgId: Optional[str] = None
+
     # ---- gedeeld: titel/inhoud per taal ----
     # nieuws: enkel de gekozen taal/talen (uit 'languages') verplicht in te vullen
     # inspiratie: altijd beide talen verplicht
@@ -464,6 +469,7 @@ class NewsPostUpdate(BaseModel):
     photo: Optional[str] = None
     eventDate: Optional[str] = None
     publicationDate: Optional[str] = Field(None, max_length=10)
+    partnerOrgId: Optional[str] = None
     titleNl: Optional[str] = Field(None, max_length=100)
     titleFr: Optional[str] = Field(None, max_length=100)
     contentNl: Optional[str] = Field(None, max_length=20000)

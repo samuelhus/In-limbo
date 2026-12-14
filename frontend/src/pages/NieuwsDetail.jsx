@@ -126,6 +126,14 @@ export default function NieuwsDetail() {
         {title}
       </h1>
 
+      {post.partner && (
+        <p className="text-sm text-muted-foreground -mt-6 mb-10" data-testid="nieuws-detail-partner">
+          <Link to={`/organisaties/${post.partner.slug}`} className="industrial-link hover:underline">
+            {post.partner.name}
+          </Link>
+        </p>
+      )}
+
       <div
         ref={contentRef}
         className="richtext-content max-w-none text-foreground/85 leading-relaxed text-lg"

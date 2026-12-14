@@ -14,7 +14,7 @@ router = APIRouter()
 FIELDS = [
     "postType", "category", "languages", "photo", "eventDate",
     "titleNl", "titleFr", "contentNl", "contentFr", "photos", "link", "tags",
-    "publicationDate",
+    "publicationDate", "partnerOrgId",
 ]
 
 
@@ -28,6 +28,36 @@ def _serialize_news(doc: dict) -> dict:
     for f in FIELDS:
         out[f] = doc.get(f)
     return out
+
+
+async def _attach_partners(posts: list[dict]) -> list[dict]:
+    """Voegt per post 'partner' ({id, name, slug}) toe op basis van partnerOrgId.
+
+    Bestaande posts zonder partner houden enkel het (None-)veld partnerOrgId —
+    geen migratie nodig. Een partner die ondertussen verwijderd werd geeft
+    None, de frontend toont dan gewoon geen naam.
+    """
+    ids = [p.get("partnerOrgId") for p in posts if p.get("partnerOrgId")]
+    by_id: dict = {}
+    if ids:
+        async for o in db.organisations.find(
+            {"id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1, "slug": 1}
+        ):
+            by_id[o["id"]] = o
+    for p in posts:
+        org = by_id.get(p.get("partnerOrgId"))
+        p["partner"] = (
+            {"id": org["id"], "name": org["name"], "slug": org.get("slug") or org["id"]}
+            if org else None
+        )
+    return posts
+
+
+async def _check_partner_org(org_id: Optional[str]):
+    if org_id:
+        org = await db.organisations.find_one({"id": org_id})
+        if not org:
+            raise HTTPException(422, "Onbekende partnerorganisatie")
 
 
 @router.get("/news")
@@ -57,7 +87,7 @@ async def list_news(
         {"$skip": skip},
         {"$limit": limit},
     ]).to_list(limit)
-    return [_serialize_news(d) for d in docs]
+    return await _attach_partners([_serialize_news(d) for d in docs])
 
 
 @router.get("/news/{post_id}")
@@ -65,12 +95,13 @@ async def get_news(post_id: str):
     doc = await db.news.find_one({"id": post_id})
     if not doc:
         raise HTTPException(404, "Bericht niet gevonden")
-    return _serialize_news(doc)
+    return (await _attach_partners([_serialize_news(doc)]))[0]
 
 
 @router.post("/news")
 async def create_news(body: NewsPostCreate, admin: dict = Depends(get_admin_user)):
     now = now_iso()
+    await _check_partner_org(body.partnerOrgId)
     doc = {"id": str(uuid.uuid4()), "authorId": admin["id"], "createdAt": now, "updatedAt": now}
     for f in FIELDS:
         val = getattr(body, f)
@@ -93,6 +124,8 @@ async def update_news(post_id: str, body: NewsPostUpdate, admin: dict = Depends(
             if isinstance(val, str):
                 val = val.strip() or None
             update[f] = val
+    if update.get("partnerOrgId"):
+        await _check_partner_org(update["partnerOrgId"])
 
     # NewsPostUpdate valideert (net als titel/inhoud) niet zelf de
     # verplichte-eventDate-regel, want dat hangt af van de resulterende
@@ -108,7 +141,7 @@ async def update_news(post_id: str, body: NewsPostUpdate, admin: dict = Depends(
 
     await db.news.update_one({"id": post_id}, {"$set": update})
     updated = await db.news.find_one({"id": post_id})
-    return _serialize_news(updated)
+    return (await _attach_partners([_serialize_news(updated)]))[0]
 
 
 @router.delete("/news/{post_id}")

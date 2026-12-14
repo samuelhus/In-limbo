@@ -130,6 +130,14 @@ export default function InspiratieDetail() {
         {title}
       </h1>
 
+      {post.partner && (
+        <p className={`text-sm text-muted-foreground -mt-4 ${postTags.length > 0 ? 'mb-6' : 'mb-10'}`} data-testid="inspiratie-detail-partner">
+          <Link to={`/organisaties/${post.partner.slug}`} className="industrial-link hover:underline">
+            {post.partner.name}
+          </Link>
+        </p>
+      )}
+
       {postTags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-10" data-testid="inspiratie-detail-tags">
           {postTags.map((tag) => (
