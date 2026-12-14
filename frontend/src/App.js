@@ -7,7 +7,6 @@ import '@/App.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { MessagesProvider } from '@/contexts/MessagesContext';
 import { KioskProvider } from '@/contexts/KioskContext';
-import TestBanner from '@/components/TestBanner';
 import SiteBanner from '@/components/SiteBanner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -90,7 +89,6 @@ export default function App() {
               (PRD §6.4) useAuth().logout() kan hergebruiken. */}
           <KioskProvider>
           <div className="min-h-screen flex flex-col">
-            <TestBanner />
             <SiteBanner />
             <Header />
             <KioskReturnButton />
