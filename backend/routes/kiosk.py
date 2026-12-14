@@ -17,10 +17,15 @@ router = APIRouter()
 
 
 def _serialize(doc: dict) -> dict:
+    # Oude (eentalige) berichten hebben enkel `text` — als fallback voor beide
+    # talen tonen, zodat bestaande kiosk-mededelingen blijven werken.
+    text_nl = doc.get("text_nl") or doc.get("text", "")
+    text_fr = doc.get("text_fr") or doc.get("text", "")
     return {
         "id": doc["id"],
         "type": doc["type"],
-        "text": doc["text"],
+        "text_nl": text_nl,
+        "text_fr": text_fr,
         "active": doc["active"],
         "createdAt": doc["createdAt"],
         "updatedAt": doc.get("updatedAt", doc["createdAt"]),
@@ -49,7 +54,8 @@ async def create_kiosk_message(body: KioskMessageCreate, admin: dict = Depends(g
     doc = {
         "id": str(uuid.uuid4()),
         "type": body.type,
-        "text": body.text,
+        "text_nl": body.text_nl,
+        "text_fr": body.text_fr,
         "active": body.active,
         "createdAt": now,
         "updatedAt": now,
@@ -64,7 +70,7 @@ async def update_kiosk_message(message_id: str, body: KioskMessageUpdate, admin:
     if not doc:
         raise HTTPException(404, "Bericht niet gevonden")
     update: dict = {"updatedAt": now_iso()}
-    for f in ("type", "text", "active"):
+    for f in ("type", "text_nl", "text_fr", "active"):
         val = getattr(body, f)
         if val is not None:
             update[f] = val

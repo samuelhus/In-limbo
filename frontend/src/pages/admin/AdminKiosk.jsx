@@ -13,7 +13,7 @@ const TYPE_LABELS = {
   mededeling: 'Algemene mededeling',
 };
 
-const EMPTY = { type: 'mededeling', text: '', active: true };
+const EMPTY = { type: 'mededeling', text_nl: '', text_fr: '', active: true };
 
 export default function AdminKiosk() {
   const [items, setItems] = useState(null);
@@ -31,7 +31,7 @@ export default function AdminKiosk() {
   useEffect(load, []);
 
   const startNew = () => { setForm(EMPTY); setEditing('new'); setError(''); };
-  const startEdit = (m) => { setForm({ type: m.type, text: m.text, active: m.active }); setEditing(m); setError(''); };
+  const startEdit = (m) => { setForm({ type: m.type, text_nl: m.text_nl || '', text_fr: m.text_fr || '', active: m.active }); setEditing(m); setError(''); };
   const cancel = () => { setEditing(null); setForm(EMPTY); setError(''); };
 
   const save = async () => {
@@ -113,17 +113,30 @@ export default function AdminKiosk() {
               </select>
             </div>
             <div>
-              <label className="label-overline" htmlFor="admin-kiosk-text-input">Tekst (max 300 tekens)</label>
+              <label className="label-overline" htmlFor="admin-kiosk-text-nl-input">Tekst Nederlands (max 300 tekens)</label>
               <textarea
-                id="admin-kiosk-text-input"
+                id="admin-kiosk-text-nl-input"
                 className="input-flat"
                 rows={3}
                 maxLength={300}
-                value={form.text}
-                onChange={(e) => setForm({ ...form, text: e.target.value })}
-                data-testid="admin-kiosk-text-input"
+                value={form.text_nl}
+                onChange={(e) => setForm({ ...form, text_nl: e.target.value })}
+                data-testid="admin-kiosk-text-nl-input"
               />
-              <p className="text-xs text-muted-foreground mt-1">{form.text.length}/300</p>
+              <p className="text-xs text-muted-foreground mt-1">{form.text_nl.length}/300</p>
+            </div>
+            <div>
+              <label className="label-overline" htmlFor="admin-kiosk-text-fr-input">Texte français (max 300 caractères)</label>
+              <textarea
+                id="admin-kiosk-text-fr-input"
+                className="input-flat"
+                rows={3}
+                maxLength={300}
+                value={form.text_fr}
+                onChange={(e) => setForm({ ...form, text_fr: e.target.value })}
+                data-testid="admin-kiosk-text-fr-input"
+              />
+              <p className="text-xs text-muted-foreground mt-1">{form.text_fr.length}/300</p>
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -138,7 +151,7 @@ export default function AdminKiosk() {
           <div className="flex gap-2 mt-6">
             <button
               onClick={save}
-              disabled={busy || !form.text.trim()}
+              disabled={busy || !(form.text_nl.trim() || form.text_fr.trim())}
               className="btn-primary"
               data-testid="admin-kiosk-save-btn"
             >
@@ -170,7 +183,12 @@ export default function AdminKiosk() {
                     <span className="text-xs text-muted-foreground">○ Uit</span>
                   )}
                 </div>
-                <p className="text-sm text-foreground/90">{m.text}</p>
+                <div className="space-y-1">
+                  <p className="text-sm text-foreground/90">{m.text_nl || m.text_fr}</p>
+                  {m.text_fr && m.text_fr !== m.text_nl && (
+                    <p className="text-sm text-muted-foreground italic">{m.text_fr}</p>
+                  )}
+                </div>
               </div>
               <div className="md:col-span-4 flex flex-wrap gap-2 md:justify-end">
                 <button

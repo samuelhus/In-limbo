@@ -14,7 +14,7 @@ import { api } from '@/lib/api';
 const POLL_MS = 60_000;
 
 export default function KioskMessageBanner() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
@@ -35,16 +35,23 @@ export default function KioskMessageBanner() {
     <div className="mt-12" data-testid="kiosk-message-banner">
       <p className="overline mb-4 text-center">{t('kiosk.announcements_heading')}</p>
       <div className="space-y-3">
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className="border border-border bg-surface px-4 py-3 flex items-center gap-3"
-            data-testid={`kiosk-message-${m.id}`}
-          >
-            <span className="text-xl shrink-0" aria-hidden="true">📣</span>
-            <p className="text-lg font-medium" data-testid="kiosk-message-banner-text">{m.text}</p>
-          </div>
-        ))}
+        {messages.map((m) => {
+          // Tweetalige mededelingen (NL/FR): toon de taal van het toestel,
+          // met fallback naar de andere taal als die leeg gelaten werd.
+          const fr = (i18n.language || '').startsWith('fr');
+          const text = fr ? (m.text_fr || m.text_nl) : (m.text_nl || m.text_fr);
+          if (!text) return null;
+          return (
+            <div
+              key={m.id}
+              className="border border-border bg-surface px-4 py-3 flex items-center gap-3"
+              data-testid={`kiosk-message-${m.id}`}
+            >
+              <span className="text-xl shrink-0" aria-hidden="true">📣</span>
+              <p className="text-lg font-medium" data-testid="kiosk-message-banner-text">{text}</p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

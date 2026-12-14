@@ -823,25 +823,36 @@ KioskMessageType = Literal['hulp', 'evenement', 'mededeling']
 
 
 class KioskMessageCreate(BaseModel):
-    """Body voor POST /api/admin/kiosk/messages."""
+    """Body voor POST /api/admin/kiosk/messages. Tweetalig: NL is de bron,
+    FR de vertaling (zelfde conventie als de locale-bestanden) — minstens
+    één van beide moet gevuld zijn."""
     model_config = ConfigDict(str_strip_whitespace=True)
     type: KioskMessageType
-    text: str = Field(..., min_length=1, max_length=300)
+    text_nl: str = Field("", max_length=300)
+    text_fr: str = Field("", max_length=300)
     active: bool = True
+
+    @model_validator(mode="after")
+    def _at_least_one_language(self):
+        if not (self.text_nl or self.text_fr):
+            raise ValueError("Vul minstens één taal in (NL of FR).")
+        return self
 
 
 class KioskMessageUpdate(BaseModel):
     """Body voor PATCH /api/admin/kiosk/messages/{id} — alle velden optioneel."""
     model_config = ConfigDict(str_strip_whitespace=True)
     type: Optional[KioskMessageType] = None
-    text: Optional[str] = Field(None, min_length=1, max_length=300)
+    text_nl: Optional[str] = Field(None, max_length=300)
+    text_fr: Optional[str] = Field(None, max_length=300)
     active: Optional[bool] = None
 
 
 class KioskMessagePublic(BaseModel):
     id: str
     type: KioskMessageType
-    text: str
+    text_nl: str
+    text_fr: str
     active: bool
     createdAt: str
     updatedAt: str
