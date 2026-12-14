@@ -771,6 +771,35 @@ class ListingReportCreateBody(BaseModel):
     note: Optional[str] = Field(None, max_length=500)
 
 
+class SiteBannerSettings(BaseModel):
+    """Site-brede aankondigingsbanner (tab 'Site' in het admin-paneel) — vakantie-
+    of sluitingsberichten e.d. Eén enkelvoudig document in site_settings
+    (routes/site.py), getoond via de balk bovenaan elke pagina. Tweetalig:
+    NL is de bron, FR de vertaling (zelfde conventie als de locale-bestanden)."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    enabled: bool = False
+    title_nl: str = Field("", max_length=120)
+    title_fr: str = Field("", max_length=120)
+    body_nl: str = Field("", max_length=400)
+    body_fr: str = Field("", max_length=400)
+    # Optionele linkknop: interne paden ("/contact"), https- of mailto-links.
+    cta_url: Optional[str] = Field(None, max_length=300)
+    cta_label_nl: Optional[str] = Field(None, max_length=60)
+    cta_label_fr: Optional[str] = Field(None, max_length=60)
+
+    @model_validator(mode="after")
+    def _validate_cta_url(self):
+        if self.cta_url:
+            ok = (
+                self.cta_url.startswith("https://")
+                or self.cta_url.startswith("mailto:")
+                or (self.cta_url.startswith("/") and not self.cta_url.startswith("//"))
+            )
+            if not ok:
+                raise ValueError("cta_url moet een intern pad, https- of mailto-link zijn.")
+        return self
+
+
 class ReportPublic(BaseModel):
     id: str
     type: ReportType

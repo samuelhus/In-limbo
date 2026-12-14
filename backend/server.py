@@ -64,6 +64,7 @@ from routes.conversations import router as conversations_router
 from routes.game import router as game_router
 from routes.admin_game import router as admin_game_router
 from routes.kiosk import router as kiosk_router
+from routes.site import router as site_router
 
 
 cloudinary.config(
@@ -279,6 +280,7 @@ api.include_router(conversations_router)
 api.include_router(game_router)
 api.include_router(admin_game_router)
 api.include_router(kiosk_router)
+api.include_router(site_router)
 
 app.include_router(api)
 

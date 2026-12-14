@@ -95,30 +95,6 @@ function MagazijnWidget({ align = 'right' }) {
   );
 }
 
-function MoveNoticeBanner() {
-  const { t } = useTranslation();
-  return (
-    <div className="bg-foreground text-background" data-testid="move-notice-banner">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="inline-block w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0" />
-        <p className="font-semibold text-base sm:text-lg leading-snug">
-          {t('landing.move_notice_title')}
-        </p>
-        <p className="text-background/80 text-sm sm:text-base leading-snug flex-1 min-w-[200px]">
-          {t('landing.move_notice_body')}
-        </p>
-        <Link
-          to="/contact"
-          className="shrink-0 text-sm sm:text-base font-semibold underline underline-offset-4 hover:opacity-80"
-          data-testid="move-notice-cta"
-        >
-          {t('landing.move_notice_cta')}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default function Landing() {
 const { t, i18n } = useTranslation();
 const { user } = useAuth();

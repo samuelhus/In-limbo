@@ -11,6 +11,7 @@ import AdminZoekertjes from './admin/AdminZoekertjes';
 import AdminGame from './admin/AdminGame';
 import AdminMeldingen from './admin/AdminMeldingen';
 import AdminKiosk from './admin/AdminKiosk';
+import AdminSiteBanner from './admin/AdminSiteBanner';
 
 // Zie prd/PRD_meldingen_admin.md §4/§9 — zelfde 60 sec-pollinterval als de
 // bestaande bell-badge (NotificationCenter.jsx), voor consistentie.
@@ -27,6 +28,7 @@ const SECTIONS = [
   { key: 'transacties', label: 'Transacties' },
   { key: 'meldingen', label: 'Meldingen' },
   { key: 'kiosk', label: 'Kiosk' },
+  { key: 'site', label: 'Site' },
   { key: 'gearchiveerd', label: 'Gearchiveerd' },
 ];
 
@@ -41,6 +43,7 @@ const SECTION_TITLES = {
   transacties: 'Transacties',
   meldingen: 'Meldingen',
   kiosk: 'Kiosk',
+  site: 'Site',
   gearchiveerd: 'Gearchiveerde aanbiedingen',
 };
 
@@ -381,6 +384,7 @@ export default function AdminPanel() {
         {section === 'meldingen' && <AdminMeldingen onCountChanged={loadOpenReportsCount} />}
 
         {section === 'kiosk' && <AdminKiosk />}
+        {section === 'site' && <AdminSiteBanner />}
 
         {section === 'gearchiveerd' && (
           <div data-testid="admin-gearchiveerd-placeholder">
