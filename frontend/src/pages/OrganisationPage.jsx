@@ -52,7 +52,9 @@ export default function OrganisationPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-12" data-testid="organisation-page">
 
       <h1 className="text-5xl font-bold tracking-tight">{org.name}</h1>
-      <p className="text-3xl font-bold tracking-tight">-{t(`org_categories.${org.category}`)}-</p>
+      <p className="text-3xl font-bold tracking-tight">
+        -{(org.categories?.length ? org.categories : [org.category]).filter(Boolean).map((c) => t(`org_categories.${c}`)).join(', ')}-
+      </p>
 
       {org.photos?.[0] && (
         <button

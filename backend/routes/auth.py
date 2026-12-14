@@ -86,12 +86,19 @@ async def register_new_org(request: Request, body: RegisterNewOrg = Body(...), r
     now = now_iso()
     slug = await generate_unique_org_slug(db, body.orgName)
 
+    # Meerdere categorieën tegelijk aanvinkbaar; leeg/afwezig → [orgCategory]
+    # (achterwaarts compatibel). 'category' blijft de eerste hoofdcategorie.
+    org_categories = list(body.orgCategories or []) or [body.orgCategory]
+    if not org_categories:
+        raise HTTPException(422, "Kies minstens één categorie")
+
     await db.organisations.insert_one({
         "id": org_id,
         "slug": slug,
         "name": body.orgName,
         "description": body.orgDescription,
-        "category": body.orgCategory,
+        "category": org_categories[0],
+        "categories": org_categories,
         "address": body.orgAddress,
         "website": body.orgWebsite,
         "visibleOnPartnerPage": body.orgVisibleOnPartnerPage,

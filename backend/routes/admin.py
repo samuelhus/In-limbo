@@ -268,6 +268,11 @@ async def admin_update_organisation(org_id: str, body: AdminOrgUpdate, admin: di
         update["description"] = body.description
     if body.category is not None:
         update["category"] = body.category
+    if body.categories is not None:
+        if not body.categories:
+            raise HTTPException(422, "Kies minstens één categorie")
+        update["categories"] = body.categories
+        update["category"] = body.categories[0]
     if body.address is not None:
         update["address"] = body.address
     if body.website is not None:

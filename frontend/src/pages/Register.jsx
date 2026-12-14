@@ -43,7 +43,8 @@ export default function Register() {
     firstName: '', lastName: '', email: '', phone: '', password: '',
   });
   const [org, setOrg] = useState({
-    orgName: '', orgDescription: '', orgCategory: 'beeldende_kunsten',
+    orgName: '', orgDescription: '',
+    orgCategories: ['beeldende_kunsten'],
     orgAddress: '', orgWebsite: '', orgVisibleOnPartnerPage: true,
   });
   const [orgQuery, setOrgQuery] = useState('');
@@ -101,7 +102,7 @@ export default function Register() {
   const canNextStep2 = path !== null;
   const canNextStep3 = user.firstName && user.lastName && user.email && user.password.length >= 8;
   const canSubmit = path === 'new'
-    ? org.orgName && org.orgDescription && org.orgCategory
+    ? org.orgName && org.orgDescription && org.orgCategories.length > 0
     : !!selectedOrgId;
 
   return (
@@ -268,11 +269,27 @@ export default function Register() {
               onChange={(e) => setOrg({...org, orgDescription: e.target.value})} />
           </div>
           <div>
-            <label className="label-overline" htmlFor="register-org-category">{t('register.org_category')}</label>
-            <select id="register-org-category" className="input-flat" data-testid="register-org-category" value={org.orgCategory}
-              onChange={(e) => setOrg({...org, orgCategory: e.target.value})}>
-              {ORG_CATEGORY_KEYS.map((key) => <option key={key} value={key}>{t(`org_categories.${key}`)}</option>)}
-            </select>
+            <label className="label-overline" htmlFor="register-org-categories">{t('register.org_category')}</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="register-org-categories">
+              {ORG_CATEGORY_KEYS.map((key) => (
+                <label key={key} className="flex items-center gap-2 cursor-pointer text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-0"
+                    checked={org.orgCategories.includes(key)}
+                    onChange={(e) => {
+                      setOrg((prev) => ({
+                        ...prev,
+                        orgCategories: e.target.checked
+                          ? [...prev.orgCategories, key]
+                          : prev.orgCategories.filter((c) => c !== key),
+                      }));
+                    }}
+                  />
+                  <span>{t(`org_categories.${key}`)}</span>
+                </label>
+              ))}
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

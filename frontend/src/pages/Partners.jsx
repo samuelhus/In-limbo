@@ -23,8 +23,10 @@ export default function Partners() {
   }, []);
 
   const grouped = orgs.reduce((acc, o) => {
-    const c = o.category || 'ander';
-    (acc[c] = acc[c] || []).push(o);
+    const cats = o.categories?.length ? o.categories : [o.category || 'ander'];
+    cats.forEach((c) => {
+      (acc[c] = acc[c] || []).push(o);
+    });
     return acc;
   }, {});
 
@@ -42,7 +44,7 @@ export default function Partners() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {catOrgs.map((org) => (
                 <Link
-                  key={org.id}
+                  key={`${cat}-${org.id}`}
                   to={`/organisaties/${org.slug || org.id}`}
                   data-testid={`partner-link-${org.id}`}
                   className="border border-border px-4 py-3 text-sm hover:bg-muted transition-colors"

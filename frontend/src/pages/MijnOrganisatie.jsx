@@ -30,6 +30,7 @@ export default function MijnOrganisatie() {
         name: data.name || '',
         description: data.description || '',
         category: data.category || CATS[0],
+        categories: data.categories || (data.category ? [data.category] : [CATS[0]]),
         address: data.address || '',
         website: data.website || '',
         photos: data.photos || [],
@@ -96,10 +97,27 @@ export default function MijnOrganisatie() {
           <textarea id="org-description-input" rows={5} className="input-flat" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} data-testid="org-description-input" />
         </div>
         <div>
-          <label className="label-overline" htmlFor="org-category-input">{t('organisation.category')}</label>
-          <select id="org-category-input" className="input-flat" value={form.category} onChange={(e) => setForm({...form, category: e.target.value})} data-testid="org-category-input">
-            {CATS.map((key) => <option key={key} value={key}>{t(`org_categories.${key}`)}</option>)}
-          </select>
+          <label className="label-overline" htmlFor="org-categories-input">{t('organisation.category')}</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="org-categories-input">
+            {CATS.map((key) => (
+              <label key={key} className="flex items-center gap-2 cursor-pointer text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0"
+                  checked={form.categories.includes(key)}
+                  onChange={(e) => {
+                    setForm((f) => ({
+                      ...f,
+                      categories: e.target.checked
+                        ? [...f.categories, key]
+                        : f.categories.filter((c) => c !== key),
+                    }));
+                  }}
+                />
+                <span>{t(`org_categories.${key}`)}</span>
+              </label>
+            ))}
+          </div>
         </div>
         <div>
           <label className="label-overline" htmlFor="org-address-input">{t('organisation.address')}</label>

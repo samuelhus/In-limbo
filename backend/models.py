@@ -75,7 +75,12 @@ MAX_ORG_PHOTOS = 10
 class OrgBase(BaseModel):
     name: str
     description: str
+    # 'category' blijft de eerste/gekozen hoofdcategorie (achterwaarts
+    # compatibel met bestaande code en oude docs); 'categories' is de volledige
+    # meerkeuzelijst. Schrijvers vullen beide; lezers gebruiken categories met
+    # fallback naar [category].
     category: OrgCategory
+    categories: List[OrgCategory] = Field(default_factory=list)
     address: Optional[str] = None
     website: Optional[str] = None
     photos: List[str] = Field(default_factory=list, max_length=MAX_ORG_PHOTOS)
@@ -84,6 +89,12 @@ class OrgBase(BaseModel):
     # krijgen bij checkout de keuze 'student' (met e-mail) of 'bestaande
     # gebruiker' (zie routes/checkout.py + tasks.send_photo_reminders).
     studentCheckout: bool = False
+
+    @model_validator(mode="after")
+    def _sync_categories(self):
+        if not self.categories and self.category:
+            self.categories = [self.category]
+        return self
 
 
 class OrgPublic(OrgBase):
@@ -138,6 +149,8 @@ class RegisterNewOrg(BaseModel):
     orgName: str
     orgDescription: str
     orgCategory: OrgCategory
+    # Meerdere categorieën tegelijk aanvinkbaar; leeg/afwezig → [orgCategory].
+    orgCategories: Optional[List[OrgCategory]] = None
     orgAddress: Optional[str] = None
     orgWebsite: Optional[str] = None
     orgVisibleOnPartnerPage: bool = True
@@ -334,6 +347,7 @@ class OrgUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     category: Optional[OrgCategory] = None
+    categories: Optional[List[OrgCategory]] = None
     address: Optional[str] = None
     website: Optional[str] = None
     photos: Optional[List[str]] = Field(None, max_length=MAX_ORG_PHOTOS)
@@ -597,6 +611,7 @@ class AdminOrgUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     category: Optional[str] = None
+    categories: Optional[List[OrgCategory]] = None
     address: Optional[str] = None
     website: Optional[str] = None
     status: Optional[Literal["pending", "validated", "active", "inactive", "rejected"]] = None

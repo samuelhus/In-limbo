@@ -215,6 +215,12 @@ async def update_organisation(
     update = {k: v for k, v in raw.items() if v is not None}
     if not update:
         return await get_organisation(org_id)
+    # Meerkeuze-categorieën: synchroon houden met 'category' (eerste keuze),
+    # zodat oudere code/exports die enkel category lezen correct blijven.
+    if update.get("categories") is not None:
+        if not update["categories"]:
+            raise HTTPException(422, "Kies minstens één categorie")
+        update["category"] = update["categories"][0]
     update["updatedAt"] = now_iso()
     await db.organisations.update_one({"id": org_id}, {"$set": update})
     return await get_organisation(org_id)

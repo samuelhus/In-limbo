@@ -132,7 +132,9 @@ export default function AdminOrganisaties() {
               >
                 {org.name}
               </Link>
-              <p className="text-sm text-muted-foreground">{t(`org_categories.${org.category}`)}</p>
+              <p className="text-sm text-muted-foreground">
+                {(org.categories || (org.category ? [org.category] : [])).map((c) => t(`org_categories.${c}`)).join(', ')}
+              </p>
               {org.createdAt && (
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Toegevoegd: {new Date(org.createdAt).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -232,7 +234,9 @@ function AdminOrgStatsModal({ org, onClose }) {
           <div>
             <p className="overline">Statistieken</p>
             <h2 className="text-xl font-bold mt-1">{org.name}</h2>
-            <p className="text-sm text-muted-foreground">{t(`org_categories.${org.category}`)}</p>
+            <p className="text-sm text-muted-foreground">
+              {(org.categories || (org.category ? [org.category] : [])).map((c) => t(`org_categories.${c}`)).join(', ')}
+            </p>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-2xl leading-none">×</button>
         </div>
@@ -312,6 +316,7 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
     name: org.name || '',
     description: org.description || '',
     category: org.category || 'ander',
+    categories: org.categories || (org.category ? [org.category] : ['ander']),
     address: org.address || '',
     website: org.website || '',
     status: org.status || 'pending',
@@ -374,11 +379,26 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
                     onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </div>
         <div>
-          <label className="label-overline" htmlFor="admin-org-edit-category">Categorie</label>
-          <select id="admin-org-edit-category" className="input-flat w-full" value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}>
-            {ORG_CATEGORIES.map((key) => <option key={key} value={key}>{t(`org_categories.${key}`)}</option>)}
-          </select>
+          <label className="label-overline" htmlFor="admin-org-edit-categories">Categorieën</label>
+          <div className="grid grid-cols-1 gap-2" data-testid="admin-org-edit-categories">
+            {ORG_CATEGORIES.map((key) => (
+              <label key={key} className="flex items-center gap-2 cursor-pointer text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.categories.includes(key)}
+                  onChange={(e) => {
+                    setForm((f) => ({
+                      ...f,
+                      categories: e.target.checked
+                        ? [...f.categories, key]
+                        : f.categories.filter((c) => c !== key),
+                    }));
+                  }}
+                />
+                <span>{t(`org_categories.${key}`)}</span>
+              </label>
+            ))}
+          </div>
         </div>
         <div>
           <label className="label-overline" htmlFor="admin-org-edit-address">Adres</label>
