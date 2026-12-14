@@ -1,7 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
 import { uploadToCloudinary } from '@/lib/cloudinary';
+import { sanitizeRichText, legacyContentToHtml } from '@/lib/richtext';
+import { DEFAULT_CONTACT_INFO } from '@/lib/contactDefaults';
 
 // Limieten voor contactfoto's (afgesproken: max. 5 × 10 MB) — de backend
 // valideert het aantal en de URL-vorm, het bestandsgewicht controleren we hier.
@@ -9,7 +11,17 @@ const MAX_PHOTOS = 5;
 const MAX_PHOTO_MB = 10;
 
 export default function Contact() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const [contactInfo, setContactInfo] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    api.get('/contact-info')
+      .then(({ data }) => { if (alive) setContactInfo(data); })
+      .catch(() => { if (alive) setContactInfo({ text_nl: '', text_fr: '' }); });
+    return () => { alive = false; };
+  }, []);
 
   const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -102,6 +114,15 @@ export default function Contact() {
     }
   };
 
+  // Beheerbaar contactinfoblok: taal van de bezoeker, met fallback naar de
+  // andere taal en daarna naar de standaardwaarden.
+  const frLang = (i18n.language || '').startsWith('fr');
+  const savedInfo = contactInfo || { text_nl: '', text_fr: '' };
+  const detailsRaw = frLang
+    ? (savedInfo.text_fr || savedInfo.text_nl || DEFAULT_CONTACT_INFO.text_fr)
+    : (savedInfo.text_nl || savedInfo.text_fr || DEFAULT_CONTACT_INFO.text_nl);
+  const detailsHtml = sanitizeRichText(legacyContentToHtml(detailsRaw));
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10" data-testid="contact-page">
       {/* HERO */}
@@ -118,29 +139,16 @@ export default function Contact() {
       {/* DETAILS + CONTACT FORM */}
       <section className="py-16 border-b border-border">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Details */}
+          {/* Details — beheerbaar tekstblok (admin-tabblad "Site"); leeg of
+              nog niet opgeslagen → standaardwaarden uit contactDefaults. */}
           <div data-testid="contact-details">
             <p className="overline mb-4">{t('contact.details_overline')}</p>
             <h2 className="text-3xl font-bold tracking-tight mb-6">{t('contact.details_title')}</h2>
-            <div className="text-foreground/80 text-sm leading-relaxed space-y-4">
-              <div>
-                <p className="font-medium text-foreground">{t('contact.address_label')}</p>
-                <p>Fernand Demetskaai 46<br />Anderlecht, Brussel</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground">{t('contact.hours_label')}</p>
-                <p>{t('contact.hours_value')}</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground">{t('contact.iban_label')}</p>
-                <p>BE76 7350 3121 5695<br />{t('contact.iban_communication')}</p>
-              </div>
-              <div>
-                <p className="font-medium text-foreground">{t('contact.kbo_label')}</p>
-                <p>846.221.169</p>
-              </div>
-              <p className="text-foreground/70 italic pt-2">{t('contact.donations_welcome')}</p>
-            </div>
+            <div
+              className="text-foreground/80 text-sm leading-relaxed [&_p]:my-2 [&_strong]:text-foreground [&_a]:underline underline-offset-2"
+              data-testid="contact-details-content"
+              dangerouslySetInnerHTML={{ __html: detailsHtml }}
+            />
           </div>
 
           {/* Contact form */}

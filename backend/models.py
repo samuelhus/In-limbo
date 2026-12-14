@@ -800,6 +800,18 @@ class SiteBannerSettings(BaseModel):
         return self
 
 
+class SiteContactInfo(BaseModel):
+    """Vrij tekstblok (WYSIWYG-HTML) met de contactgegevens op /contact — één
+    blok per taal waarin de admin alles zet (adres, openingsuren, IBAN, KBO…),
+    i.p.v. een veld per gegeven. Zelfde patroon als nieuwsberichten: de inhoud
+    komt van admins en wordt pas bij het renderen gesaniteerd (frontend
+    sanitizeRichText/DOMPurify). Leeg blok → de pagina valt terug op de
+    standaardwaarden uit de frontend."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    text_nl: str = Field("", max_length=20000)
+    text_fr: str = Field("", max_length=20000)
+
+
 class ReportPublic(BaseModel):
     id: str
     type: ReportType
