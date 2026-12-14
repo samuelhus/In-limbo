@@ -27,23 +27,27 @@ export default function KioskReturnButton() {
   };
 
   return (
-    <div className="fixed top-6 left-6 z-[90] flex flex-col items-start gap-3">
-      <button
-        type="button"
-        onClick={handleBack}
-        className="btn-secondary shadow-lg"
-        data-testid="kiosk-back-btn"
-      >
-        {t('kiosk.back_btn')}
-      </button>
-      <button
-        type="button"
-        onClick={handleClick}
-        className="btn-primary shadow-lg"
-        data-testid="kiosk-return-btn"
-      >
-        {t('kiosk.return_btn')}
-      </button>
-    </div>
+    <>
+      <div className="fixed top-6 left-6 z-[90]" data-testid="kiosk-back-wrap">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="btn-secondary shadow-lg"
+          data-testid="kiosk-back-btn"
+        >
+          {t('kiosk.back_btn')}
+        </button>
+      </div>
+      <div className="fixed bottom-6 right-6 z-[90]" data-testid="kiosk-return-wrap">
+        <button
+          type="button"
+          onClick={handleClick}
+          className="btn-primary shadow-lg"
+          data-testid="kiosk-return-btn"
+        >
+          {t('kiosk.return_btn')}
+        </button>
+      </div>
+    </>
   );
 }
