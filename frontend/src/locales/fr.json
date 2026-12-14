@@ -537,6 +537,9 @@
     "pending_heading_before": "Votre compte est",
     "pending_heading_after": "."
   },
+  "site_banner": {
+    "dismiss": "Fermer la bannière"
+  },
   "landing": {
     "hero_tagline": "Matériaux en mouvement",
     "hero_title": "Le réemploi dans le secteur socio-culturel bruxellois.",

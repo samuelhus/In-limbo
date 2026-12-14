@@ -4,11 +4,15 @@ import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
 
 // Site-brede aankondigingsbanner (tab 'Site' in het admin-paneel, zie
-// routes/site.py). Bewust zonder sluitknop: een sluitingsmelding moet
-// blijven staan zolang de admin hem aan laat.
+// routes/site.py). Sluitbaar met een kruisje: de keuze gaat naar
+// sessionStorage, dus per browser-sessie komt de banner terug — en bij een
+// gewijzigde banner (nieuw updatedAt) verdwijnt deweinstelling meteen.
+const DISMISS_KEY = 'il_site_banner_dismissed_at';
+
 export default function SiteBanner() {
   const { i18n } = useTranslation();
   const [banner, setBanner] = useState(null);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -19,6 +23,12 @@ export default function SiteBanner() {
   }, []);
 
   if (!banner || !banner.enabled) return null;
+  if (dismissed || sessionStorage.getItem(DISMISS_KEY) === banner.updatedAt) return null;
+
+  const dismiss = () => {
+    try { sessionStorage.setItem(DISMISS_KEY, banner.updatedAt || '1'); } catch (e) { /* private mode */ }
+    setDismissed(true);
+  };
 
   const fr = (i18n.language || '').startsWith('fr');
   const title = (fr ? banner.title_fr : banner.title_nl) || (!fr ? banner.title_fr : banner.title_nl) || '';
@@ -62,6 +72,15 @@ export default function SiteBanner() {
             {ctaLabel}
           </a>
         ))}
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label={i18n.t('site_banner.dismiss')}
+          data-testid="site-banner-dismiss"
+          className="shrink-0 ml-auto w-7 h-7 flex items-center justify-center text-xl leading-none hover:opacity-70"
+        >
+          ×
+        </button>
       </div>
     </div>
   );

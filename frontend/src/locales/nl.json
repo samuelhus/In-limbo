@@ -537,6 +537,9 @@
     "pending_heading_before": "Je account staat",
     "pending_heading_after": "."
   },
+  "site_banner": {
+    "dismiss": "Banner sluiten"
+  },
   "landing": {
     "hero_tagline": "Materiaal in beweging",
     "hero_title": "Hergebruik in de brusselse socio-culturele sector.",
