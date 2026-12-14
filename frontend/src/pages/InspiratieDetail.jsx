@@ -122,7 +122,7 @@ export default function InspiratieDetail() {
         </span>
         <span className="w-1 h-1 rounded-full bg-muted-foreground" />
         <span className="text-muted-foreground" data-testid="inspiratie-detail-date">
-          {formatDateNL(post.createdAt)}
+          {formatDateNL(post.publicationDate || post.createdAt)}
         </span>
       </p>
 

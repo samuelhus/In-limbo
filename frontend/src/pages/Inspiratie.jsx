@@ -56,7 +56,7 @@ function InspiratieCard({ post, t, i18n, allTags }) {
           {title}
         </h3>
         <p className="mt-3 text-xs text-muted-foreground">
-          {formatDateNL(post.createdAt)}
+          {formatDateNL(post.publicationDate || post.createdAt)}
         </p>
         {postTags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5" data-testid={`inspiratie-card-tags-${post.id}`}>

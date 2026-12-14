@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Optional, List, Literal
+import re
 import uuid
 from pydantic import BaseModel, Field, EmailStr, ConfigDict, model_validator
 
@@ -384,6 +385,12 @@ class NewsPostBase(BaseModel):
     # evenement zelf (ISO-datum "YYYY-MM-DD"), i.p.v. de publicatiedatum ----
     eventDate: Optional[str] = None
 
+    # ---- publicatiedatum (ISO-datum "YYYY-MM-DD") ----
+    # Standaard: vandaag (vult de frontend in). Mag teruggedateerd worden;
+    # de sortering in routes/news.py gebruikt deze i.p.v. createdAt wanneer
+    # ze gezet is. Oude posts zonder dit veld blijven op createdAt draaien.
+    publicationDate: Optional[str] = Field(None, max_length=10)
+
     # ---- gedeeld: titel/inhoud per taal ----
     # nieuws: enkel de gekozen taal/talen (uit 'languages') verplicht in te vullen
     # inspiratie: altijd beide talen verplicht
@@ -402,6 +409,8 @@ class NewsPostBase(BaseModel):
 
     @model_validator(mode='after')
     def _validate_by_type(self):
+        if self.publicationDate and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.publicationDate):
+            raise ValueError("publicationDate moet een ISO-datum zijn (YYYY-MM-DD)")
         if self.postType == 'nieuws':
             if self.category not in NIEUWS_CATEGORIES:
                 raise ValueError(f"Ongeldige categorie voor nieuws: {self.category}")
@@ -440,6 +449,7 @@ class NewsPostUpdate(BaseModel):
     languages: Optional[List[PostLanguage]] = None
     photo: Optional[str] = None
     eventDate: Optional[str] = None
+    publicationDate: Optional[str] = Field(None, max_length=10)
     titleNl: Optional[str] = Field(None, max_length=100)
     titleFr: Optional[str] = Field(None, max_length=100)
     contentNl: Optional[str] = Field(None, max_length=20000)
@@ -447,6 +457,12 @@ class NewsPostUpdate(BaseModel):
     photos: Optional[List[str]] = Field(default=None, max_length=MAX_GALLERY_PHOTOS)
     link: Optional[str] = None
     tags: Optional[List[str]] = None
+
+    @model_validator(mode='after')
+    def _validate_publication_date(self):
+        if self.publicationDate and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.publicationDate):
+            raise ValueError("publicationDate moet een ISO-datum zijn (YYYY-MM-DD)")
+        return self
 
 
 class NewsPostPublic(NewsPostBase):

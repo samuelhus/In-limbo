@@ -14,6 +14,7 @@ router = APIRouter()
 FIELDS = [
     "postType", "category", "languages", "photo", "eventDate",
     "titleNl", "titleFr", "contentNl", "contentFr", "photos", "link", "tags",
+    "publicationDate",
 ]
 
 
@@ -42,7 +43,20 @@ async def list_news(
         query["postType"] = postType
     if category:
         query["category"] = category
-    docs = await db.news.find(query).sort("createdAt", -1).skip(skip).limit(limit).to_list(limit)
+    # Sorteer op de effectieve publicatiedatum (afgesproken: admins mogen
+    # terugdateren). publicationDate is "YYYY-MM-DD"; voor oudere posts
+    # zonder dit veld vallen we terug op de eerste 10 tekens van createdAt
+    # (ook "YYYY-MM-DD") — stringvergelijking, geen migratie nodig.
+    docs = await db.news.aggregate([
+        {"$match": query},
+        {"$addFields": {"_sortDate": {"$ifNull": [
+            "$publicationDate",
+            {"$substrCP": [{"$toString": "$createdAt"}, 0, 10]},
+        ]}}},
+        {"$sort": {"_sortDate": -1}},
+        {"$skip": skip},
+        {"$limit": limit},
+    ]).to_list(limit)
     return [_serialize_news(d) for d in docs]
 
 

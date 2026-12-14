@@ -20,12 +20,20 @@ const CATEGORY_LABELS = {
   documentatie: 'Documentatie',
 };
 
+// ISO-datum van vandaag (lokaal), voor de standaard-publicatiedatum.
+const todayISO = () => {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 const EMPTY = {
   postType: 'nieuws',
   category: 'nieuws',
   languages: ['nl'],
   photo: '',
   eventDate: '',
+  publicationDate: todayISO(),
   titleNl: '',
   titleFr: '',
   contentNl: '',
@@ -77,6 +85,7 @@ export default function AdminNieuws() {
       languages: p.languages && p.languages.length ? p.languages : ['nl'],
       photo: p.photo || '',
       eventDate: p.eventDate || '',
+      publicationDate: p.publicationDate || (p.createdAt || '').slice(0, 10) || todayISO(),
       titleNl: p.titleNl || '',
       titleFr: p.titleFr || '',
       contentNl: p.contentNl || '',
@@ -184,6 +193,7 @@ export default function AdminNieuws() {
           photo: form.photos[0] || null,
           photos: form.photos,
           eventDate: EVENT_DATE_CATEGORIES.includes(form.category) ? form.eventDate : null,
+          publicationDate: form.publicationDate || todayISO(),
         };
         if (form.languages.includes('nl')) {
           payload.titleNl = form.titleNl.trim();
@@ -203,6 +213,7 @@ export default function AdminNieuws() {
         payload = {
           postType: 'inspiratie',
           category: form.category,
+          publicationDate: form.publicationDate || todayISO(),
           titleNl: form.titleNl.trim(),
           titleFr: form.titleFr.trim(),
           contentNl: form.contentNl.trim(),
@@ -316,6 +327,20 @@ export default function AdminNieuws() {
               />
             </div>
           )}
+
+          <div>
+            <label className="label-overline" htmlFor="admin-nieuws-publication-date">
+              Publicatiedatum <span className="text-muted-foreground normal-case">(standaard vandaag — je mag ook terugdateren)</span>
+            </label>
+            <input
+              id="admin-nieuws-publication-date"
+              type="date"
+              className="input-flat"
+              value={form.publicationDate || todayISO()}
+              onChange={(e) => setForm({ ...form, publicationDate: e.target.value })}
+              data-testid="admin-nieuws-publication-date"
+            />
+          </div>
 
           {form.postType === 'nieuws' ? (
             <>

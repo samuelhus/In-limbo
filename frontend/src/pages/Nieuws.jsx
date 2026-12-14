@@ -29,7 +29,7 @@ export function displayDateFor(post) {
   if (EVENT_DATE_CATEGORIES.includes(post.category) && post.eventDate) {
     return { date: post.eventDate, isEventDate: true };
   }
-  return { date: post.createdAt, isEventDate: false };
+  return { date: post.publicationDate || post.createdAt, isEventDate: false };
 }
 
 function NieuwsCard({ post, t, lang }) {
