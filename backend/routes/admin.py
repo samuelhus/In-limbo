@@ -272,8 +272,23 @@ async def admin_list_organisations(
     sort_field, sort_dir = _org_sort(sort)
 
     orgs = await db.organisations.find(filt, {"_id": 0}).sort(sort_field, sort_dir).to_list(500)
+
+    org_ids = [o["id"] for o in orgs]
+    users_by_org: dict = {}
+    if org_ids:
+        async for u in db.users.find(
+            {"organisationId": {"$in": org_ids}},
+            {"_id": 0, "organisationId": 1, "id": 1, "firstName": 1, "lastName": 1, "email": 1},
+        ):
+            name = " ".join(x for x in [u.get("firstName"), u.get("lastName")] if x).strip()
+            users_by_org.setdefault(u.get("organisationId"), []).append({
+                "id": u.get("id"),
+                "name": name or (u.get("email") or "Onbekend"),
+                "email": u.get("email") or "",
+            })
     for org in orgs:
-        org["userCount"] = await db.users.count_documents({"organisationId": org["id"]})
+        org["users"] = users_by_org.get(org["id"], [])
+        org["userCount"] = len(org["users"])
         # Expose inactiveSince from updatedAt when org is inactive
         if org.get("status") == "inactive" and org.get("updatedAt"):
             org["inactiveSince"] = org["updatedAt"]

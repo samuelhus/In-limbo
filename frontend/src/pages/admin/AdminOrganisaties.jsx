@@ -168,8 +168,12 @@ export default function AdminOrganisaties() {
                 </p>
               )}
             </div>
-            <div className="md:col-span-3 text-sm text-muted-foreground">
-              {org.userCount} gebruiker(s)
+            <div className="md:col-span-3 text-sm text-muted-foreground" data-testid={`admin-org-users-${org.id}`}>
+              {org.users?.length
+                ? org.users.map((u) => (
+                  <p key={u.id || u.email} title={u.email}>{u.name}</p>
+                ))
+                : <span>Geen gebruikers</span>}
             </div>
             <div className="md:col-span-2">
               <StatusBadge status={org.status} />
