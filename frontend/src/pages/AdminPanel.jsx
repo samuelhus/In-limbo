@@ -144,7 +144,7 @@ export default function AdminPanel() {
   }
 
   const sidebarItemClass = (key) =>
-    `block w-full text-left px-4 py-3 text-sm border-b border-border hover:bg-[#ADEBB3] transition-colors ${
+    `block w-full text-left px-4 py-3 text-sm border-b border-border hover:bg-accent transition-colors ${
       section === key ? 'bg-muted font-medium text-foreground' : 'text-foreground/70'
     }`;
 

@@ -36,7 +36,7 @@ export default function Login() {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-16" data-testid="login-page">
       <div className="w-full max-w-md">
         <div
-          className="bg-[#ADEBB3] border border-border px-4 py-4 mb-8 space-y-3 text-sm text-foreground"
+          className="bg-accent border border-border px-4 py-4 mb-8 space-y-3 text-sm text-foreground"
           data-testid="login-info-banner"
         >
           <div className="flex gap-2.5">

@@ -8,7 +8,7 @@ const TX_TYPE_LABEL = {
 };
 
 const TX_TYPE_BADGE_CLASS = {
-  platform: 'bg-[#ADEBB3] text-foreground',
+  platform: 'bg-accent text-foreground',
   checkin: 'bg-blue-100 text-blue-900',
   checkout: 'bg-amber-100 text-amber-900',
 };

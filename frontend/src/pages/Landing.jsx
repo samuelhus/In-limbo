@@ -154,7 +154,7 @@ const isLoggedIn = user && typeof user === 'object';
       {/* HERO */}
       <section ref={heroRef} className="relative overflow-hidden border-b border-border">
         <motion.div
-          className="absolute inset-0 opacity-20 mix-blend-multiply"
+          className="absolute inset-0 opacity-20 mix-blend-multiply dark:opacity-25 dark:mix-blend-screen"
           style={{
             backgroundImage: `url(${HERO_BG})`,
             backgroundSize: 'cover',
@@ -229,7 +229,7 @@ const isLoggedIn = user && typeof user === 'object';
       {/* IMPACT WIDGET */}
       {impact && (impact.totalWeightKg > 0 || impact.totalCo2Kg > 0) && (
         <section
-          className="border-t border-border bg-[#ADEBB3]"
+          className="border-t border-border bg-accent"
           data-testid="landing-impact-widget"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16">

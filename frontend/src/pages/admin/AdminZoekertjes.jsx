@@ -73,7 +73,7 @@ function ProjectList({ onSelect }) {
               <button
                 onClick={() => onSelect(sr.id)}
                 data-testid={`admin-zoekertje-row-${sr.id}`}
-                className="w-full text-left py-4 grid grid-cols-1 md:grid-cols-12 gap-2 hover:bg-[#ADEBB3]/40 transition-colors px-2"
+                className="w-full text-left py-4 grid grid-cols-1 md:grid-cols-12 gap-2 hover:bg-accent/40 transition-colors px-2"
               >
                 <p className="md:col-span-4 font-medium truncate">{sr.projectName || '(geen projectnaam)'}</p>
                 <p className="md:col-span-3 text-sm text-muted-foreground truncate">{sr.organisation?.name || '—'}</p>
@@ -263,7 +263,7 @@ function MatchTool({ onSelect }) {
                 <button
                   onClick={() => onSelect(r.id)}
                   data-testid={`match-result-${r.id}`}
-                  className="w-full text-left py-4 px-2 hover:bg-[#ADEBB3]/40 transition-colors"
+                  className="w-full text-left py-4 px-2 hover:bg-accent/40 transition-colors"
                 >
                   <p className="font-medium">{r.projectName || '(geen projectnaam)'} <span className="text-sm text-muted-foreground font-normal">· {r.organisation?.name}</span></p>
                   <p className="text-xs text-muted-foreground mt-1">

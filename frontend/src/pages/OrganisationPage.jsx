@@ -174,7 +174,7 @@ export default function OrganisationPage() {
 
       {impact && (impact.totalWeightKg > 0 || impact.totalCo2Kg > 0) && (
         <section
-          className="mt-16 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-12 bg-[#ADEBB3]"
+          className="mt-16 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-12 bg-accent"
           data-testid="org-impact-widget"
         >
           <p className="overline mb-2">{t('organisation.impact_title')}</p>

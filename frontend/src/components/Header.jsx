@@ -126,9 +126,9 @@ export default function Header() {
   }, [location.pathname]);
 
   const mobileItemClass =
-    'block px-5 py-3 text-sm tracking-wide text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border last:border-b-0';
+    'block px-5 py-3 text-sm tracking-wide text-foreground/80 hover:text-foreground hover:bg-accent transition-colors border-b border-border last:border-b-0';
   const mobileSubItemClass =
-    'block px-8 py-2.5 text-sm text-foreground/70 hover:text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border';
+    'block px-8 py-2.5 text-sm text-foreground/70 hover:text-foreground hover:bg-accent transition-colors border-b border-border';
 
   const handleMobileLogout = async () => {
     setMobileOpen(false);
@@ -171,7 +171,7 @@ export default function Header() {
                   to="/nieuws"
                   data-testid="nav-nieuws"
                   className={({ isActive }) =>
-                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
+                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
                   }
                 >
                   {t('nav.news')}
@@ -180,7 +180,7 @@ export default function Header() {
                   to="/inspiratie"
                   data-testid="nav-inspiratie"
                   className={({ isActive }) =>
-                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors ${isActive ? 'text-foreground font-medium' : ''}`
+                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors ${isActive ? 'text-foreground font-medium' : ''}`
                   }
                 >
                   {t('nav.inspiratie')}
@@ -209,7 +209,7 @@ export default function Header() {
                       to="/aanbieding/nieuw"
                       data-testid="nav-new-listing"
                       className={({ isActive }) =>
-                        `block px-4 py-3 text-sm font-semibold text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border ${isActive ? 'bg-[#ADEBB3]' : ''}`
+                        `block px-4 py-3 text-sm font-semibold text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'bg-accent' : ''}`
                       }
                     >
                       → {t('nav.new_listing')}
@@ -220,7 +220,7 @@ export default function Header() {
                       to="/mijn-aanbiedingen"
                       data-testid="nav-mijn-aanbiedingen"
                       className={({ isActive }) =>
-                        `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
+                        `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
                       }
                     >
                       {t('nav.my_listings')}
@@ -231,7 +231,7 @@ export default function Header() {
                       to="/aanvragen"
                       data-testid="nav-aanvragen"
                       className={({ isActive }) =>
-                        `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
+                        `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
                       }
                     >
                       {t('nav.my_applications')}
@@ -242,7 +242,7 @@ export default function Header() {
                       to="/zoekertje/nieuw"
                       data-testid="nav-new-search-request"
                       className={({ isActive }) =>
-                        `block px-4 py-3 text-sm font-semibold text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border ${isActive ? 'bg-[#ADEBB3]' : ''}`
+                        `block px-4 py-3 text-sm font-semibold text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'bg-accent' : ''}`
                       }
                     >
                       → {t('nav.new_search_request')}
@@ -253,7 +253,7 @@ export default function Header() {
                       to="/mijn-zoekertjes"
                       data-testid="nav-mijn-zoekertjes"
                       className={({ isActive }) =>
-                        `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors ${isActive ? 'text-foreground font-medium' : ''}`
+                        `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors ${isActive ? 'text-foreground font-medium' : ''}`
                       }
                     >
                       {t('nav.my_search_requests')}
@@ -282,7 +282,7 @@ export default function Header() {
                   to="/over-ons"
                   data-testid="nav-over-ons"
                   className={({ isActive }) =>
-                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
+                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
                   }
                 >
                   {t('nav.about')}
@@ -291,7 +291,7 @@ export default function Header() {
                   to="/partners"
                   data-testid="nav-partners"
                   className={({ isActive }) =>
-                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
+                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
                   }
                 >
                   {t('nav.partners')}
@@ -300,7 +300,7 @@ export default function Header() {
                   to="/contact"
                   data-testid="nav-contact"
                   className={({ isActive }) =>
-                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-[#ADEBB3] transition-colors ${isActive ? 'text-foreground font-medium' : ''}`
+                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors ${isActive ? 'text-foreground font-medium' : ''}`
                   }
                 >
                   {t('nav.contact')}
@@ -483,7 +483,7 @@ export default function Header() {
                           to="/aanbieding/nieuw"
                           data-testid="mobile-nav-new-listing"
                           onClick={() => setMobileOpen(false)}
-                          className={({ isActive }) => `${mobileSubItemClass} font-semibold text-foreground ${isActive ? 'bg-[#ADEBB3]' : ''}`}
+                          className={({ isActive }) => `${mobileSubItemClass} font-semibold text-foreground ${isActive ? 'bg-accent' : ''}`}
                         >
                           → {t('nav.new_listing')}
                         </NavLink>
@@ -513,7 +513,7 @@ export default function Header() {
                           to="/zoekertje/nieuw"
                           data-testid="mobile-nav-new-search-request"
                           onClick={() => setMobileOpen(false)}
-                          className={({ isActive }) => `${mobileSubItemClass} font-semibold text-foreground ${isActive ? 'bg-[#ADEBB3]' : ''}`}
+                          className={({ isActive }) => `${mobileSubItemClass} font-semibold text-foreground ${isActive ? 'bg-accent' : ''}`}
                         >
                           → {t('nav.new_search_request')}
                         </NavLink>

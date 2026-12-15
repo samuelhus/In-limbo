@@ -35,8 +35,8 @@ export default function ChooseBestPanel({ evaluations, onChoose }) {
               onClick={() => choose(ev.id)}
               disabled={busy}
               data-testid={`game-choose-option-${ev.id}`}
-              className={`w-full text-left border border-border p-6 transition-colors hover:bg-[#ADEBB3]/40 disabled:opacity-60 ${
-                chosenId === ev.id ? 'bg-[#ADEBB3]/40 border-foreground' : ''
+              className={`w-full text-left border border-border p-6 transition-colors hover:bg-accent/40 disabled:opacity-60 ${
+                chosenId === ev.id ? 'bg-accent/40 border-foreground' : ''
               }`}
               style={{ borderRadius: 2 }}
             >

@@ -50,7 +50,7 @@ export default function Scoreboard({ onPlayAgain, emptyPool }) {
           {rows.map((row, i) => (
             <li
               key={`${row.username}-${i}`}
-              className={`flex items-center justify-between py-3 px-1 ${row.username === gameUser?.username ? 'bg-[#ADEBB3]/30' : ''}`}
+              className={`flex items-center justify-between py-3 px-1 ${row.username === gameUser?.username ? 'bg-accent/30' : ''}`}
             >
               <span className="flex items-center gap-3">
                 <span className="overline w-6 text-center">{i + 1}</span>

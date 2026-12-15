@@ -120,7 +120,7 @@ export default function ImpactMethodologie() {
 
       {live && (
         <div
-          className="bg-[#ADEBB3] border border-border p-6 mb-12"
+          className="bg-accent border border-border p-6 mb-12"
           data-testid="impact-live-numbers"
         >
           <p className="overline mb-2">{t('impact_methodologie.live_label')}</p>

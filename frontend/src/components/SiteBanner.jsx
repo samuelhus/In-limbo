@@ -40,16 +40,16 @@ export default function SiteBanner() {
   const internal = banner.cta_url && banner.cta_url.startsWith('/') && !banner.cta_url.startsWith('//');
 
   return (
-    <div className="bg-amber-400 text-foreground" data-testid="site-banner">
+    <div className="bg-amber-400 text-[#1A1A1A]" data-testid="site-banner">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="inline-block w-3 h-3 rounded-full bg-foreground animate-pulse shrink-0" data-testid="site-banner-dot" />
+        <span className="inline-block w-3 h-3 rounded-full bg-[#1A1A1A] animate-pulse shrink-0" data-testid="site-banner-dot" />
         {title && (
           <p className="font-semibold text-base sm:text-lg leading-snug" data-testid="site-banner-title">
             {title}
           </p>
         )}
         {body && (
-          <p className="text-foreground/90 text-sm sm:text-base leading-snug flex-1 min-w-[200px]" data-testid="site-banner-body">
+          <p className="text-[#1A1A1A]/90 text-sm sm:text-base leading-snug flex-1 min-w-[200px]" data-testid="site-banner-body">
             {body}
           </p>
         )}

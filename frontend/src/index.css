@@ -56,8 +56,8 @@
     --muted: 0 0% 16%;
     --muted-foreground: 0 0% 65%;
 
-    --accent: 128 44% 80%;              /* #ADEBB3 lichtgroen, ongewijzigd */
-    --accent-foreground: 0 0% 10%;
+    --accent: 128 18% 22%;              /* gedempt donker mosgroen (#2E4232-achtig) */
+    --accent-foreground: 60 14% 95%;
     --destructive: 0 65% 55%;
     --destructive-foreground: 0 0% 100%;
 

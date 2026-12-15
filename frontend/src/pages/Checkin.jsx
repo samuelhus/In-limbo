@@ -407,10 +407,7 @@ export default function Checkin() {
         {/* STEP 4: success */}
         {step === 4 && (
           <section className="space-y-6 text-center pt-6" data-testid="checkin-step-4">
-            <div
-              className="inline-flex items-center justify-center w-16 h-16 mx-auto text-3xl text-foreground"
-              style={{ backgroundColor: '#ADEBB3' }}
-            >
+            <div className="inline-flex items-center justify-center w-16 h-16 mx-auto text-3xl text-accent-foreground bg-accent">
               ✓
             </div>
             <h2 className="text-3xl font-bold tracking-tight">{t('checkin.success_title')}</h2>

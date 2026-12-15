@@ -299,7 +299,7 @@ export default function SearchRequestWizard({ adminMode = false, editMode = fals
                     <button
                       type="button"
                       onClick={() => pickOrg(o)}
-                      className="block w-full text-left px-4 py-3 text-sm hover:bg-[#ADEBB3]"
+                      className="block w-full text-left px-4 py-3 text-sm hover:bg-accent"
                       data-testid={`wizard-org-option-${o.id}`}
                     >
                       {o.name}
