@@ -33,16 +33,32 @@ function getMagazijnStatus() {
   const now = new Date();
   const day = now.getDay();
   const totalMin = now.getHours() * 60 + now.getMinutes();
-  const isOpen = day === 3 && totalMin >= 600 && totalMin < 1020;
+  const isOpen = (day === 4 && totalMin >= 600 && totalMin < 960)
+    || (day === 6 && now.getDate() <= 7 && totalMin >= 720 && totalMin < 1020);
   if (isOpen) {
-    const closeMin = 1020 - totalMin;
-    return { open: true, closeIn: `${Math.floor(closeMin / 60)}u ${closeMin % 60}m` };
+    const closeMin = (day === 4 ? 960 : 1020) - totalMin;
+    return {
+      open: true,
+      closeIn: `${Math.floor(closeMin / 60)}u ${closeMin % 60}m`,
+      closeTime: day === 4 ? '16:00' : '17:00',
+    };
   }
-  let daysUntil = (3 - day + 7) % 7;
-  if (daysUntil === 0 && totalMin >= 1020) daysUntil = 7;
-  const next = new Date(now);
-  next.setDate(now.getDate() + daysUntil);
-  next.setHours(10, 0, 0, 0);
+  let daysUntilThursday = (4 - day + 7) % 7;
+  if (daysUntilThursday === 0 && totalMin >= 960) daysUntilThursday = 7;
+  const thursday = new Date(now);
+  thursday.setDate(now.getDate() + daysUntilThursday);
+  thursday.setHours(10, 0, 0, 0);
+  const firstSaturday = (year, month) => {
+    const first = new Date(year, month, 1);
+    return new Date(year, month, 1 + ((6 - first.getDay() + 7) % 7), 12, 0, 0, 0);
+  };
+  let saturday = firstSaturday(now.getFullYear(), now.getMonth());
+  if (saturday <= now) {
+    saturday = saturday.getMonth() === 11
+      ? firstSaturday(now.getFullYear() + 1, 0)
+      : firstSaturday(now.getFullYear(), now.getMonth() + 1);
+  }
+  const next = thursday <= saturday ? thursday : saturday;
   const totalSec = Math.floor((next - now) / 1000);
   return {
     open: false,
@@ -72,7 +88,7 @@ function MagazijnWidget({ align = 'right' }) {
             <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse" />
             {t('landing.magazijn_open')}
           </p>
-          <p className="text-foreground/60 mt-1 text-sm">{t('landing.magazijn_open_until')}</p>
+          <p className="text-foreground/60 mt-1 text-sm">{t('landing.magazijn_open_until', { time: status.closeTime })}</p>
         </>
       ) : (
         <>
