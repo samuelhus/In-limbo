@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import urllib.parse
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -31,6 +32,8 @@ MAILERLITE_USERS_GROUP_ID = os.environ.get("MAILERLITE_USERS_GROUP_ID", "")  # "
 # los van welke gebruikers de rol "admin" hebben. Handig tijdens de testfase
 # of als er (nog) geen admin-accounts in de database staan.
 CONTACT_FALLBACK_EMAIL = os.environ.get("CONTACT_FALLBACK_EMAIL", "info@inlimbo.brussels").strip()
+# CC op contactformulier-mails (archiefkopie), zie notify_admins_contact_message
+CONTACT_CC_EMAIL = os.environ.get("CONTACT_CC_EMAIL", "info@inlimbo.brussels").strip()
 
 # ntfy push-notificaties (self-hosted, zie docker-compose.yml). NTFY_URL wijst
 # naar de publieke ntfy-server (bv. https://ntfy.inlimbo.brussels), NTFY_TOPIC
@@ -127,8 +130,19 @@ def render_email(
 """.strip()
 
 
-async def send_email(to_email: str, subject: str, html_content: str) -> None:
-    """Send a transactional email via Resend. Fails soft."""
+async def send_email(
+    to_email: str,
+    subject: str,
+    html_content: str,
+    reply_to: Optional[list[str]] = None,
+    cc: Optional[list[str]] = None,
+) -> None:
+    """Send a transactional email via Resend. Fails soft.
+
+    reply_to: antwoorden in de mailclient gaan naar dit adres i.p.v. de
+    afzender (noreply) — bv. het adres van een contactformulier-verzender.
+    cc: extra kopijontvangers; gelijke adressen als to_email worden overgeslagen.
+    """
     if not to_email or not resend.api_key:
         return
     try:
@@ -138,6 +152,14 @@ async def send_email(to_email: str, subject: str, html_content: str) -> None:
             "subject": subject,
             "html": html_content,
         }
+        if reply_to:
+            reply_to_filtered = [r for r in reply_to if r and r.lower() != to_email.lower()]
+            if reply_to_filtered:
+                params["reply_to"] = reply_to_filtered
+        if cc:
+            cc_filtered = [c for c in cc if c and c.lower() != to_email.lower()]
+            if cc_filtered:
+                params["cc"] = cc_filtered
         await asyncio.to_thread(resend.Emails.send, params)
     except Exception as e:
         logger.warning("Resend email failed (%s → %s): %s", subject, to_email, e)
@@ -294,10 +316,13 @@ async def notify_admins_contact_message(
     """
     safe_msg = (message or "").replace("\n", "<br/>")
     type_label = CONTACT_TYPE_LABELS.get(msg_type, msg_type)
+    safe_email = email.replace('"', "&quot;")
+    mailto_reply = f"mailto:{safe_email}?subject={urllib.parse.quote(f'Re: contactbericht {name}')}"
     body_lines = [
         f"<strong>{name}</strong> ({email}) heeft een bericht achtergelaten via /contact.",
         f"<strong>Type:</strong> {type_label}",
         f"<em>{safe_msg}</em>",
+        f'<a href="{mailto_reply}" style="color:#1A1A1A; font-weight:600;">Direct antwoorden aan {name} →</a>',
     ]
     for i, url in enumerate(photos or [], start=1):
         safe_url = url.replace('"', "&quot;")
@@ -321,6 +346,10 @@ async def notify_admins_contact_message(
             to_email=CONTACT_FALLBACK_EMAIL,
             subject=f"Contactbericht: {name}",
             html_content=email_html,
+            # Reply in de mailclient gaat naar de verzender, niet naar noreply;
+            # info@ krijgt een kopij (archief) —zelfde adres als to wordt overgeslagen.
+            reply_to=[email],
+            cc=[CONTACT_CC_EMAIL] if CONTACT_CC_EMAIL else None,
         )
     else:
         logger.warning(
