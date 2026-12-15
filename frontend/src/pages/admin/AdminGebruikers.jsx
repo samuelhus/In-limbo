@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatApiError } from '@/lib/api';
 import StatusBadge from '@/components/StatusBadge';
+import AdminCrmNotesPanel from './AdminCrmNotesPanel';
 
 const ROLES = ['user', 'admin', 'donateur'];
 const USER_STATUSES = ['pending', 'validated', 'rejected'];
@@ -11,6 +12,7 @@ export default function AdminGebruikers() {
   const [q, setQ] = useState('');
   const [filterValue, setFilterValue] = useState(''); // '' | 'status:validated' | 'status:pending' | 'role:admin' | 'role:user' | 'role:donateur'
   const [editing, setEditing] = useState(null);
+  const [notesUser, setNotesUser] = useState(null);
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
@@ -123,6 +125,10 @@ export default function AdminGebruikers() {
               </span>
             </div>
             <div className="md:col-span-2 flex gap-2 justify-end">
+              {u.role === 'donateur' && (
+                <button onClick={() => setNotesUser(u)} className="btn-secondary !py-1 px-3 text-xs"
+                        data-testid={`admin-user-notes-${u.id}`}>Notities</button>
+              )}
               <button onClick={() => setEditing(u)} className="btn-secondary !py-1 px-3 text-xs"
                       data-testid={`admin-user-edit-${u.id}`}>Bewerken</button>
               <button onClick={() => deleteUser(u.id)} disabled={busy}
@@ -162,6 +168,14 @@ export default function AdminGebruikers() {
 
       {editing && (
         <AdminUserEditModal user={editing} onSave={saveUser} onClose={() => setEditing(null)} busy={busy} />
+      )}
+      {notesUser && (
+        <AdminCrmNotesPanel
+          kind="user"
+          subjectId={notesUser.id}
+          displayName={notesUser.username || `${notesUser.firstName || ''} ${notesUser.lastName || ''}`.trim() || notesUser.email}
+          onClose={() => { setNotesUser(null); load(); }}
+        />
       )}
     </div>
   );

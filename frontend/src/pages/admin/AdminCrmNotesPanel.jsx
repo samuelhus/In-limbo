@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api, formatApiError } from '@/lib/api';
 
-export default function AdminOrgNotesPanel({ org, onClose }) {
+const MAX_NOTE_LENGTH = 2000;
+
+/**
+ * Generiek admin-CRM-paneel: notitietijdlijn + tags.
+ * kind 'org'  → notities via /admin/organisations/{id}/notes, tags via PATCH /admin/organisations/{id}
+ * kind 'user' → notities via /admin/users/{id}/notes (enkel donateurs), tags via /admin/users/{id}/crm-tags
+ */
+export default function AdminCrmNotesPanel({ kind, subjectId, displayName, initialTags, onClose, onChanged }) {
   const [notes, setNotes] = useState([]);
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,18 +22,34 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
   const [renameId, setRenameId] = useState(null);
   const [renameText, setRenameText] = useState('');
 
-  const orgTags = org.tags || [];
+  const notesUrl = kind === 'org'
+    ? `/admin/organisations/${subjectId}/notes`
+    : `/admin/users/${subjectId}/notes`;
+
+  const loadTags = async () => {
+    if (kind === 'org') {
+      const { data: allTags } = await api.get('/admin/org-tags');
+      setTags(allTags);
+    } else {
+      const [{ data: allTags }, { data: mine }] = await Promise.all([
+        api.get('/admin/org-tags'),
+        api.get(`/admin/users/${subjectId}/crm-tags`),
+      ]);
+      setTags(allTags);
+      currentTagIdsRef.current = mine.tags || [];
+    }
+  };
+
+  // Huidige selectie: voor een org zit die op het org-document (prop, up-to-date
+  // na elke PATCH-response), voor een user in de losse crm_user_tags-koppeltabel.
+  const currentTagIdsRef = { current: initialTags || [] };
 
   const load = async () => {
     setLoading(true);
     setErr('');
     try {
-      const [notesRes, tagsRes] = await Promise.all([
-        api.get(`/admin/organisations/${org.id}/notes`),
-        api.get('/admin/org-tags'),
-      ]);
+      const [notesRes] = await Promise.all([api.get(notesUrl), loadTags()]);
       setNotes(notesRes.data);
-      setTags(tagsRes.data);
     } catch (e) {
       setErr(formatApiError(e));
     } finally {
@@ -34,14 +57,14 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
     }
   };
 
-  useEffect(() => { load(); }, [org.id]);
+  useEffect(() => { load(); }, [subjectId, kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addNote = async () => {
     if (!newNote.trim()) return;
     setSavingNote(true);
     setErr('');
     try {
-      await api.post(`/admin/organisations/${org.id}/notes`, { text: newNote.trim() });
+      await api.post(notesUrl, { text: newNote.trim() });
       setNewNote('');
       await load();
     } catch (e) {
@@ -55,7 +78,7 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
     if (!editText.trim()) return;
     setErr('');
     try {
-      await api.patch(`/admin/organisations/${org.id}/notes/${noteId}`, { text: editText.trim() });
+      await api.patch(`${notesUrl}/${noteId}`, { text: editText.trim() });
       setEditingId(null);
       setEditText('');
       await load();
@@ -68,28 +91,35 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
     if (!window.confirm('Notitie verwijderen?')) return;
     setErr('');
     try {
-      await api.delete(`/admin/organisations/${org.id}/notes/${noteId}`);
+      await api.delete(`${notesUrl}/${noteId}`);
       await load();
     } catch (e) {
       setErr(formatApiError(e));
     }
   };
 
-  const setOrgTags = async (nextTags) => {
+  const setSubjectTags = async (nextTags) => {
     setErr('');
     try {
-      await api.patch(`/admin/organisations/${org.id}`, { tags: nextTags });
+      if (kind === 'org') {
+        const { data: updated } = await api.patch(`/admin/organisations/${subjectId}`, { tags: nextTags });
+        currentTagIdsRef.current = updated.tags || [];
+      } else {
+        const { data } = await api.put(`/admin/users/${subjectId}/crm-tags`, { tags: nextTags });
+        currentTagIdsRef.current = data.tags || [];
+      }
       await load();
+      if (onChanged) onChanged();
     } catch (e) {
       setErr(formatApiError(e));
     }
   };
 
   const toggleTag = (tagId) => {
-    const next = orgTags.includes(tagId)
-      ? orgTags.filter((t) => t !== tagId)
-      : [...orgTags, tagId];
-    setOrgTags(next);
+    const cur = currentTagIdsRef.current;
+    const next = cur.includes(tagId) ? cur.filter((t) => t !== tagId) : [...cur, tagId];
+    currentTagIdsRef.current = next;
+    setSubjectTags(next);
   };
 
   const createTag = async () => {
@@ -98,8 +128,7 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
     try {
       const { data: tag } = await api.post('/admin/org-tags', { name: newTagName.trim() });
       setNewTagName('');
-      await api.patch(`/admin/organisations/${org.id}`, { tags: [...orgTags, tag.id] });
-      await load();
+      await setSubjectTags([...currentTagIdsRef.current, tag.id]);
     } catch (e) {
       setErr(formatApiError(e));
     }
@@ -119,23 +148,24 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
   };
 
   const deleteTag = async (tagId) => {
-    if (!window.confirm('Tag overal verwijderen (ook van andere organisaties)?')) return;
+    if (!window.confirm('Tag overal verwijderen (ook van andere organisaties en donateurs)?')) return;
     setErr('');
     try {
       await api.delete(`/admin/org-tags/${tagId}`);
+      currentTagIdsRef.current = currentTagIdsRef.current.filter((t) => t !== tagId);
       await load();
     } catch (e) {
       setErr(formatApiError(e));
     }
   };
 
-  const tagName = (id) => tags.find((t) => t.id === id)?.name || '?';
+  const isTagged = (tagId) => currentTagIdsRef.current.includes(tagId);
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-testid="admin-org-notes-panel">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-testid="admin-crm-notes-panel">
       <div className="bg-background border border-border p-8 w-full max-w-2xl space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between gap-4">
-          <p className="overline mb-0">Notities & tags — {org.name}</p>
+          <p className="overline mb-0">Notities & tags — {displayName}</p>
           <button onClick={onClose} className="btn-secondary !py-1 px-3 text-xs">Sluiten</button>
         </div>
 
@@ -148,13 +178,14 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
               <p className="label-overline mb-2">Notities ({notes.length})</p>
               <div className="flex gap-2 items-start">
                 <textarea
-                  id="admin-org-note-input"
+                  id="admin-crm-note-input"
                   className="input-flat w-full"
                   rows={2}
+                  maxLength={MAX_NOTE_LENGTH}
                   placeholder="Interne notitie (zichtbaar voor admins)…"
                   value={newNote}
                   onChange={(e) => setNewNote(e.target.value)}
-                  data-testid="admin-org-note-input"
+                  data-testid="admin-crm-note-input"
                 />
                 <button onClick={addNote} disabled={savingNote || !newNote.trim()} className="btn-primary !py-2">
                   {savingNote ? '…' : 'Toevoegen'}
@@ -165,10 +196,10 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
                   <p className="text-sm text-muted-foreground">Nog geen notities.</p>
                 )}
                 {notes.map((n) => (
-                  <div key={n.id} className="border border-border rounded p-3" data-testid="admin-org-note">
+                  <div key={n.id} className="border border-border rounded p-3" data-testid="admin-crm-note">
                     {editingId === n.id ? (
                       <div className="flex gap-2 items-start">
-                        <textarea className="input-flat w-full" rows={3} value={editText}
+                        <textarea className="input-flat w-full" rows={3} value={editText} maxLength={MAX_NOTE_LENGTH}
                                   onChange={(e) => setEditText(e.target.value)} autoFocus />
                         <div className="flex flex-col gap-1">
                           <button onClick={() => saveEdit(n.id)} className="btn-primary !py-1 px-2 text-xs">Opslaan</button>
@@ -204,13 +235,13 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
                   {managingTags ? 'Klaar met beheren' : 'Tags beheren'}
                 </button>
               </div>
-              <div className="flex flex-wrap gap-2" data-testid="admin-org-tags">
+              <div className="flex flex-wrap gap-2" data-testid="admin-crm-tags">
                 {tags.length === 0 && (
                   <p className="text-sm text-muted-foreground">Nog geen tags — maak hieronder de eerste aan.</p>
                 )}
                 {tags.map((tag) => (
                   <label key={tag.id} className="flex items-center gap-1.5 text-sm border border-border rounded-full px-3 py-1 cursor-pointer">
-                    <input type="checkbox" checked={orgTags.includes(tag.id)} onChange={() => toggleTag(tag.id)} />
+                    <input type="checkbox" checked={isTagged(tag.id)} onChange={() => toggleTag(tag.id)} />
                     <span>{tag.name}</span>
                     {managingTags && (
                       <>
@@ -226,13 +257,13 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
               </div>
               <div className="flex gap-2 mt-2">
                 <input
-                  id="admin-org-new-tag"
+                  id="admin-crm-new-tag"
                   className="input-flat w-full"
                   placeholder="Nieuwe tag (NL)"
                   value={newTagName}
                   onChange={(e) => setNewTagName(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && createTag()}
-                  data-testid="admin-org-new-tag"
+                  data-testid="admin-crm-new-tag"
                 />
                 <button onClick={createTag} disabled={!newTagName.trim()} className="btn-secondary !py-2">+ Tag</button>
               </div>

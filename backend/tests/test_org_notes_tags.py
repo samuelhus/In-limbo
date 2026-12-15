@@ -251,3 +251,95 @@ def test_org_note_crud(admin_session, orgs, non_admin_session):
             )
     r = admin_session.get(f"{BASE}/admin/organisations/{org['id']}/notes", timeout=15)
     assert not any(n["id"] == note_id for n in r.json())
+
+
+# ---------- Donateur-CRM: notities + tags op een user ----------
+@pytest.fixture(scope="module")
+def donateur(admin_session):
+    r = admin_session.get(f"{BASE}/admin/users", params={"role": "donateur"}, timeout=15)
+    assert r.status_code == 200
+    items = r.json()["items"] if isinstance(r.json(), dict) else r.json()
+    donateurs = [u for u in items if u.get("role") == "donateur"]
+    assert donateurs, "seed bevat geen donateurs"
+    return donateurs[0]
+
+
+def test_user_notes_crud_and_donateur_only(admin_session, donateur, non_admin_session):
+    note_id = None
+    try:
+        # Enkel donateurs: gewone gebruiker → 404
+        r = admin_session.get(f"{BASE}/admin/users", params={"role": "user"}, timeout=15)
+        items = r.json()["items"] if isinstance(r.json(), dict) else r.json()
+        gewone = next(u for u in items if u.get("role") == "user")
+        r = admin_session.post(
+            f"{BASE}/admin/users/{gewone['id']}/notes", json={"text": "x"}, timeout=15,
+        )
+        assert r.status_code == 404
+
+        # Niet-admin → 403
+        r = non_admin_session.get(f"{BASE}/admin/users/{donateur['id']}/notes", timeout=15)
+        assert r.status_code == 403
+
+        r = admin_session.post(
+            f"{BASE}/admin/users/{donateur['id']}/notes", json={"text": "belde op, wil follow-up"}, timeout=15,
+        )
+        assert r.status_code == 200
+        note = r.json()
+        note_id = note["id"]
+        assert note["subjectType"] == "user"
+        assert note["authorName"]
+
+        r = admin_session.get(f"{BASE}/admin/users/{donateur['id']}/notes", timeout=15)
+        assert r.status_code == 200
+        assert any(n["id"] == note_id and n["text"] == "belde op, wil follow-up" for n in r.json())
+
+        r = admin_session.patch(
+            f"{BASE}/admin/users/{donateur['id']}/notes/{note_id}", json={"text": "opgevolgd"}, timeout=15,
+        )
+        assert r.status_code == 200
+        assert r.json()["text"] == "opgevolgd"
+    finally:
+        if note_id:
+            admin_session.delete(f"{BASE}/admin/users/{donateur['id']}/notes/{note_id}", timeout=15)
+    r = admin_session.get(f"{BASE}/admin/users/{donateur['id']}/notes", timeout=15)
+    assert not any(n["id"] == note_id for n in r.json())
+
+
+def test_user_tags_and_no_leak_via_auth_me(admin_session, donateur, non_admin_session):
+    tag = admin_session.post(f"{BASE}/admin/org-tags", json={"name": "donateur-tag"}, timeout=15).json()
+    try:
+        # Niet-admin → 403
+        r = non_admin_session.get(f"{BASE}/admin/users/{donateur['id']}/crm-tags", timeout=15)
+        assert r.status_code == 403
+
+        r = admin_session.put(
+            f"{BASE}/admin/users/{donateur['id']}/crm-tags",
+            json={"tags": [tag["id"]]}, timeout=15,
+        )
+        assert r.status_code == 200
+        assert r.json()["tags"] == [tag["id"]]
+
+        r = admin_session.get(f"{BASE}/admin/users/{donateur['id']}/crm-tags", timeout=15)
+        assert r.json()["tags"] == [tag["id"]]
+
+        # Onbekende tag → 422
+        r = admin_session.put(
+            f"{BASE}/admin/users/{donateur['id']}/crm-tags",
+            json={"tags": ["niet-bestaand"]}, timeout=15,
+        )
+        assert r.status_code == 422
+
+        # De donateur zelf ziet zijn tags niet via auth/me (admin-only CRM)
+        r = non_admin_session.get(f"{BASE}/auth/me", timeout=15)
+        assert r.status_code == 200
+        me = r.json()
+        assert "tags" not in me
+        assert "tagIds" not in me
+
+        # Tag-verwijdering ruimt ook de user-koppelingen op
+        r = admin_session.delete(f"{BASE}/admin/org-tags/{tag['id']}", timeout=15)
+        assert r.status_code == 200
+        r = admin_session.get(f"{BASE}/admin/users/{donateur['id']}/crm-tags", timeout=15)
+        assert r.json()["tags"] == []
+    finally:
+        admin_session.put(f"{BASE}/admin/users/{donateur['id']}/crm-tags", json={"tags": []}, timeout=15)

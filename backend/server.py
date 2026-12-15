@@ -59,7 +59,7 @@ from routes.impact import router as impact_router
 from routes.og import router as og_router
 from routes.search_requests import router as search_requests_router
 from routes.tags import router as tags_router
-from routes.org_notes import router as org_notes_router
+from routes.org_notes import router as org_notes_router, migrate_legacy_org_notes
 from routes.donateur import router as donateur_router
 from routes.conversations import router as conversations_router
 from routes.game import router as game_router
@@ -213,6 +213,9 @@ async def startup() -> None:
     await db.game_evaluations.create_index([("listingId", 1), ("votes", -1)])  # top-evaluatie per listing
     await db.game_evaluations.create_index("createdAt")  # maandelijkse leaderboard-filter
     await seed(db)
+
+    # Eenmalige, idempotente migratie: oude org-notes naar crm_notes (zie routes/org_notes.py)
+    await migrate_legacy_org_notes()
 
     # Eenmalige run bij opstart (vangt listings die verlopen zijn tijdens downtime)
     archived = await archive_expired_listings(db)

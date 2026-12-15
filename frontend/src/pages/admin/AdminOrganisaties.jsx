@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { api, formatApiError } from '@/lib/api';
 import { uploadToCloudinary, cloudinaryThumb } from '@/lib/cloudinary';
 import StatusBadge from '@/components/StatusBadge';
-import AdminOrgNotesPanel from './AdminOrgNotesPanel';
+import AdminCrmNotesPanel from './AdminCrmNotesPanel';
 
 const ORG_CATEGORIES = [
   'beeldende_kunsten', 'educatie', 'jeugdwerk', 'podiumkunsten',
@@ -264,7 +264,13 @@ export default function AdminOrganisaties() {
         <AdminOrgStatsModal org={statsOrg} onClose={() => setStatsOrg(null)} />
       )}
       {notesOrg && (
-        <AdminOrgNotesPanel org={notesOrg} onClose={() => { setNotesOrg(null); load(); loadTags(); }} />
+        <AdminCrmNotesPanel
+          kind="org"
+          subjectId={notesOrg.id}
+          displayName={notesOrg.name}
+          initialTags={notesOrg.tags || []}
+          onClose={() => { setNotesOrg(null); load(); loadTags(); }}
+        />
       )}
     </div>
   );
