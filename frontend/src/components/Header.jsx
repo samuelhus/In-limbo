@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import Logo from './Logo';
@@ -311,8 +311,15 @@ export default function Header() {
             <NavLink
               to="/admin"
               data-testid="nav-admin"
-              className={({ isActive }) => `${navLink} ${isActive ? activeLink : ''}`}
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 text-sm font-semibold tracking-wide pl-4 ml-2 border-l border-border transition-colors ${
+                  isActive
+                    ? 'bg-secondary text-secondary-foreground'
+                    : 'bg-accent text-accent-foreground hover:bg-secondary hover:text-secondary-foreground'
+                } px-3 py-1.5`
+              }
             >
+              <ShieldCheck size={15} />
               {t('nav.admin')}
             </NavLink>
           )}
@@ -557,8 +564,15 @@ export default function Header() {
                   to="/admin"
                   data-testid="mobile-nav-admin"
                   onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) => `${mobileItemClass} ${isActive ? 'text-foreground bg-muted/50 font-medium' : ''}`}
+                  className={({ isActive }) =>
+                    `${mobileItemClass} flex items-center gap-2 font-semibold ${
+                      isActive
+                        ? 'bg-secondary text-secondary-foreground'
+                        : 'bg-accent text-accent-foreground'
+                    }`
+                  }
                 >
+                  <ShieldCheck size={16} />
                   {t('nav.admin')}
                 </NavLink>
               )}
