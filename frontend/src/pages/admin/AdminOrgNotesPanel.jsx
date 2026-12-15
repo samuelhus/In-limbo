@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
 import { api, formatApiError } from '@/lib/api';
-import { cloudinaryThumb } from '@/lib/cloudinary';
-
-const MAX_ORG_PHOTOS = 10;
 
 export default function AdminOrgNotesPanel({ org, onClose }) {
   const [notes, setNotes] = useState([]);
@@ -247,18 +244,6 @@ export default function AdminOrgNotesPanel({ org, onClose }) {
                   <button onClick={() => setRenameId(null)} className="btn-secondary !py-2">Annuleren</button>
                 </div>
               )}
-            </section>
-
-            <section>
-              <p className="label-overline mb-2">Foto's ({(org.photos || []).length}/{MAX_ORG_PHOTOS})</p>
-              <div className="flex flex-wrap gap-2">
-                {(org.photos || []).length === 0 && (
-                  <p className="text-sm text-muted-foreground">Nog geen foto's.</p>
-                )}
-                {(org.photos || []).map((url, i) => (
-                  <img key={i} src={cloudinaryThumb(url, 80, 80)} alt="" className="w-20 h-20 object-cover rounded" />
-                ))}
-              </div>
             </section>
           </>
         )}
