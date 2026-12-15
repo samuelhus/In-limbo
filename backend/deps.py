@@ -38,12 +38,17 @@ async def anonymize_user(db, user_id: str) -> None:
     persoonsgegevens (enkel organisatie-/materiaaldata) en blijft dus intact
     voor statistieken en de historiek van andere gebruikers/organisaties.
     """
+    # username: unieke placeholder i.p.v. None — de users-collectie heeft een
+    # unieke index op username en MongoDB laat bij zo'n index maar ÉÉN
+    # document met null toe; de tweede geanonimiseerde gebruiker gaf anders
+    # een DuplicateKeyError (500 bij verwijderen van een org met meerdere
+    # leden). De getoonde naam komt uit firstName/lastName, niet uit username.
     await db.users.update_one(
         {"id": user_id},
         {"$set": {
             "firstName": "Verwijderde",
             "lastName": "gebruiker",
-            "username": None,
+            "username": f"verwijderd-{user_id}",
             "email": f"verwijderd-{user_id}@inlimbo.brussels",
             "phone": None,
             "passwordHash": "!",  # onbruikbaar, kan nooit matchen met verify_password
@@ -66,7 +71,9 @@ async def anonymize_game_user(db, game_user_id: str) -> None:
     await db.game_users.update_one(
         {"id": game_user_id},
         {"$set": {
-            "username": None,
+            # Unieke placeholder: ook game_users heeft een unieke username-index,
+            # None zou bij een tweede geanonimiseerde speler een DuplicateKeyError geven.
+            "username": f"verwijderd-{game_user_id}",
             "email": f"verwijderd-{game_user_id}@inlimbo.brussels",
             "anonymized": True,
             "deletedAt": now_iso(),
