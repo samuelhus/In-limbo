@@ -45,7 +45,7 @@ export default function OrganisationPage() {
 
   const herbestemd = listings.filter((l) => l.status === 'herbestemd');
   const active = listings.filter((l) => l.status !== 'herbestemd' && l.status !== 'gearchiveerd');
-  // Eerste foto = banner bovenaan, de rest komt als galerij onderaan de info.
+  // Eerste foto = banner bovenaan, de rest komt als collage onder de beschrijving.
   const galleryPhotos = org.photos?.slice(1) || [];
 
   return (
@@ -57,14 +57,26 @@ export default function OrganisationPage() {
       </p>
 
       {org.photos?.[0] && (
-        <button
-          type="button"
-          onClick={() => setLightboxIndex(0)}
-          className="mt-10 block w-full aspect-[21/9] overflow-hidden bg-muted cursor-zoom-in"
-          data-testid="org-banner-button"
-        >
-          <img src={cloudinaryThumb(org.photos[0], 1600, 700)} alt={org.name} className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300" />
-        </button>
+        <div className="relative mt-10">
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(0)}
+            className="block w-full aspect-[21/9] overflow-hidden bg-muted cursor-zoom-in"
+            data-testid="org-banner-button"
+          >
+            <img src={cloudinaryThumb(org.photos[0], 1600, 700)} alt={org.name} className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300" />
+          </button>
+          {org.photos.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(1)}
+              className="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 uppercase tracking-wide hover:bg-black/85 transition-colors"
+              data-testid="org-photo-count-badge"
+            >
+              + {org.photos.length - 1} {t('organisation.photos')}
+            </button>
+          )}
+        </div>
       )}
 
       <div className="mt-12 grid grid-cols-1 md:grid-cols-12 gap-10">
@@ -100,23 +112,54 @@ export default function OrganisationPage() {
       {galleryPhotos.length > 0 && (
         <div className="mt-10" data-testid="org-gallery">
           <p className="overline mb-3">{t('organisation.more_photos')}</p>
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
-            {galleryPhotos.map((url, i) => (
+          <div className="grid gap-2 md:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(1)}
+              className={`overflow-hidden cursor-zoom-in bg-muted aspect-[16/9] ${galleryPhotos.length > 1 ? 'md:col-span-3 md:row-span-2' : 'md:col-span-4'}`}
+              data-testid="org-gallery-thumb-0"
+            >
+              <img
+                src={cloudinaryThumb(galleryPhotos[0], 1400, 900)}
+                alt={`${org.name} 2`}
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+              />
+            </button>
+            {galleryPhotos.slice(1, 3).map((url, i) => (
               <button
                 type="button"
                 key={url}
-                onClick={() => setLightboxIndex(i + 1)}
-                className="aspect-square overflow-hidden cursor-zoom-in bg-muted"
-                data-testid={`org-gallery-thumb-${i}`}
+                onClick={() => setLightboxIndex(i + 2)}
+                className="overflow-hidden cursor-zoom-in bg-muted aspect-square md:aspect-auto"
+                data-testid={`org-gallery-thumb-${i + 1}`}
               >
                 <img
-                  src={cloudinaryThumb(url, 400, 400)}
-                  alt={`${org.name} ${i + 2}`}
+                  src={cloudinaryThumb(url, 700, 700)}
+                  alt={`${org.name} ${i + 3}`}
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
               </button>
             ))}
           </div>
+          {galleryPhotos.length > 3 && (
+            <div className="mt-2 grid grid-cols-3 sm:grid-cols-5 gap-2">
+              {galleryPhotos.slice(3).map((url, i) => (
+                <button
+                  type="button"
+                  key={url}
+                  onClick={() => setLightboxIndex(i + 4)}
+                  className="aspect-square overflow-hidden cursor-zoom-in bg-muted"
+                  data-testid={`org-gallery-thumb-${i + 3}`}
+                >
+                  <img
+                    src={cloudinaryThumb(url, 500, 500)}
+                    alt={`${org.name} ${i + 5}`}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
