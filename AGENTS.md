@@ -41,3 +41,7 @@ organisations/individuals who can use it. User-facing product language is Dutch
   any code — bug reports included (diagnose, propose the fix, wait for the go-ahead).
 - **Task list**: feature wishes and completed work live in Samuel's Google Drive to-do document
   ("To do — In Limbo"); move finished items to its "Afgerond" section after merging.
+- **Organisatie-dossiers**: when Samuel asks to improve a poorly filled-in organisation page,
+  generate a dossier from the organisation's website following the workflow and format in
+  [`docs/org-dossier-werkwijze.md`](./docs/org-dossier-werkwijze.md) — manual, per-organisation
+  work in the session (no scraper in the app); Samuel reviews, pastes and saves in the admin panel.
