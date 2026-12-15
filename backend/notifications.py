@@ -337,8 +337,8 @@ async def notify_admins_contact_message(
     email_html = render_email(
         title="Nieuw contactbericht",
         body_lines=body_lines,
-        cta_text="Admin panel openen →",
-        cta_url=f"{FRONTEND_URL}/admin",
+        # Geen admin-CTA: het antwoorden gebeurt rechtstreeks uit de mail
+        # (Reply-To + de mailto-link hierboven).
     )
 
     if CONTACT_FALLBACK_EMAIL:
