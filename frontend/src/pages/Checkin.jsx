@@ -95,11 +95,15 @@ export default function Checkin() {
     return acc;
   }, {});
 
+  // Zowel punt als komma als decimaalscheidingsteken aanvaarden
+  // (parseFloat("2,5") geeft anders stilletjes 2).
+  const parseWeight = (v) => parseFloat(String(v).replace(',', '.'));
+  const currentWeightKg = parseWeight(currentWeight);
+
   const addItem = () => {
-    const kg = parseFloat(currentWeight);
-    if (!currentMaterial || isNaN(kg) || kg <= 0) return;
+    if (!currentMaterial || isNaN(currentWeightKg) || currentWeightKg <= 0) return;
     const desc = currentDescription.trim();
-    setItems([...items, { material: currentMaterial, weightKg: kg, description: desc || null }]);
+    setItems([...items, { material: currentMaterial, weightKg: currentWeightKg, description: desc || null }]);
     setCurrentWeight('');
     setCurrentDescription('');
     setTimeout(() => materialSelectRef.current?.focus(), 0);
@@ -279,7 +283,7 @@ export default function Checkin() {
               </div>
               <button
                 onClick={addItem}
-                disabled={!currentWeight || parseFloat(currentWeight) <= 0}
+                disabled={!currentWeight || !(currentWeightKg > 0)}
                 className="btn-primary !py-3"
                 data-testid="checkin-add-item-btn"
               >
