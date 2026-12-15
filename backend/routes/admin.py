@@ -305,16 +305,19 @@ async def admin_export_organisations(
     q: str | None = Query(None),
     category: str | None = Query(None),
     status: str | None = Query(None),
+    tags: str | None = Query(None),
     sort: str | None = Query("createdAt_desc"),
     admin: dict = Depends(get_admin_user),
 ):
-    """CSV-export van de organisaties binnen dezelfde filters als de lijst.
+    """CSV-export van de organisaties binnen dezelfde filters als de lijst
+    (tags inbegrepen, zelfde EN-gedrag).
 
     Excel-vriendelijk: UTF-8 met BOM en puntkomma als scheidingsteken.
     E-mail en telefoon komen van het eerste bijhorende gebruikersaccount.
     """
+    tag_ids = [t for t in (tags or "").split(",") if t]
     sort_field, sort_dir = _org_sort(sort)
-    orgs = await db.organisations.find(_org_filter(q, category, status), {"_id": 0}).sort(sort_field, sort_dir).to_list(500)
+    orgs = await db.organisations.find(_org_filter(q, category, status, tag_ids), {"_id": 0}).sort(sort_field, sort_dir).to_list(500)
 
     org_ids = [o["id"] for o in orgs]
     contacts: dict = {}
@@ -326,12 +329,13 @@ async def admin_export_organisations(
             oid = u.get("organisationId")
             if oid and oid not in contacts:
                 contacts[oid] = {"email": u.get("email") or "", "phone": u.get("phone") or ""}
+    tag_names = {t["id"]: t["name"] async for t in db.org_tags.find({}, {"_id": 0, "id": 1, "name": 1})}
 
     buf = io.StringIO()
     buf.write("\ufeff")
     writer = csv.writer(buf, delimiter=";", quoting=csv.QUOTE_ALL)
     writer.writerow([
-        "Naam", "Status", "Categorieën", "Beschrijving", "Adres", "Website",
+        "Naam", "Status", "Categorieën", "Tags", "Beschrijving", "Adres", "Website",
         "E-mail", "Telefoon", "Profiel-URL", "Aangemaakt op",
     ])
     for o in orgs:
@@ -341,6 +345,7 @@ async def admin_export_organisations(
             o.get("name") or "",
             o.get("status") or "",
             ", ".join(CATEGORY_LABELS.get(cat, cat) for cat in cats),
+            ", ".join(tag_names[t] for t in o.get("tags", []) if t in tag_names),
             o.get("description") or "",
             o.get("address") or "",
             o.get("website") or "",

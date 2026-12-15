@@ -83,6 +83,7 @@ export default function AdminOrganisaties() {
     if (q.length >= 2) params.q = q;
     if (filterCategory) params.category = filterCategory;
     if (filterStatus) params.status = filterStatus;
+    if (filterTags.length) params.tags = filterTags.join(',');
     if (sort) params.sort = sort;
     try {
       const res = await api.get('/admin/organisations/export', { params, responseType: 'blob' });

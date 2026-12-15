@@ -156,6 +156,45 @@ def test_org_tags_not_public(admin_session, orgs):
         admin_session.delete(f"{BASE}/admin/org-tags/{tag['id']}", timeout=15)
 
 
+def test_org_export_respects_tag_filter_and_column(admin_session, orgs):
+    org_a, org_b = orgs[0], orgs[1]
+    tag1 = admin_session.post(f"{BASE}/admin/org-tags", json={"name": "export-tag-1"}, timeout=15).json()
+    tag2 = admin_session.post(f"{BASE}/admin/org-tags", json={"name": "export-tag-2"}, timeout=15).json()
+    try:
+        r = admin_session.patch(
+            f"{BASE}/admin/organisations/{org_a['id']}",
+            json={"tags": [tag1["id"], tag2["id"]]}, timeout=15,
+        )
+        assert r.status_code == 200
+        r = admin_session.patch(
+            f"{BASE}/admin/organisations/{org_b['id']}",
+            json={"tags": [tag1["id"]]}, timeout=15,
+        )
+        assert r.status_code == 200
+
+        # Zelfde EN-filter als de lijst: enkel org A heeft beide tags
+        r = admin_session.get(
+            f"{BASE}/admin/organisations/export",
+            params={"tags": f"{tag1['id']},{tag2['id']}"}, timeout=15,
+        )
+        assert r.status_code == 200
+        body = r.content.decode("utf-8-sig")
+        rows = [row for row in body.splitlines() if row]
+        assert rows[0].split(";").index("Tags") >= 0, "CSV moet een Tags-kolom hebben"
+        names = [row.split(";")[0].strip('"') for row in rows[1:]]
+        assert org_a["name"] in names
+        assert org_b["name"] not in names
+        # De tag-namen (niet de ID's) staan in de rij van org A
+        row_a = next(row for row in rows[1:] if org_a["name"] in row)
+        assert "export-tag-1" in row_a and "export-tag-2" in row_a
+        assert tag1["id"] not in row_a
+    finally:
+        _clear_tags(admin_session, org_a["id"])
+        _clear_tags(admin_session, org_b["id"])
+        admin_session.delete(f"{BASE}/admin/org-tags/{tag1['id']}", timeout=15)
+        admin_session.delete(f"{BASE}/admin/org-tags/{tag2['id']}", timeout=15)
+
+
 # ---------- Notities ----------
 def test_org_note_crud(admin_session, orgs, non_admin_session):
     org = orgs[0]
