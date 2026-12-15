@@ -7,6 +7,7 @@ import '@/App.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { MessagesProvider } from '@/contexts/MessagesContext';
 import { KioskProvider } from '@/contexts/KioskContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import SiteBanner from '@/components/SiteBanner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -84,6 +85,7 @@ export default function App() {
       <DocumentMeta />
       <ScrollToTop />
       <AuthProvider>
+        <ThemeProvider>
         <MessagesProvider>
           {/* KioskProvider hangt binnen AuthProvider, zodat de reset-routine
               (PRD §6.4) useAuth().logout() kan hergebruiken. */}
@@ -283,6 +285,7 @@ export default function App() {
           </div>
           </KioskProvider>
         </MessagesProvider>
+        </ThemeProvider>
       </AuthProvider>
     </BrowserRouter>
   );

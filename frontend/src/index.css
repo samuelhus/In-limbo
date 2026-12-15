@@ -34,6 +34,38 @@
     --radius: 0.125rem;                 /* 2px — industrial */
   }
 
+  /* Dark mode (functievlag dark_mode_enabled, tab 'Site' in het admin-paneel).
+     Zelfde Swiss Eco-palet, geïnverteerd: donkere vlakken, off-white tekst,
+     het mosgroen en het accentgroen blijven de herkenningspunten. Elke kleur
+     die via de tokens loopt (bg-background, bg-card, text-foreground, …)
+     klapt hiermee automatisch om — hardcoded kleuren volgen niet. */
+  .dark {
+    --background: 0 0% 8%;              /* #141414 */
+    --foreground: 60 14% 95%;           /* #F4F4F0 off-white */
+    --surface: 0 0% 12%;
+    --card: 0 0% 12%;
+    --card-foreground: 60 14% 95%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 60 14% 95%;
+
+    --primary: 60 14% 95%;              /* off-white als primaire vlakkleur */
+    --primary-foreground: 0 0% 10%;
+    --secondary: 130 11% 38%;           /* #4A5D4E moss, iets lichter */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 16%;
+    --muted-foreground: 0 0% 65%;
+
+    --accent: 128 44% 80%;              /* #ADEBB3 lichtgroen, ongewijzigd */
+    --accent-foreground: 0 0% 10%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 22%;
+    --input: 0 0% 22%;
+    --ring: 60 14% 95%;
+  }
+
   html, body, #root {
     height: 100%;
   }
@@ -80,7 +112,7 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium text-sm tracking-wide transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#333] disabled:opacity-50 disabled:hover:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-medium text-sm tracking-wide transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-50 disabled:hover:translate-y-0;
     border-radius: 2px;
   }
   .btn-secondary {

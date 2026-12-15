@@ -1,6 +1,7 @@
 import React from 'react';
 import AdminSiteBanner from './admin/AdminSiteBanner';
 import AdminContactInfo from './admin/AdminContactInfo';
+import AdminFeatures from './admin/AdminFeatures';
 
 // Tabblad "Site" in het admin-paneel: site-brede aankondigingsbanner +
 // beheerbaar contactinfoblok. Admin-pagina's zijn Nederlands, zoals de
@@ -15,6 +16,10 @@ export default function AdminSite() {
       <section data-testid="admin-site-contact-section" className="border-t border-border pt-10">
         <h2 className="text-xl font-bold tracking-tight mb-4">Contactgegevens</h2>
         <AdminContactInfo />
+      </section>
+      <section data-testid="admin-site-features-section" className="border-t border-border pt-10">
+        <h2 className="text-xl font-bold tracking-tight mb-4">Functies (test)</h2>
+        <AdminFeatures />
       </section>
     </div>
   );

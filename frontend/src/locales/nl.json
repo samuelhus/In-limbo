@@ -4,6 +4,7 @@
     "description": "In Limbo verbindt donateurs en organisaties in Brussel voor het hergebruik van materialen. Doneer eenvoudig of vind gerecupereerde materialen voor jouw project. Link naar catalogus"
   },
   "common": {
+    "theme_toggle": "Donkere modus",
     "next": "Volgende",
     "back": "Terug",
     "cancel": "Annuleren",

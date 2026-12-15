@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ChevronDown, ShieldCheck } from 'lucide-react';
+import { Menu, X, ChevronDown, ShieldCheck, Sun, Moon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import Logo from './Logo';
@@ -8,6 +8,7 @@ import NotificationCenter from './NotificationCenter';
 import MessagesTab from './MessagesTab';
 import { useMessages } from '@/contexts/MessagesContext';
 import LanguageSwitcher from './LanguageSwitcher';
+import { useTheme } from '@/contexts/ThemeContext';
 import { api } from '@/lib/api';
 
 export default function Header() {
@@ -15,6 +16,7 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
+  const { darkModeEnabled, theme, toggleTheme } = useTheme();
 
   const isLoggedIn = user && typeof user === 'object';
   const isAdmin = isLoggedIn && user.role === 'admin';
@@ -328,6 +330,18 @@ export default function Header() {
         {/* DESKTOP RIGHT GROUP */}
         <div className="hidden md:flex items-center gap-3">
           <LanguageSwitcher className="mr-1" />
+          {darkModeEnabled && (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={t('common.theme_toggle')}
+              title={t('common.theme_toggle')}
+              data-testid="theme-toggle"
+              className="text-foreground/80 hover:text-foreground transition-colors"
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          )}
           {!isLoggedIn && (
             <>
               <Link to="/login" data-testid="header-login-link" className="text-sm text-foreground/80 hover:text-foreground transition">
@@ -646,7 +660,20 @@ export default function Header() {
 
               <div className="px-5 py-3 border-t border-border flex items-center justify-between">
                 <span className="text-xs text-muted-foreground uppercase tracking-widest">{t('common.language')}</span>
-                <LanguageSwitcher />
+                <div className="flex items-center gap-3">
+                  <LanguageSwitcher />
+                  {darkModeEnabled && (
+                    <button
+                      type="button"
+                      onClick={toggleTheme}
+                      aria-label={t('common.theme_toggle')}
+                      data-testid="theme-toggle-mobile"
+                      className="text-foreground/80 hover:text-foreground transition-colors"
+                    >
+                      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           )}

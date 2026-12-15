@@ -13,13 +13,14 @@ import uuid
 from fastapi import APIRouter, Depends
 
 from deps import db, now_iso, strip_mongo
-from models import SiteBannerSettings, SiteContactInfo
+from models import SiteBannerSettings, SiteContactInfo, SiteFeatures
 from auth import get_admin_user
 
 router = APIRouter()
 
 _KEY = "site_banner"
 _CONTACT_KEY = "contact_info"
+_FEATURES_KEY = "site_features"
 
 
 async def _get_doc() -> dict | None:
@@ -98,3 +99,43 @@ async def update_admin_contact_info(body: SiteContactInfo, admin: dict = Depends
         upsert=True,
     )
     return strip_mongo(await db.site_settings.find_one({"key": _CONTACT_KEY}))
+
+
+async def _get_features_doc() -> dict | None:
+    return await db.site_settings.find_one({"key": _FEATURES_KEY})
+
+
+def _serialize_features(doc: dict | None) -> dict:
+    if not doc:
+        return SiteFeatures().model_dump()
+    return strip_mongo(doc)
+
+
+@router.get("/features")
+async def get_public_features():
+    """Publiek: functievlaggen die de frontend nodig heeft (bv. of de
+    dark mode-toggle in de Header zichtbaar is)."""
+    return _serialize_features(await _get_features_doc())
+
+
+@router.get("/admin/features")
+async def get_admin_features(admin: dict = Depends(get_admin_user)):
+    """Volledige functievlaggen voor het admin-tabblad."""
+    return _serialize_features(await _get_features_doc())
+
+
+@router.put("/admin/features")
+async def update_admin_features(body: SiteFeatures, admin: dict = Depends(get_admin_user)):
+    """Sla de functievlaggen op (enkelvoudig document — upsert)."""
+    now = now_iso()
+    update = body.model_dump()
+    update["updatedAt"] = now
+    await db.site_settings.update_one(
+        {"key": _FEATURES_KEY},
+        {
+            "$set": update,
+            "$setOnInsert": {"id": str(uuid.uuid4()), "key": _FEATURES_KEY, "createdAt": now},
+        },
+        upsert=True,
+    )
+    return _serialize_features(await _get_features_doc())

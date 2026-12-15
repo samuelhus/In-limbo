@@ -56,7 +56,7 @@ export default function Statistieken() {
             Checkout pagina →
           </Link>
         </div>
-        <div className="bg-white p-3 border border-border shrink-0">
+        <div className="bg-card p-3 border border-border shrink-0">
           <QRCodeSVG value={checkoutUrl} size={120} />
         </div>
       </div>

@@ -884,6 +884,14 @@ class SiteContactInfo(BaseModel):
     text_fr: str = Field("", max_length=20000)
 
 
+class SiteFeatures(BaseModel):
+    """Site-brede functievlaggen (tab 'Site' in het admin-paneel) — schakelaars
+    voor functionaliteit die eerst live getest wordt vooraleer ze definitief
+    aan staat (bv. dark mode). Eén enkelvoudig document in site_settings
+    (routes/site.py), zelfde patroon als SiteBannerSettings."""
+    dark_mode_enabled: bool = False
+
+
 class ReportPublic(BaseModel):
     id: str
     type: ReportType

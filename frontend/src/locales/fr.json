@@ -4,6 +4,7 @@
     "description": "In Limbo met en relation les donateurs et les organisations à Bruxelles pour favoriser le réemploi des matériaux. Donnez facilement ou trouvez des matériaux de récupération pour votre projet. Lien cataloge"
   },
   "common": {
+    "theme_toggle": "Mode sombre",
     "next": "Suivant",
     "back": "Retour",
     "cancel": "Annuler",
