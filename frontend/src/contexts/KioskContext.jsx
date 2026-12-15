@@ -53,7 +53,22 @@ export function KioskProvider({ children }) {
     setKioskActive(true);
   }, []);
 
-  const deactivateKiosk = useCallback(() => {
+  // Uitschakelen (PRD §6.5) logt, net als de reset-routine hierboven, ook het
+  // kiosk-account (en de spel-sessie) uit — best-effort: een netwerkfout mag
+  // het verlaten van de kiosk-modus niet blokkeren. Anders blijft de
+  // il_token-cookie van /auth/kiosk-login staan en is het toestel na het
+  // uitschakelen nog ingelogd als het kiosk-account.
+  const deactivateKiosk = useCallback(async () => {
+    try {
+      await logout();
+    } catch {
+      /* best-effort, zie hierboven */
+    }
+    try {
+      await api.post('/game/logout');
+    } catch {
+      /* best-effort, zie hierboven */
+    }
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -62,7 +77,7 @@ export function KioskProvider({ children }) {
     setKioskActive(false);
     setIdleSecondsRemaining(null);
     navigate('/');
-  }, [navigate]);
+  }, [logout, navigate]);
 
   // Reset-routine (PRD §6.4) — gedeeld tussen de handmatige "terug naar
   // start"-knop en de automatische idle-reset. Beide logout-calls zijn
