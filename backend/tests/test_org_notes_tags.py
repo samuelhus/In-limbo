@@ -1,4 +1,5 @@
 """Tests for the admin-only organisation CRM: notes & tags (routes/org_notes.py)."""
+import csv
 import os
 import requests
 import pytest
@@ -179,15 +180,16 @@ def test_org_export_respects_tag_filter_and_column(admin_session, orgs):
         )
         assert r.status_code == 200
         body = r.content.decode("utf-8-sig")
-        rows = [row for row in body.splitlines() if row]
-        assert rows[0].split(";").index("Tags") >= 0, "CSV moet een Tags-kolom hebben"
-        names = [row.split(";")[0].strip('"') for row in rows[1:]]
+        rows = list(csv.reader(body.splitlines(), delimiter=";"))
+        assert "Tags" in rows[0], "CSV moet een Tags-kolom hebben"
+        names = [row[0] for row in rows[1:]]
         assert org_a["name"] in names
         assert org_b["name"] not in names
-        # De tag-namen (niet de ID's) staan in de rij van org A
-        row_a = next(row for row in rows[1:] if org_a["name"] in row)
-        assert "export-tag-1" in row_a and "export-tag-2" in row_a
-        assert tag1["id"] not in row_a
+        # De tag-namen (niet de ID's) staan in de Tags-cel van org A
+        row_a = next(row for row in rows[1:] if row[0] == org_a["name"])
+        tags_cell = row_a[rows[0].index("Tags")]
+        assert "export-tag-1" in tags_cell and "export-tag-2" in tags_cell
+        assert tag1["id"] not in tags_cell and tag2["id"] not in tags_cell
     finally:
         _clear_tags(admin_session, org_a["id"])
         _clear_tags(admin_session, org_b["id"])
