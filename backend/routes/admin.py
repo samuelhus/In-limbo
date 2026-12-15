@@ -238,7 +238,7 @@ CATEGORY_LABELS = {
 }
 
 
-def _org_filter(q: str | None, category: str | None, status: str | None) -> dict:
+def _org_filter(q: str | None, category: str | None, status: str | None, tags: list[str] | None = None) -> dict:
     filt: dict = {}
     if q and len(q) >= 2:
         filt["name"] = {"$regex": q, "$options": "i"}
@@ -246,6 +246,9 @@ def _org_filter(q: str | None, category: str | None, status: str | None) -> dict
         filt["category"] = category
     if status:
         filt["status"] = status
+    if tags:
+        # Multi-select EN: organisatie moet álle gekozen tags hebben.
+        filt["tags"] = {"$all": tags}
     return filt
 
 
@@ -265,10 +268,12 @@ async def admin_list_organisations(
     q: str | None = Query(None),
     category: str | None = Query(None),
     status: str | None = Query(None),
+    tags: str | None = Query(None),
     sort: str | None = Query("createdAt_desc"),
     admin: dict = Depends(get_admin_user),
 ):
-    filt = _org_filter(q, category, status)
+    tag_ids = [t for t in (tags or "").split(",") if t]
+    filt = _org_filter(q, category, status, tag_ids)
     sort_field, sort_dir = _org_sort(sort)
 
     orgs = await db.organisations.find(filt, {"_id": 0}).sort(sort_field, sort_dir).to_list(500)
@@ -377,6 +382,15 @@ async def admin_update_organisation(org_id: str, body: AdminOrgUpdate, admin: di
         update["status"] = body.status
     if body.photos is not None:
         update["photos"] = body.photos
+    if body.tags is not None:
+        # Alleen bestaande tag-ID's accepteren (geen stille garbage in de lijst);
+        # een lege lijst is toegestaan om alle tags van de organisatie te wissen.
+        if body.tags:
+            known = {t["id"] async for t in db.org_tags.find({"id": {"$in": body.tags}}, {"id": 1})}
+            unknown = [t for t in body.tags if t not in known]
+            if unknown:
+                raise HTTPException(422, f"Onbekende tag(s): {', '.join(unknown)}")
+        update["tags"] = body.tags
     if body.studentCheckout is not None:
         update["studentCheckout"] = body.studentCheckout
     if body.slug is not None:

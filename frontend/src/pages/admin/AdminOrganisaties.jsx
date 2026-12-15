@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api, formatApiError } from '@/lib/api';
 import { uploadToCloudinary, cloudinaryThumb } from '@/lib/cloudinary';
 import StatusBadge from '@/components/StatusBadge';
+import AdminOrgNotesPanel from './AdminOrgNotesPanel';
 
 const ORG_CATEGORIES = [
   'beeldende_kunsten', 'educatie', 'jeugdwerk', 'podiumkunsten',
@@ -19,26 +20,43 @@ export default function AdminOrganisaties() {
   const [filterCategory, setFilterCategory] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [sort, setSort] = useState('createdAt_desc');
+  const [allTags, setAllTags] = useState([]);
+  const [filterTags, setFilterTags] = useState([]);
+  const [tagFilterOpen, setTagFilterOpen] = useState(false);
+  const [notesOrg, setNotesOrg] = useState(null);
   const [editing, setEditing] = useState(null);
   const [statsOrg, setStatsOrg] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const load = (query = '', category = filterCategory, status = filterStatus, sortVal = sort) => {
+  const load = (query = '', category = filterCategory, status = filterStatus, sortVal = sort, tags = filterTags) => {
     const params = {};
     if (query.length >= 2) params.q = query;
     if (category) params.category = category;
     if (status) params.status = status;
     if (sortVal) params.sort = sortVal;
+    if (tags.length) params.tags = tags.join(',');
     api.get('/admin/organisations', { params })
       .then(({ data }) => setOrgs(data))
       .catch(() => {});
   };
 
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const loadTags = () => {
+    api.get('/admin/org-tags')
+      .then(({ data }) => setAllTags(data))
+      .catch(() => {});
+  };
+
+  useEffect(() => { load(); loadTags(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const timer = setTimeout(() => load(q, filterCategory, filterStatus, sort), 300);
+    const timer = setTimeout(() => load(q, filterCategory, filterStatus, sort, filterTags), 300);
     return () => clearTimeout(timer);
-  }, [q, filterCategory, filterStatus, sort]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [q, filterCategory, filterStatus, sort, filterTags]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const tagName = (id) => allTags.find((t) => t.id === id)?.name || '?';
+
+  const toggleFilterTag = (id) => {
+    setFilterTags((prev) => (prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]));
+  };
 
   const deleteOrg = async (orgId, orgName, userCount) => {
     if (!window.confirm(`"${orgName}" verwijderen? Dit verwijdert ook ${userCount} gebruiker(s) en archiveert hun aanbiedingen.`)) return;
@@ -124,6 +142,40 @@ export default function AdminOrganisaties() {
             <option key={s} value={s}>{t(`status.${s}`, { defaultValue: s })}</option>
           ))}
         </select>
+        <div className="relative" data-testid="admin-organisaties-filter-tags">
+          <button
+            type="button"
+            className="input-flat text-left"
+            onClick={() => setTagFilterOpen((v) => !v)}
+          >
+            {filterTags.length
+              ? `Tags (${filterTags.length}): ${filterTags.map(tagName).join(', ')}`
+              : 'Filter op tags'}
+          </button>
+          {tagFilterOpen && (
+            <div className="absolute z-20 mt-1 bg-background border border-border rounded p-3 w-64 max-h-72 overflow-y-auto shadow-lg">
+              {allTags.length === 0 && (
+                <p className="text-sm text-muted-foreground">Nog geen tags — maak ze aan via "Notities" bij een organisatie.</p>
+              )}
+              {allTags.map((tag) => (
+                <label key={tag.id} className="flex items-center gap-2 text-sm py-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={filterTags.includes(tag.id)}
+                    onChange={() => toggleFilterTag(tag.id)}
+                    data-testid={`admin-organisaties-filter-tag-${tag.id}`}
+                  />
+                  <span>{tag.name}</span>
+                </label>
+              ))}
+              {filterTags.length > 0 && (
+                <button onClick={() => setFilterTags([])} className="text-xs underline text-muted-foreground mt-2">
+                  Selectie wissen
+                </button>
+              )}
+            </div>
+          )}
+        </div>
         <select
           className="input-flat"
           value={sort}
@@ -157,6 +209,15 @@ export default function AdminOrganisaties() {
               <p className="text-sm text-muted-foreground">
                 {(org.categories || (org.category ? [org.category] : [])).map((c) => t(`org_categories.${c}`)).join(', ')}
               </p>
+              {(org.tags || []).length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-1" data-testid={`admin-org-tags-${org.id}`}>
+                  {org.tags.map((id) => (
+                    <span key={id} className="text-xs border border-border rounded-full px-2 py-0.5 text-muted-foreground">
+                      {tagName(id)}
+                    </span>
+                  ))}
+                </div>
+              )}
               {org.createdAt && (
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Toegevoegd: {new Date(org.createdAt).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -181,6 +242,8 @@ export default function AdminOrganisaties() {
             <div className="md:col-span-2 flex gap-2 justify-end flex-wrap">
               <button onClick={() => setStatsOrg(org)} className="btn-secondary !py-1 px-3 text-xs"
                       data-testid={`admin-org-stats-${org.id}`}>Stats</button>
+              <button onClick={() => setNotesOrg(org)} className="btn-secondary !py-1 px-3 text-xs"
+                      data-testid={`admin-org-notes-${org.id}`}>Notities</button>
               <button onClick={() => setEditing(org)} className="btn-secondary !py-1 px-3 text-xs"
                       data-testid={`admin-org-edit-${org.id}`}>Bewerken</button>
               <button onClick={() => deleteOrg(org.id, org.name, org.userCount)} disabled={busy}
@@ -198,6 +261,9 @@ export default function AdminOrganisaties() {
       )}
       {statsOrg && (
         <AdminOrgStatsModal org={statsOrg} onClose={() => setStatsOrg(null)} />
+      )}
+      {notesOrg && (
+        <AdminOrgNotesPanel org={notesOrg} onClose={() => { setNotesOrg(null); load(); loadTags(); }} />
       )}
     </div>
   );

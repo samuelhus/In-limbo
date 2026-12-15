@@ -82,6 +82,14 @@ LIGHT = HexColor("#F4F4F5")
 MUTED = HexColor("#6B7280")
 
 
+def _strip_admin_fields(org: dict) -> dict:
+    """Verwijdert admin-only CRM-velden (tags) vóór publieke returnedocumenten —
+    zie routes/org_notes.py. Niet-admins (publiek én de organisatie zelf via
+    /organisations/{id}) mogen die nooit zien."""
+    org.pop("tags", None)
+    return org
+
+
 @router.get("/organisations")
 @limiter.limit("20/minute")
 async def list_organisations(
@@ -107,7 +115,7 @@ async def list_organisations(
     cursor = db.organisations.find(filt).sort("name", 1).limit(50)
     out = []
     async for o in cursor:
-        out.append(strip_mongo(o))
+        out.append(_strip_admin_fields(strip_mongo(o)))
     return out
 
 
@@ -199,7 +207,7 @@ async def get_organisation(request: Request, org_id: str):
         raise HTTPException(404, "Organisatie niet gevonden")
     if org["status"] not in ("active", "inactive"):
         raise HTTPException(404, "Organisatie niet beschikbaar")
-    return strip_mongo(org)
+    return _strip_admin_fields(strip_mongo(org))
 
 
 @router.patch("/organisations/{org_id}")

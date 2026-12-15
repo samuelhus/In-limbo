@@ -59,6 +59,7 @@ from routes.impact import router as impact_router
 from routes.og import router as og_router
 from routes.search_requests import router as search_requests_router
 from routes.tags import router as tags_router
+from routes.org_notes import router as org_notes_router
 from routes.donateur import router as donateur_router
 from routes.conversations import router as conversations_router
 from routes.game import router as game_router
@@ -275,6 +276,7 @@ api.include_router(impact_router)
 api.include_router(og_router)
 api.include_router(search_requests_router)
 api.include_router(tags_router)
+api.include_router(org_notes_router)
 api.include_router(donateur_router)
 api.include_router(conversations_router)
 api.include_router(game_router)

@@ -629,6 +629,36 @@ class AdminOrgUpdate(BaseModel):
     photos: Optional[List[str]] = Field(None, max_length=MAX_ORG_PHOTOS)
     studentCheckout: Optional[bool] = None
     slug: Optional[str] = None
+    # Admin-only CRM-tags (verwijzen naar de 'orgTags'-collectie, zie
+    # routes/org_notes.py). Nooit publiek tonen — de publieke org-endpoints
+    # snijden dit veld weg.
+    tags: Optional[List[str]] = Field(None, max_length=50)
+
+
+# ---------- Organisatie-CRM (admin-only) ----------
+# Tags: losstaande collectie 'orgTags' met enkel een NL-naam — bewust niet
+# dezelfde tags als nieuws/inspiratie, want deze zijn niet publiek.
+class OrgTagCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(..., min_length=1, max_length=50)
+
+
+class OrgTagUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: Optional[str] = Field(None, min_length=1, max_length=50)
+
+
+MAX_ORG_NOTE_LENGTH = 2000
+
+
+class OrgNoteCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    text: str = Field(..., min_length=1, max_length=MAX_ORG_NOTE_LENGTH)
+
+
+class OrgNoteUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    text: str = Field(..., min_length=1, max_length=MAX_ORG_NOTE_LENGTH)
 
 
 # ---------- Zoekertjes (search_requests) ----------
