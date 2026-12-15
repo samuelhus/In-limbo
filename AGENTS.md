@@ -28,3 +28,16 @@ organisations/individuals who can use it. User-facing product language is Dutch
   `backend/auth.py` + `backend/game_auth.py` (two deliberately separate token systems),
   public write endpoints (`backend/routes/checkout.py`). Understand the existing
   guarantees in a file before changing it.
+
+## Vibe Code workflow (Samuel + Vibe Code agent sessions)
+
+- **Branching**: new work goes on a `vibe/<short-slug>-<suffix>` branch cut from `origin/main`
+  (the suffix lives in the sandbox git config, `vibe.branch-suffix`), then a **draft PR** with a
+  Summary/Verification body.
+- **Merging**: when Samuel says "merge", mark the PR ready and push the branch to `main`
+  (`git push origin HEAD:main`); GitHub marks it merged automatically.
+- **Deploy** (on the server): `cd /opt/In-limbo && git pull origin main && docker compose up -d --build`.
+- **Confirmation first**: always present a plan and get Samuel's explicit approval before writing
+  any code — bug reports included (diagnose, propose the fix, wait for the go-ahead).
+- **Task list**: feature wishes and completed work live in Samuel's Google Drive to-do document
+  ("To do — In Limbo"); move finished items to its "Afgerond" section after merging.

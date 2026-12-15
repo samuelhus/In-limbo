@@ -90,11 +90,15 @@ in any new UI copy, rather than treating one as a synonym for another:
   below. Entry point `notifications.py::create_notification`, `notifications` collection,
   `routes/notifications.py`; surfaced via `pages/Notificaties.jsx` and the unread badge in `Header.jsx`. Always
   addressed to a specific `userId`.
-- **Meldingen**: events *admins* need to be aware of, not the regular user-facing notification feed above. Two
-  concrete mechanisms today: `notify_ntfy` (push to admins' ntfy app for events like a new registration or a new
-  listing, see call sites in `notifications.py`/`routes/listings.py`), and the "Meldingen" tab in
-  `pages/AdminPanel.jsx` (currently a placeholder for user-submitted reports/flags — not built yet). When adding an
-  admin-alerting feature, this is the vocabulary to reach for, not "notificaties".
+- **Meldingen**: events *admins* need to be aware of, not the regular user-facing notification feed above. Three
+  concrete mechanisms today: `notify_ntfy` (push to admins' ntfy app, see call sites in `notifications.py` and
+  `routes/listings.py`); the admin **Meldingen** system — a `reports` collection populated via
+  `reports.py::create_report` from six triggers (`listing_reported` via the report button on listings,
+  `deadline_approaching` from the nightly `report_upcoming_deadlines` task, `listing_expired_unrehomed` from
+  `archive_expired_listings`, `new_search_request`, `evaluation_high_score`, `conversation_blocked`), served by the
+  `/admin/reports` endpoints in `routes/admin.py` and surfaced in `pages/admin/AdminMeldingen.jsx` with an
+  open/afgehandeld lifecycle; and admin-directed in-app notifications (`new_registration`, `contact_message`).
+  When adding an admin-alerting feature, this is the vocabulary to reach for, not "notificaties".
 - **Berichten**: the 1:1 direct-messaging system tied to a selected application (`routes/conversations.py`,
   `conversations`/`messages` collections, `pages/Berichten.jsx` + `pages/GesprekDetail.jsx`, see also
   `PRD_direct_messaging.md`). Despite the name suggesting "between users", admins and donateurs use this exact
