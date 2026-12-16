@@ -127,7 +127,7 @@ pip install -r requirements.txt
 uvicorn server:app --reload --port 8001
 ```
 Vereist een `.env` in `backend/` met minstens `MONGO_URL`, `DB_NAME`, `JWT_SECRET`. Overige sleutels (Cloudinary,
-Resend, MailerLite, ntfy, Sentry, `GAME_JWT_SECRET`) zijn optioneel — zonder die env-variabelen blijft de
+Resend, ntfy, Sentry, `GAME_JWT_SECRET`) zijn optioneel — zonder die env-variabelen blijft de
 betrokken functionaliteit gewoon werken of valt ze netjes terug, zonder de rest van de app te breken.
 
 ### Frontend
