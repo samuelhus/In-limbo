@@ -26,8 +26,8 @@ resend.api_key = os.environ.get("RESEND_API_KEY", "")
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "onboarding@resend.dev")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 RESEND_API_KEY_ENV = os.environ.get("RESEND_API_KEY", "")
-RESEND_AUDIENCE_NEWSLETTER_ID = os.environ.get("RESEND_AUDIENCE_NEWSLETTER_ID", "")  # "Nieuwsbrief"-audience
-RESEND_AUDIENCE_USERS_ID = os.environ.get("RESEND_AUDIENCE_USERS_ID", "")  # "Gebruikers"-audience: alle platformgebruikers
+RESEND_SEGMENT_NEWSLETTER_ID = os.environ.get("RESEND_SEGMENT_NEWSLETTER_ID", "")  # segment "Nieuwsbrief"
+RESEND_SEGMENT_USERS_ID = os.environ.get("RESEND_SEGMENT_USERS_ID", "")  # segment "Gebruikers": alle platformgebruikers
 # Vast e-mailadres dat altijd een kopie krijgt van contactformulier-berichten,
 # los van welke gebruikers de rol "admin" hebben. Handig tijdens de testfase
 # of als er (nog) geen admin-accounts in de database staan.
@@ -226,18 +226,18 @@ async def purge_old_notifications(db, days: int = 30) -> int:
     return res.deleted_count
 
 
-async def sync_to_resend_audience(email: str, audience_id: str) -> bool:
-    """Add a contact to a specific Resend audience. Fails soft.
+async def sync_to_resend_segment(email: str, segment_id: str) -> bool:
+    """Add a contact to a specific Resend segment. Fails soft.
 
-    No-ops (returns False) if RESEND_API_KEY or audience_id is not configured.
-    On API failure logs a warning and returns False. Returns True only on
-    successful API confirmation. Broadcasts naar de audience handelen de
-    uitschrijfafhandeling zelf af; hier voegen we enkel contacten toe.
+    Resend werkt sinds november 2025 met globale contacts + segments (de oude
+    audiences zijn deprecated): eerst het contact aanmaken (idempotent — een
+    e-mailadres is één contact, ongeacht in hoeveel segmenten het zit), daarna
+    aan het segment koppelen. No-ops (returns False) if RESEND_API_KEY or
+    segment_id is not configured. On API failure logs a warning and returns
+    False. Returns True only on successful API confirmation.
     """
-    if not email or not RESEND_API_KEY_ENV or not audience_id:
+    if not email or not RESEND_API_KEY_ENV or not segment_id:
         return False
-    url = f"https://api.resend.com/audiences/{audience_id}/contacts"
-    payload = {"email": email}
     headers = {
         "Authorization": f"Bearer {RESEND_API_KEY_ENV}",
         "Content-Type": "application/json",
@@ -245,41 +245,57 @@ async def sync_to_resend_audience(email: str, audience_id: str) -> bool:
     }
     try:
         async with httpx.AsyncClient(timeout=10.0) as cli:
-            resp = await cli.post(url, json=payload, headers=headers)
-        if resp.status_code in (200, 201):
+            created = await cli.post(
+                "https://api.resend.com/contacts",
+                json={"email": email}, headers=headers,
+            )
+            if created.status_code not in (200, 201):
+                logger.warning(
+                    "Resend-contact-aanmaak non-2xx voor %s: %s %s",
+                    email, created.status_code, created.text[:200],
+                )
+                return False
+            added = await cli.post(
+                f"https://api.resend.com/contacts/{email}/segments/{segment_id}",
+                headers=headers,
+            )
+        if added.status_code in (200, 201):
             return True
-        logger.warning("Resend-audience-sync non-2xx voor %s: %s %s", email, resp.status_code, resp.text[:200])
+        logger.warning(
+            "Resend-segment-sync non-2xx voor %s (segment %s): %s %s",
+            email, segment_id, added.status_code, added.text[:200],
+        )
         return False
     except Exception as e:
-        logger.warning("Resend-audience-sync mislukt voor %s: %s", email, e)
+        logger.warning("Resend-segment-sync mislukt voor %s: %s", email, e)
         return False
 
 
 async def sync_user_to_resend(db, user_id: str, email: str) -> None:
-    """Sync één nieuwe gebruiker naar de 'Gebruikers'-audience (technische platform-info,
+    """Sync één nieuwe gebruiker naar het 'Gebruikers'-segment (technische platform-info,
     alle gebruikers ongeacht rol). Fire-and-forget vanuit de registratie-routes —
     faalt zacht, blokkeert nooit de registratie zelf."""
-    synced = await sync_to_resend_audience(email, RESEND_AUDIENCE_USERS_ID)
+    synced = await sync_to_resend_segment(email, RESEND_SEGMENT_USERS_ID)
     await db.users.update_one({"id": user_id}, {"$set": {"userResendSynced": bool(synced)}})
 
 
 async def backfill_resend(db) -> dict:
     """Idempotente inhaalslag: synct alle bestaande, nog niet gesynchroniseerde
     nieuwsbrief-abonnees én platformgebruikers naar hun respectievelijke
-    Resend-audience. No-ops volledig als RESEND_API_KEY of de audience-ids niet
+    Resend-segment. No-ops volledig als RESEND_API_KEY of de segment-ids niet
     zijn ingesteld — dus veilig om bij elke opstart te draaien; zodra de
-    audience-ids wél zijn ingesteld, haalt de eerstvolgende herstart alles
+    segment-ids wél zijn ingesteld, haalt de eerstvolgende herstart alles
     automatisch in. De velden resendSynced/userResendSynced zijn nieuw: de
     eerste run na de MailerLite-migratie syncet dus iedereen één keer opnieuw
-    (idempotent — Resend maakt contacten uniek per audience).
+    (idempotent — een e-mailadres telt als één contact, ongeacht segmenten).
     """
     if not RESEND_API_KEY_ENV:
         return {"skipped": True}
 
     newsletter_synced = 0
-    if RESEND_AUDIENCE_NEWSLETTER_ID:
+    if RESEND_SEGMENT_NEWSLETTER_ID:
         async for sub in db.newsletter_subscribers.find({"resendSynced": {"$ne": True}}):
-            ok = await sync_to_resend_audience(sub["email"], RESEND_AUDIENCE_NEWSLETTER_ID)
+            ok = await sync_to_resend_segment(sub["email"], RESEND_SEGMENT_NEWSLETTER_ID)
             if ok:
                 await db.newsletter_subscribers.update_one(
                     {"id": sub["id"]}, {"$set": {"resendSynced": True}}
@@ -287,9 +303,9 @@ async def backfill_resend(db) -> dict:
                 newsletter_synced += 1
 
     users_synced = 0
-    if RESEND_AUDIENCE_USERS_ID:
+    if RESEND_SEGMENT_USERS_ID:
         async for u in db.users.find({"userResendSynced": {"$ne": True}}):
-            ok = await sync_to_resend_audience(u["email"], RESEND_AUDIENCE_USERS_ID)
+            ok = await sync_to_resend_segment(u["email"], RESEND_SEGMENT_USERS_ID)
             if ok:
                 await db.users.update_one(
                     {"id": u["id"]}, {"$set": {"userResendSynced": True}}

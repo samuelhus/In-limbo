@@ -10,7 +10,7 @@ import cloudinary.utils
 
 from deps import db, now_iso, limiter
 from models import ContactMessageCreate, NewsletterSubscribeCreate
-from notifications import notify_admins_contact_message, sync_to_resend_audience, RESEND_AUDIENCE_NEWSLETTER_ID
+from notifications import notify_admins_contact_message, sync_to_resend_segment, RESEND_SEGMENT_NEWSLETTER_ID
 
 router = APIRouter()
 
@@ -72,7 +72,7 @@ async def contact_photo_signature(request: Request):
 async def newsletter_subscribe(request: Request, body: NewsletterSubscribeCreate = Body(...)):
     """Idempotent newsletter signup. Stores locally, attempts Resend-audience sync if configured."""
     email = body.email.lower()
-    synced = await sync_to_resend_audience(email, RESEND_AUDIENCE_NEWSLETTER_ID)
+    synced = await sync_to_resend_segment(email, RESEND_SEGMENT_NEWSLETTER_ID)
     await db.newsletter_subscribers.update_one(
         {"email": email},
         {
