@@ -615,6 +615,7 @@ class ContactMessageCreate(BaseModel):
 class NewsletterSubscribeCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     email: EmailStr
+    website: Optional[str] = None
 
 
 class AdminOrgUpdate(BaseModel):
