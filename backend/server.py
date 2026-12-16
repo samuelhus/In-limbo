@@ -39,7 +39,7 @@ from tasks import (
     archive_expired_listings, mark_inactive_orgs, send_photo_reminders,
     send_message_email_reminders, report_upcoming_deadlines,
 )
-from notifications import backfill_mailerlite
+from notifications import backfill_resend
 
 scheduler = AsyncIOScheduler(timezone="Europe/Brussels")
 
@@ -223,15 +223,15 @@ async def startup() -> None:
     deadline_reports = await report_upcoming_deadlines(db)
     log.info(f"Startup OK — archived={archived} inactive_orgs={inactive} deadline_reports={deadline_reports}")
 
-    # MailerLite-inhaalslag: no-op als MAILERLITE_API_KEY niet is ingesteld. Zodra
+    # Resend-audience-inhaalslag: no-op als RESEND_API_KEY/audience-ids niet zijn ingesteld. Zodra
     # de key wél ingesteld wordt, haalt de eerstvolgende herstart automatisch alle
     # nog niet-gesynchroniseerde nieuwsbrief-abonnees en gebruikers in.
-    mailerlite_result = await backfill_mailerlite(db)
-    if not mailerlite_result.get("skipped"):
+    resend_result = await backfill_resend(db)
+    if not resend_result.get("skipped"):
         log.info(
-            "MailerLite-inhaalslag: %s nieuwsbrief-abonnees, %s gebruikers gesynchroniseerd",
-            mailerlite_result.get("newsletter_synced", 0),
-            mailerlite_result.get("users_synced", 0),
+            "Resend-audience-inhaalslag: %s nieuwsbrief-abonnees, %s gebruikers gesynchroniseerd",
+            resend_result.get("newsletter_synced", 0),
+            resend_result.get("users_synced", 0),
         )
 
     # Nachtelijke scheduler: elke dag om 02:00 Brusselse tijd

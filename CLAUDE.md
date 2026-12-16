@@ -22,7 +22,7 @@ per embedded convention (see that README for why it lives in this monorepo rathe
 - Install deps: `pip install -r requirements.txt`
 - Run dev server: `uvicorn server:app --reload --port 8001` (from `backend/`; the local dev backend conventionally
   runs on port 8001 — see the `test_conversations.py` `BASE_URL` fallback). Requires a `.env` in `backend/` with at
-  least `MONGO_URL`, `DB_NAME`, `JWT_SECRET`; other keys (Cloudinary, Resend, MailerLite, ntfy, Sentry) are read
+  least `MONGO_URL`, `DB_NAME`, `JWT_SECRET`; other keys (Cloudinary, Resend, ntfy, Sentry) are read
   via `os.environ.get(...)` and degrade gracefully (no-op/skip) when unset.
 - Run all tests: `pytest` (from `backend/`)
 - Run a single test file/test: `pytest tests/test_conversations.py::test_name`
