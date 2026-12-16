@@ -108,8 +108,8 @@
     "newsletter_subtitle": "Inscrivez-vous à notre newsletter pour ne manquer aucune annonce, appel ou événement d'In Limbo.",
     "newsletter_email_placeholder": "votre@email.be",
     "newsletter_submit_btn": "S'inscrire →",
-    "newsletter_success_title": "Vous êtes inscrit·e",
-    "newsletter_success_body": "Merci — vous recevrez désormais notre newsletter."
+    "newsletter_success_title": "Presque fini — vérifiez votre boîte mail",
+    "newsletter_success_body": "Nous vous avons envoyé un e-mail de confirmation. Cliquez sur le lien pour finaliser votre inscription."
   },
   "partners": {
     "overline": "Réseau",
@@ -812,7 +812,7 @@
     "sharing_title": "Avec qui partageons-nous vos données",
     "sharing_intro": "Nous ne vendons jamais vos données. Nous collaborons avec un nombre limité de partenaires techniques pour faire fonctionner la plateforme :",
     "sharing_1": "MongoDB Atlas (base de données), DigitalOcean (hébergement), Cloudinary (images) — tous avec des mesures de sécurité appropriées.",
-    "sharing_2": "Resend et MailerLite pour les e-mails transactionnels et la newsletter (facultative).",
+    "sharing_2": "Resend pour les e-mails transactionnels, les segments newsletter et le service de dons (facultatif).",
     "rights_title": "Vos droits",
     "rights_1": "Vous avez le droit d'accéder à vos données, de les rectifier et de les faire supprimer.",
     "rights_2": "L'accès et la rectification sont possibles vous-même via votre profil.",

@@ -294,7 +294,11 @@ async def backfill_resend(db) -> dict:
 
     newsletter_synced = 0
     if RESEND_SEGMENT_NEWSLETTER_ID:
-        async for sub in db.newsletter_subscribers.find({"resendSynced": {"$ne": True}}):
+        # status $ne pending: confirmed én legacy-adressen (zonder statusveld)
+        # synchroniseren; dubbele-opt-in-pendings wachten op hun bevestiging.
+        async for sub in db.newsletter_subscribers.find(
+            {"resendSynced": {"$ne": True}, "status": {"$ne": "pending"}}
+        ):
             ok = await sync_to_resend_segment(sub["email"], RESEND_SEGMENT_NEWSLETTER_ID)
             if ok:
                 await db.newsletter_subscribers.update_one(

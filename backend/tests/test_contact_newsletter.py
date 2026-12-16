@@ -163,8 +163,65 @@ class TestNewsletter:
         doc, count = asyncio.run(check())
         assert doc is not None
         assert doc["email"] == email.lower()
-        assert doc.get("resendSynced") is False, "Resend segments not configured → should be False"
+        assert doc.get("status") == "pending", "double opt-in → starts as pending"
+        assert doc.get("confirmToken"), "a confirmation token must be stored"
+        assert doc.get("resendSynced") is False, "not confirmed → not synced to Resend"
         assert count == 1
+
+    def test_newsletter_honeypot_dropped(self, api_client):
+        email = _unique_email("hp")
+        r = api_client.post(f"{API}/newsletter/subscribe", json={
+            "email": email, "website": "http://spam.example",
+        })
+        assert r.status_code == 200, r.text
+        assert r.json() == {"ok": True}, "bots get the same response as humans"
+
+        async def check():
+            db, client = _db()
+            try:
+                return await db.newsletter_subscribers.count_documents({"email": email.lower()})
+            finally:
+                client.close()
+
+        count = asyncio.run(check())
+        assert count == 0, "honeypot-filled submissions must not be stored"
+
+    def test_newsletter_confirm_flow(self, api_client):
+        email = _unique_email("confirm")
+        r = api_client.post(f"{API}/newsletter/subscribe", json={"email": email})
+        assert r.status_code == 200, r.text
+
+        async def get_token():
+            db, client = _db()
+            try:
+                doc = await db.newsletter_subscribers.find_one({"email": email.lower()})
+                return (doc or {}).get("confirmToken")
+            finally:
+                client.close()
+
+        token = asyncio.run(get_token())
+        assert token, "pending subscriber must have a confirm token"
+
+        r2 = api_client.get(f"{API}/newsletter/confirm?token={token}")
+        assert r2.status_code == 200, r2.text
+        assert "bevestigd" in r2.text.lower(), "confirmation page confirms in Dutch/French"
+
+        async def check():
+            db, client = _db()
+            try:
+                return await db.newsletter_subscribers.find_one({"email": email.lower()})
+            finally:
+                client.close()
+
+        doc = asyncio.run(check())
+        assert doc.get("status") == "confirmed"
+        assert not doc.get("confirmToken"), "token is single-use"
+        assert doc.get("confirmedAt")
+        assert doc.get("resendSynced") is False, "Resend segments not configured in test env → False"
+
+        r3 = api_client.get(f"{API}/newsletter/confirm?token={token}")
+        assert r3.status_code == 200
+        assert "ongeldig" in r3.text.lower(), "reusing a token must fail"
 
     def test_newsletter_idempotent_duplicate(self, api_client):
         email = _unique_email("dup")

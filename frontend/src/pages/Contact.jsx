@@ -78,6 +78,7 @@ export default function Contact() {
   };
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterWebsite, setNewsletterWebsite] = useState('');
   const [nlSubmitting, setNlSubmitting] = useState(false);
   const [nlDone, setNlDone] = useState(false);
   const [nlError, setNlError] = useState('');
@@ -104,9 +105,10 @@ export default function Contact() {
     setNlError('');
     setNlSubmitting(true);
     try {
-      await api.post('/newsletter/subscribe', { email: newsletterEmail });
+      await api.post('/newsletter/subscribe', { email: newsletterEmail, website: newsletterWebsite });
       setNlDone(true);
       setNewsletterEmail('');
+      setNewsletterWebsite('');
     } catch (err) {
       setNlError(formatApiError(err) || t('contact.error'));
     } finally {
@@ -344,6 +346,17 @@ export default function Contact() {
               className="flex flex-col sm:flex-row gap-3"
               data-testid="newsletter-form"
             >
+              {/* Honeypot: verborgen voor mensen, bots vullen alles in */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={newsletterWebsite}
+                onChange={(e) => setNewsletterWebsite(e.target.value)}
+                className="hidden"
+              />
               <input
                 type="email"
                 required
