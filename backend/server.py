@@ -223,13 +223,13 @@ async def startup() -> None:
     deadline_reports = await report_upcoming_deadlines(db)
     log.info(f"Startup OK — archived={archived} inactive_orgs={inactive} deadline_reports={deadline_reports}")
 
-    # Resend-audience-inhaalslag: no-op als RESEND_API_KEY/audience-ids niet zijn ingesteld. Zodra
+    # Resend-segment-inhaalslag: no-op als RESEND_API_KEY/segment-ids niet zijn ingesteld. Zodra
     # de key wél ingesteld wordt, haalt de eerstvolgende herstart automatisch alle
     # nog niet-gesynchroniseerde nieuwsbrief-abonnees en gebruikers in.
     resend_result = await backfill_resend(db)
     if not resend_result.get("skipped"):
         log.info(
-            "Resend-audience-inhaalslag: %s nieuwsbrief-abonnees, %s gebruikers gesynchroniseerd",
+            "Resend-segment-inhaalslag: %s nieuwsbrief-abonnees, %s gebruikers gesynchroniseerd",
             resend_result.get("newsletter_synced", 0),
             resend_result.get("users_synced", 0),
         )

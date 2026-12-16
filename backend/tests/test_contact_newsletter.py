@@ -163,7 +163,7 @@ class TestNewsletter:
         doc, count = asyncio.run(check())
         assert doc is not None
         assert doc["email"] == email.lower()
-        assert doc.get("resendSynced") is False, "Resend audiences not configured → should be False"
+        assert doc.get("resendSynced") is False, "Resend segments not configured → should be False"
         assert count == 1
 
     def test_newsletter_idempotent_duplicate(self, api_client):

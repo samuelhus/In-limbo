@@ -70,7 +70,7 @@ async def contact_photo_signature(request: Request):
 @router.post("/newsletter/subscribe")
 @limiter.limit("5/minute")
 async def newsletter_subscribe(request: Request, body: NewsletterSubscribeCreate = Body(...)):
-    """Idempotent newsletter signup. Stores locally, attempts Resend-audience sync if configured."""
+    """Idempotent newsletter signup. Stores locally, attempts Resend-segment sync if configured."""
     email = body.email.lower()
     synced = await sync_to_resend_segment(email, RESEND_SEGMENT_NEWSLETTER_ID)
     await db.newsletter_subscribers.update_one(
