@@ -4,10 +4,10 @@ import RichTextEditor from '@/components/RichTextEditor';
 import { DEFAULT_CONTACT_INFO } from '@/lib/contactDefaults';
 import { stripHtml } from '@/lib/richtext';
 
-// Admin-sectie "Contactgegevens" (tabblad "Site"): één WYSIWYG-tekstblok per
-// taal waarin de admin alle contactinfo op /contact zet (adres, openingsuren,
+// Admin-sectie "Praktische informatie" (tabblad "Site"): één WYSIWYG-tekstblok
+// per taal waarin de admin alle praktische informatie zet (adres, openingsuren,
 // IBAN, KBO…) — geen los veld per gegeven, zoals afgesproken. Leeg blok → de
-// contactpagina toont de standaardwaarden uit contactDefaults.
+// pagina /praktische-info toont de standaardwaarden uit contactDefaults.
 export default function AdminContactInfo() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -53,9 +53,9 @@ export default function AdminContactInfo() {
   return (
     <div data-testid="admin-contact-info">
       <p className="text-sm text-muted-foreground mb-6 max-w-2xl">
-        Alle informatie in de linkerkolom van de contactpagina (adres, openingsuren, IBAN, KBO-nummer…)
-        komt uit dit tekstblok. Maak het leeg en sla op om terug naar de standaardwaarden te gaan.
-        Lege taal valt terug op de andere.
+        Alle praktische informatie op de pagina &ldquo;Praktische info&rdquo; (menu Over ons; adres,
+        openingsuren, IBAN, KBO-nummer…) komt uit dit tekstblok. Maak het leeg en sla op om terug
+        naar de standaardwaarden te gaan. Lege taal valt terug op de andere.
       </p>
 
       <form onSubmit={save} className="max-w-3xl space-y-5">

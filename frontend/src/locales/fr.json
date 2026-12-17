@@ -65,7 +65,8 @@
     "give_gift": "Faire un don",
     "listings": "Offres",
     "partners": "Partenaires",
-    "contact": "Contact"
+    "contact": "Contact",
+    "praktische_info": "Infos pratiques"
   },
   "contact": {
     "overline": "Contact",
@@ -109,7 +110,15 @@
     "newsletter_email_placeholder": "votre@email.be",
     "newsletter_submit_btn": "S'inscrire →",
     "newsletter_success_title": "Presque fini — vérifiez votre boîte mail",
-    "newsletter_success_body": "Nous vous avons envoyé un e-mail de confirmation. Cliquez sur le lien pour finaliser votre inscription."
+    "newsletter_success_body": "Nous vous avons envoyé un e-mail de confirmation. Cliquez sur le lien pour finaliser votre inscription.",
+    "praktische_info_link": "Infos pratiques (adresse, horaires…) →"
+  },
+  "praktische_info": {
+    "overline": "Rendez-nous visite",
+    "title": "Infos pratiques",
+    "subtitle": "Tout ce qu'il faut savoir pour nous rendre visite : adresse, heures d'ouverture, paiement et plus encore.",
+    "contact_text": "Une question, une idée ou du matériel à proposer ? Faites-le nous savoir via le formulaire de contact.",
+    "contact_link": "Vers le formulaire de contact →"
   },
   "partners": {
     "overline": "Réseau",

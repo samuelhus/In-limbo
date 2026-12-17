@@ -297,6 +297,15 @@ export default function Header() {
                   {t('nav.partners')}
                 </NavLink>
                 <NavLink
+                  to="/praktische-info"
+                  data-testid="nav-praktische-info"
+                  className={({ isActive }) =>
+                    `block px-4 py-3 text-sm text-foreground/80 hover:text-foreground hover:bg-accent transition-colors border-b border-border ${isActive ? 'text-foreground font-medium' : ''}`
+                  }
+                >
+                  {t('nav.praktische_info')}
+                </NavLink>
+                <NavLink
                   to="/contact"
                   data-testid="nav-contact"
                   className={({ isActive }) =>
@@ -561,6 +570,14 @@ export default function Header() {
                     className={({ isActive }) => `${mobileSubItemClass} ${isActive ? 'text-foreground font-medium' : ''}`}
                   >
                     → {t('nav.partners')}
+                  </NavLink>
+                  <NavLink
+                    to="/praktische-info"
+                    data-testid="mobile-nav-praktische-info"
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) => `${mobileSubItemClass} ${isActive ? 'text-foreground font-medium' : ''}`}
+                  >
+                    → {t('nav.praktische_info')}
                   </NavLink>
                   <NavLink
                     to="/contact"

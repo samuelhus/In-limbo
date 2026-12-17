@@ -65,7 +65,8 @@
     "give_gift": "Doe een gift",
     "listings": "Aanbiedingen",
     "partners": "Partners",
-    "contact": "Contact"
+    "contact": "Contact",
+    "praktische_info": "Praktische info"
   },
   "contact": {
     "overline": "Contact",
@@ -109,7 +110,15 @@
     "newsletter_email_placeholder": "jouw@email.be",
     "newsletter_submit_btn": "Inschrijven →",
     "newsletter_success_title": "Bijna klaar — check je mailbox",
-    "newsletter_success_body": "We stuurden je een bevestigingsmail. Klik op de link daarin om je inschrijving af te ronden."
+    "newsletter_success_body": "We stuurden je een bevestigingsmail. Klik op de link daarin om je inschrijving af te ronden.",
+    "praktische_info_link": "Praktische info (adres, openingsuren…) →"
+  },
+  "praktische_info": {
+    "overline": "Bezoek ons",
+    "title": "Praktische info",
+    "subtitle": "Alles wat je moet weten om ons te bezoeken: adres, openingsuren, betalen en meer.",
+    "contact_text": "Heb je een vraag, een idee of wil je materiaal aanbieden? Laat het ons weten via het contactformulier.",
+    "contact_link": "Naar het contactformulier →"
   },
   "partners": {
     "overline": "Netwerk",
