@@ -88,7 +88,7 @@ async def register_new_org(request: Request, body: RegisterNewOrg = Body(...), r
 
     # Meerdere categorieën tegelijk aanvinkbaar; leeg/afwezig → [orgCategory]
     # (achterwaarts compatibel). 'category' blijft de eerste hoofdcategorie.
-    org_categories = list(body.orgCategories or []) or [body.orgCategory]
+    org_categories = list(body.orgCategories or []) or ([body.orgCategory] if body.orgCategory else [])
     if not org_categories:
         raise HTTPException(422, "Kies minstens één categorie")
 

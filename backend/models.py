@@ -148,7 +148,7 @@ class RegisterNewOrg(BaseModel):
     # Organisation
     orgName: str
     orgDescription: str
-    orgCategory: OrgCategory
+    orgCategory: Optional[OrgCategory] = None
     # Meerdere categorieën tegelijk aanvinkbaar; leeg/afwezig → [orgCategory].
     orgCategories: Optional[List[OrgCategory]] = None
     orgAddress: Optional[str] = None
