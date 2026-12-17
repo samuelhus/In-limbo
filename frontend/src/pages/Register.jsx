@@ -81,6 +81,13 @@ export default function Register() {
   const next = () => setStep((s) => s + 1);
   const back = () => setStep((s) => Math.max(1, s - 1));
 
+  // Stapwissel in de wizard: terug naar de bovenkant, zodat de stapindicator
+  // en de titel van de nieuwe stap zichtbaar zijn (de pagina blijft anders
+  // op de hoogte van de "Volgende"-knop staan).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
+
   const submit = async () => {
     setError('');
     setSubmitting(true);

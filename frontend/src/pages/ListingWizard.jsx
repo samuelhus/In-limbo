@@ -47,6 +47,11 @@ export default function ListingWizard({ editMode = false }) {
   const [error, setError] = useState('');
   const [loadingListing, setLoadingListing] = useState(editMode);
 
+  // Stapwissel in de wizard: terug naar de bovenkant (zie Register.jsx).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
+
   const [data, setData] = useState({
     photos: [], title: '', description: '', weight: '', quantity: '1',
     material: 'Hout', deadline: '', isRecurrent: false,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,6 +27,11 @@ export default function DonateurRegister() {
 
   const [step, setStep] = useState(1);
   const [terms, setTerms] = useState(false);
+
+  // Stapwissel in de wizard: terug naar de bovenkant (zie Register.jsx).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
   const [form, setForm] = useState({ username: '', email: '', password: '', firstName: '', donorType: 'particulier', companyName: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
