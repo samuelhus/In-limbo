@@ -327,6 +327,47 @@ class TestPlaceInWarehouse:
         assert r.status_code in (200, 201), r.text
         assert r.json()["status"] == "beschikbaar"
 
+    def test_admin_edit_converts_listing_to_warehouse(self, admin, lotte):
+        """Admin plaatst een bestaande partneraanbieding in het magazijn: de
+        aanbieding wordt een magazijnaanbieding in eigendom van de admin en
+        de extra velden (gewicht, afmetingen, vervoer, deadline) worden gewist."""
+        me = admin.get(f"{API}/auth/me").json()
+        if me.get("status") != "validated":
+            pytest.skip("admin not validated")
+        payload = {
+            "title": "TEST_convert_to_warehouse",
+            "description": "partner listing to convert",
+            "material": "Hout",
+            "weight": 12.5,
+            "quantity": 2,
+            "photos": ["https://res.cloudinary.com/demo/image/upload/sample.jpg"],
+            "isRecurrent": False,
+            "deadline": "2026-12-31",
+            "dimensions": "100x50x30",
+            "transport": "ophalen",
+        }
+        r = lotte.post(f"{API}/listings", json=payload)
+        assert r.status_code in (200, 201), r.text
+        lid = r.json()["id"]
+        admin_org = me.get("organisationId")
+
+        r = admin.patch(f"{API}/listings/{lid}", json={"placeInWarehouse": True})
+        assert r.status_code in (200, 201), r.text
+        data = r.json()
+        assert data["status"] == "in_magazijn"
+        assert data["userId"] == me["id"]
+        assert data["organisationId"] == admin_org
+        assert data["weight"] == 0
+        assert data["material"] == "Ander"
+        assert data["dimensions"] is None
+        assert data["transport"] is None
+        assert data["deadline"] is None
+        assert data["isRecurrent"] is False
+
+        # Partner is na de omzetting geen eigenaar meer: geen toegang meer.
+        r = lotte.patch(f"{API}/listings/{lid}", json={"title": "TEST_hijack"})
+        assert r.status_code == 403
+
 
 # ---------- Cleanup seed data ----------
 def test_zz_restore_seed_state(lotte, samir):

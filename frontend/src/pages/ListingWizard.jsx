@@ -46,6 +46,9 @@ export default function ListingWizard({ editMode = false }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [loadingListing, setLoadingListing] = useState(editMode);
+  // Staat de bestaande aanbieding al in het magazijn? Alleen dan toont het
+  // vinkje in bewerkmodus geen omzettingswaarschuwing (er verandert dan niets).
+  const [wasInWarehouse, setWasInWarehouse] = useState(false);
 
   // Stapwissel in de wizard: terug naar de bovenkant (zie Register.jsx).
   useEffect(() => {
@@ -85,6 +88,7 @@ export default function ListingWizard({ editMode = false }) {
           placeInWarehouse: listing.placeInWarehouse || (listing.status === 'in_magazijn'),
           technicalFiles: listing.technicalFiles || [],
         });
+        setWasInWarehouse(listing.status === 'in_magazijn');
         setLoadingListing(false);
       })
       .catch(() => navigate(`/aanbieding/${listingId}`));
@@ -155,8 +159,9 @@ export default function ListingWizard({ editMode = false }) {
 
   const next = () => {
     setStep((s) => {
-      // Admin magazijn shortcut in create mode: jump from step 4 to step 9
-      if (s === 4 && isAdmin && data.placeInWarehouse && !editMode) {
+      // Admin magazijn shortcut: jump from step 4 to step 9 (aanmaken én
+      // bewerken — bij bewerken worden die velden gewist, zie backend)
+      if (s === 4 && isAdmin && data.placeInWarehouse) {
         return STEP_KEYS.length; // 9
       }
       return Math.min(STEP_KEYS.length, s + 1);
@@ -165,7 +170,7 @@ export default function ListingWizard({ editMode = false }) {
   const back = () => {
     setStep((s) => {
       // Mirror the skip when going back from the confirm step
-      if (s === STEP_KEYS.length && isAdmin && data.placeInWarehouse && !editMode) {
+      if (s === STEP_KEYS.length && isAdmin && data.placeInWarehouse) {
         return 4;
       }
       return Math.max(1, s - 1);
@@ -400,11 +405,18 @@ export default function ListingWizard({ editMode = false }) {
                     placeInWarehouse: e.target.checked,
                     deadline: e.target.checked ? '' : data.deadline,
                     isRecurrent: e.target.checked ? false : data.isRecurrent,
+                    dimensions: e.target.checked ? '' : data.dimensions,
+                    transport: e.target.checked ? '' : data.transport,
                   })}
                   data-testid="wizard-place-in-warehouse-toggle"
                 />
                 <span className="text-sm">{t('listing.wizard_admin_warehouse_hint')}</span>
               </label>
+              {editMode && data.placeInWarehouse && !wasInWarehouse && (
+                <p className="text-sm text-amber-900 bg-amber-50 border border-amber-300 px-3 py-2 mt-2" data-testid="wizard-warehouse-convert-warning">
+                  {t('listing.wizard_warehouse_convert_hint')}
+                </p>
+              )}
               <p className="text-xs text-muted-foreground mt-2">
                 {t('listing.wizard_warehouse_hint_prefix')} <em>{t('listing.status_in_magazijn')}</em> {t('listing.wizard_warehouse_hint_middle')} <em>{t('listing.status_beschikbaar')}</em>.
                 {!editMode && ` ${t('listing.wizard_warehouse_hint_skip')}`}

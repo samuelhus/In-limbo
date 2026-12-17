@@ -337,6 +337,7 @@
     "wizard_save_edit": "Wijzigingen opslaan ✓",
     "wizard_admin_option": "Admin-optie",
     "wizard_admin_warehouse_hint": "Direct in magazijn plaatsen — slaat aanvraagstappen over.",
+    "wizard_warehouse_convert_hint": "Let op: je zet een bestaande aanbieding om naar een magazijnaanbieding. Ze wordt eigendom van In Limbo (admin) en gewicht, afmetingen, vervoer en deadline worden gewist.",
     "title_field": "Titel",
     "title_placeholder": "Bv. Restanten dakpannen",
     "description_placeholder": "Beschrijf het materiaal kort…",

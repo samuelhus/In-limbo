@@ -471,6 +471,20 @@ async def update_listing(
         update["deadline"] = body.deadline
     if body.placeInWarehouse is not None and user.get("role") == "admin":
         update["placeInWarehouse"] = body.placeInWarehouse
+        # Bestaande partneraanbieding naar het magazijn verplaatst → volledige
+        # omzetting naar een magazijnaanbieding in eigendom van de admin:
+        # zelfde status, eigendom en gewiste extra velden als de
+        # magazijn-shortcut bij het aanmaken (POST /listings).
+        if body.placeInWarehouse and listing["status"] != "in_magazijn":
+            update["status"] = "in_magazijn"
+            update["userId"] = user["id"]
+            update["organisationId"] = user.get("organisationId")
+            update["weight"] = 0
+            update["material"] = "Ander"
+            update["dimensions"] = None
+            update["transport"] = None
+            update["deadline"] = None
+            update["isRecurrent"] = False
 
     if user.get("role") == "donateur" and update.get("isRecurrent"):
         update["isRecurrent"] = False

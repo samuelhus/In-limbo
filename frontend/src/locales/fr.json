@@ -353,6 +353,7 @@
     "wizard_save_edit": "Enregistrer les modifications ✓",
     "wizard_admin_option": "Option admin",
     "wizard_admin_warehouse_hint": "Placer directement à l'entrepôt — saute les étapes de demande.",
+    "wizard_warehouse_convert_hint": "Attention : vous convertissez une offre existante en offre d'entrepôt. Elle devient la propriété d'In Limbo (admin) et le poids, les dimensions, le transport et l'échéance sont effacés.",
     "title_field": "Titre",
     "title_placeholder": "Ex. Restes de tuiles",
     "description_placeholder": "Décrivez brièvement le matérial…",
