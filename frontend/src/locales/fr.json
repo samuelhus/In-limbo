@@ -465,6 +465,9 @@
   "organisation": {
     "title": "Mon organisation",
     "description": "Description",
+    "description_nl": "Description (NL)",
+    "description_fr": "Description (FR)",
+    "description_fallback_hint": "Pas de souci : si une seule langue est remplie, l'autre langue reçoit automatiquement le même texte.",
     "category": "Catégorie",
     "address": "Adresse",
     "website": "Site web",

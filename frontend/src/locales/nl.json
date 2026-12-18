@@ -465,6 +465,9 @@
   "organisation": {
     "title": "Mijn organisatie",
     "description": "Beschrijving",
+    "description_nl": "Beschrijving (NL)",
+    "description_fr": "Beschrijving (FR)",
+    "description_fallback_hint": "Maak je geen zorgen: heb je maar één taal ingevuld, dan krijgt de andere taal automatisch dezelfde tekst.",
     "category": "Categorie",
     "address": "Adres",
     "website": "Website",

@@ -29,6 +29,7 @@ export default function MijnOrganisatie() {
       setForm({
         name: data.name || '',
         description: data.description || '',
+        descriptionFr: data.descriptionFr || '',
         category: data.category || CATS[0],
         categories: data.categories || (data.category ? [data.category] : [CATS[0]]),
         address: data.address || '',
@@ -93,8 +94,13 @@ export default function MijnOrganisatie() {
           <input id="org-name-input" className="input-flat" value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} data-testid="org-name-input" />
         </div>
         <div>
-          <label className="label-overline" htmlFor="org-description-input">{t('organisation.description')}</label>
+          <label className="label-overline" htmlFor="org-description-input">{t('organisation.description_nl')}</label>
           <textarea id="org-description-input" rows={5} className="input-flat" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} data-testid="org-description-input" />
+          <p className="text-xs text-muted-foreground mt-1">{t('organisation.description_fallback_hint')}</p>
+        </div>
+        <div>
+          <label className="label-overline" htmlFor="org-description-fr-input">{t('organisation.description_fr')}</label>
+          <textarea id="org-description-fr-input" rows={5} className="input-flat" value={form.descriptionFr} onChange={(e) => setForm({...form, descriptionFr: e.target.value})} data-testid="org-description-fr-input" />
         </div>
         <div>
           <label className="label-overline" htmlFor="org-categories-input">{t('organisation.category')}</label>

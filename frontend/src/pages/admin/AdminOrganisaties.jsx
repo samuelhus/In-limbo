@@ -414,6 +414,7 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
   const [form, setForm] = useState({
     name: org.name || '',
     description: org.description || '',
+    descriptionFr: org.descriptionFr || '',
     category: org.category || 'ander',
     categories: org.categories || (org.category ? [org.category] : ['ander']),
     address: org.address || '',
@@ -473,9 +474,17 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
           </p>
         </div>
         <div>
-          <label className="label-overline" htmlFor="admin-org-edit-description">Beschrijving</label>
+          <label className="label-overline" htmlFor="admin-org-edit-description">Beschrijving (NL)</label>
           <textarea id="admin-org-edit-description" className="input-flat w-full" rows={3} value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <p className="text-xs text-muted-foreground mt-1">
+            Eén taal ingevuld? Dan krijgt de andere taal automatisch dezelfde tekst.
+          </p>
+        </div>
+        <div>
+          <label className="label-overline" htmlFor="admin-org-edit-description-fr">Beschrijving (FR)</label>
+          <textarea id="admin-org-edit-description-fr" className="input-flat w-full" rows={3} value={form.descriptionFr}
+                    onChange={(e) => setForm({ ...form, descriptionFr: e.target.value })} />
         </div>
         <div>
           <label className="label-overline" htmlFor="admin-org-edit-categories">Categorieën</label>

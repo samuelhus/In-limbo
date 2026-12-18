@@ -7,13 +7,21 @@ import { cloudinaryThumb } from '@/lib/cloudinary';
 import Lightbox from '@/components/Lightbox';
 
 export default function OrganisationPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const [org, setOrg] = useState(null);
   const [listings, setListings] = useState([]);
   const [listingsError, setListingsError] = useState(false);
   const [impact, setImpact] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  // Taalgevoelige beschrijving: FR-bezoeker krijgt descriptionFr als die
+  // ingevuld is, NL-bezoeker description — bij één ingevulde taal krijgt
+  // beide dezelfde tekst (wederzijdse fallback, geen taalprioriteit).
+  const frLang = (i18n.language || '').startsWith('fr');
+  const description = frLang
+    ? (org?.descriptionFr || org?.description)
+    : (org?.description || org?.descriptionFr);
 
   useEffect(() => {
     // Reset bij elke org-wissel (bv. via een link van org A naar org B, zonder
@@ -81,8 +89,12 @@ export default function OrganisationPage() {
 
       <div className="mt-12 grid grid-cols-1 md:grid-cols-12 gap-10">
         <div className="md:col-span-7">
-          <p className="overline mb-2">{t('organisation.description')}</p>
-          <p className="text-foreground/85 leading-relaxed whitespace-pre-wrap text-lg">{org.description}</p>
+          {description && (
+            <>
+              <p className="overline mb-2">{t('organisation.description')}</p>
+              <p className="text-foreground/85 leading-relaxed whitespace-pre-wrap text-lg">{description}</p>
+            </>
+          )}
         </div>
         <aside className="md:col-span-5 md:border-l md:border-border md:pl-10 space-y-6">
           {org.address && (

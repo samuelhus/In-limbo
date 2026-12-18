@@ -372,6 +372,8 @@ async def admin_update_organisation(org_id: str, body: AdminOrgUpdate, admin: di
         update["name"] = body.name
     if body.description is not None:
         update["description"] = body.description
+    if body.descriptionFr is not None:
+        update["descriptionFr"] = body.descriptionFr
     if body.category is not None:
         update["category"] = body.category
     if body.categories is not None:

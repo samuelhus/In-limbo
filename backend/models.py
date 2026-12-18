@@ -75,6 +75,12 @@ MAX_ORG_PHOTOS = 10
 class OrgBase(BaseModel):
     name: str
     description: str
+    # Beschrijving in het Frans (optioneel): leeg → beide talen tonen de
+    # bestaande 'description' (wederzijdse fallback, geen taalprioriteit —
+    # zie OrganisationPage.jsx). Bestaande orgs vullen dit nadien vrijwillig
+    # aan; scripts/backfill_org_description_lang.py verplaatst oude FR-teksten
+    # op basis van de voorkeurstaal van de oudste gebruiker van de org.
+    descriptionFr: Optional[str] = None
     # 'category' blijft de eerste/gekozen hoofdcategorie (achterwaarts
     # compatibel met bestaande code en oude docs); 'categories' is de volledige
     # meerkeuzelijst. Schrijvers vullen beide; lezers gebruiken categories met
@@ -346,6 +352,7 @@ class UserUpdate(BaseModel):
 class OrgUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
+    descriptionFr: Optional[str] = None
     category: Optional[OrgCategory] = None
     categories: Optional[List[OrgCategory]] = None
     address: Optional[str] = None
@@ -622,6 +629,7 @@ class AdminOrgUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     name: Optional[str] = None
     description: Optional[str] = None
+    descriptionFr: Optional[str] = None
     category: Optional[str] = None
     categories: Optional[List[OrgCategory]] = None
     address: Optional[str] = None
