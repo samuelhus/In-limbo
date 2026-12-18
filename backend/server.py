@@ -37,7 +37,7 @@ from deps import db, client, log, limiter
 from seed import seed
 from tasks import (
     archive_expired_listings, mark_inactive_orgs, send_photo_reminders,
-    send_message_email_reminders, report_upcoming_deadlines,
+    send_message_email_reminders, report_upcoming_deadlines, flush_email_queue,
 )
 from notifications import backfill_resend
 
@@ -135,6 +135,17 @@ async def _message_email_reminder_job() -> None:
     sent = await send_message_email_reminders(db)
     if sent:
         log.info(f"Message-email-reminder job — {sent} digestmail(s) verstuurd")
+
+
+async def _email_queue_flush_job() -> None:
+    """Elke ~5 min: verstuur mails uit de wachtrij zodra de dagteller weer
+    ruimte heeft (in de praktijk na de dagelijkse reset van de teller)."""
+    result = await flush_email_queue(db)
+    if result["sent"] or result["expired"]:
+        log.info(
+            f"Email-queue flush — {result['sent']} verstuurd, "
+            f"{result['expired']} vervallen, {result['left']} nog in de wachtrij"
+        )
 
 
 @app.on_event("startup")
@@ -240,6 +251,9 @@ async def startup() -> None:
     scheduler.add_job(_photo_reminder_job, CronTrigger(hour=13, minute=12))
     # Bericht-e-maildigest: elke ~5 min (direct messaging fase 5, PRD §6.6)
     scheduler.add_job(_message_email_reminder_job, IntervalTrigger(minutes=5))
+    # E-mail-wachtrij: mails die bij de dagdrempel zijn uitgesteld, verstuuren
+    # zodra de teller weer ruimte heeft (na de dagelijkse reset)
+    scheduler.add_job(_email_queue_flush_job, IntervalTrigger(minutes=5))
     scheduler.start()
     log.info(
         "Scheduler gestart — nachtelijke maintenance om 02:00, foto-herinneringen om 13:12, "

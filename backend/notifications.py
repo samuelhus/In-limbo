@@ -2,8 +2,10 @@
 
 - create_notification: stores an in-app notification document in MongoDB.
 - send_email: sends a transactional email via Resend (non-blocking). With a
-  db handle, every send is counted per UTC-day and a Resend 429 (rate limit,
-  daily/monthly quota) triggers an ntfy admin alert — at most one per day.
+  db handle, every send is counted per UTC-day; non-urgent mails are queued
+  (email_queue collection) once the daily count passes RESEND_QUEUE_THRESHOLD
+  and on a Resend 429, while a 429 also triggers an ntfy admin alert — at
+  most one per day. Urgent mails (password reset) always send directly.
 
 Both helpers fail soft — exceptions are logged but never raised to the caller,
 so a downstream failure never breaks the core user flow (e.g. applying for a
@@ -52,10 +54,59 @@ NTFY_TOPIC_LISTINGS = os.environ.get("NTFY_TOPIC_LISTINGS", NTFY_TOPIC)
 # Dagelijkse e-mailquota (Resend free plan = 100 mails/dag). Enkel voor de
 # waarschuwingstekst; de detectie zelf gebeurt op de 429-antwoorden van Resend.
 RESEND_DAILY_LIMIT = int(os.environ.get("RESEND_DAILY_LIMIT", "100"))
+# Drempel waarop niet-dringende mails in de wachtrij gaan i.p.v. direct te
+# worden verstuurd: de marge tot de daglimiet blijft vrij voor dringende
+# mails (wachtwoord-reset e.d.), die de wachtrij altijd overslaan.
+RESEND_QUEUE_THRESHOLD = int(os.environ.get("RESEND_QUEUE_THRESHOLD", "96"))
+# Wachtrij-mails ouder dan dit aantal uur vervallen (transactionele mails
+# zijn hun nut voorbij na een dag of twee).
+EMAIL_QUEUE_MAX_AGE_HOURS = 48
 
 
 def _utc_today() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+async def _email_sent_today(db) -> int:
+    """Aantal vandaag al verstuurde e-mails (0 bij leesfout — dan niet uitstellen)."""
+    try:
+        doc = await db.email_daily_stats.find_one({"_id": _utc_today()}, {"sent": 1})
+        return (doc or {}).get("sent") or 0
+    except Exception as e:
+        logger.warning("Dagteller lezen mislukt: %s", e)
+        return 0
+
+
+async def _should_queue_email(db) -> bool:
+    try:
+        return await _email_sent_today(db) >= RESEND_QUEUE_THRESHOLD
+    except Exception as e:
+        logger.warning("Wachtrij-drempelcheck mislukt: %s", e)
+        return False
+
+
+async def _enqueue_email(
+    db,
+    to_email: str,
+    subject: str,
+    html_content: str,
+    reply_to: Optional[list[str]] = None,
+    cc: Optional[list[str]] = None,
+) -> None:
+    """Plaats een mail in de wachtrij; flush_email_queue verstuurt hem later."""
+    try:
+        await db.email_queue.insert_one({
+            "id": str(uuid.uuid4()),
+            "to": to_email,
+            "subject": subject,
+            "html": html_content,
+            "replyTo": reply_to,
+            "cc": cc,
+            "attempts": 0,
+            "enqueuedAt": datetime.now(timezone.utc).isoformat(),
+        })
+    except Exception as e:
+        logger.warning("E-mail in wachtrij zetten mislukt (%s → %s): %s", subject, to_email, e)
 
 
 async def _record_email_sent(db) -> None:
@@ -96,7 +147,8 @@ async def _handle_email_rate_limit(db, error_type: str) -> None:
             message=(
                 f"Resend weigerde een e-mail ({error_type}). "
                 f"Vandaag verzonden: {sent} (limiet {RESEND_DAILY_LIMIT}), "
-                f"geweigerd: {rate_limited}. Mails die nu falen gaan verloren."
+                f"geweigerd: {rate_limited}. Niet-dringende mails gaan in de "
+                f"wachtrij; dringende mails (wachtwoord-reset) kunnen verloren gaan."
             ),
             priority="high",
             tags=["warning"],
@@ -196,17 +248,29 @@ async def send_email(
     reply_to: Optional[list[str]] = None,
     cc: Optional[list[str]] = None,
     db=None,
-) -> None:
+    urgent: bool = False,
+) -> bool:
     """Send a transactional email via Resend. Fails soft.
 
     reply_to: antwoorden in de mailclient gaan naar dit adres i.p.v. de
     afzender (noreply) — bv. het adres van een contactformulier-verzender.
     cc: extra kopijontvangers; gelijke adressen als to_email worden overgeslagen.
     db: optionele Motor-database; meegegeven wordt elke verzending geteld in
-    de dagelijkse statistiek en triggert een Resend 429 één ntfy-alert per dag.
+    de dagelijkse statistiek en gaat een Resend 429 naar de wachtrij plus één
+    ntfy-alert per dag.
+    urgent: slaat de wachtrij over (wachtwoord-reset e.d.) — deze mails gaan
+    altijd direct de deur uit, ook dicht bij de daglimiet.
+    Returns True als de mail direct verstuurd (of definitief mislukt) is,
+    False als hij in de wachtrij is geplaatst voor later.
     """
     if not to_email or not resend.api_key:
-        return
+        return True
+    if db and not urgent and await _should_queue_email(db):
+        await _enqueue_email(db, to_email, subject, html_content, reply_to, cc)
+        logger.info(
+            "E-mail uitgesteld naar wachtrij (dagquota nadert): %s → %s", subject, to_email
+        )
+        return False
     try:
         params = {
             "from": SENDER_EMAIL,
@@ -225,14 +289,20 @@ async def send_email(
         await asyncio.to_thread(resend.Emails.send, params)
         if db:
             await _record_email_sent(db)
+        return True
     except RateLimitError as e:
         if db:
             await _handle_email_rate_limit(db, getattr(e, "error_type", "") or "rate_limit")
+            if not urgent:
+                await _enqueue_email(db, to_email, subject, html_content, reply_to, cc)
+                return False
         logger.warning(
             "Resend rate limit bereikt (%s → %s): %s", subject, to_email, e
         )
+        return True
     except Exception as e:
         logger.warning("Resend email failed (%s → %s): %s", subject, to_email, e)
+        return True
 
 
 async def notify_ntfy(

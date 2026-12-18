@@ -3,14 +3,18 @@
 + e-maildigest voor ongelezen berichten (PRD_direct_messaging.md §6.6)."""
 from __future__ import annotations
 import html
+import logging
 import uuid
 from datetime import datetime, timezone, timedelta
 
 from notifications import (
     create_notification, purge_old_notifications, purge_old_email_stats,
     render_email, maybe_send_email, send_email, pick_lang, FRONTEND_URL,
+    RESEND_QUEUE_THRESHOLD, EMAIL_QUEUE_MAX_AGE_HOURS,
 )
 from reports import create_report, report_already_exists
+
+logger = logging.getLogger(__name__)
 
 MONTHS_NL = [
     "januari", "februari", "maart", "april", "mei", "juni",
@@ -530,3 +534,48 @@ async def send_message_email_reminders(db, *, delay: timedelta = MESSAGE_EMAIL_R
             sent += 1
 
     return sent
+
+
+async def flush_email_queue(db, batch_size: int = 50) -> dict:
+    """Verstuur mails uit de wachtrij zodra de dagteller weer ruimte heeft.
+
+    Draait op de scheduler (elke 5 min) en doet in de praktijk vooral werk
+    vlak na de dagelijkse reset van de teller: dan worden de mails die de
+    vorige dag bij de drempel (RESEND_QUEUE_THRESHOLD) in de wachtrij zijn
+    beland, oudste eerst, alsnog verstuurd. Stopt zodra de teller weer de
+    drempel raakt (of Resend een 429 geeft — send_email zet die mail dan
+    zelf terug in de wachtrij). Mails ouder dan EMAIL_QUEUE_MAX_AGE_HOURS
+    vervallen; transactionele mails zijn hun nut voorbij.
+    """
+    result = {"sent": 0, "expired": 0, "left": 0}
+    try:
+        stats = await db.email_daily_stats.find_one(
+            {"_id": datetime.now(timezone.utc).strftime("%Y-%m-%d")}, {"sent": 1},
+        )
+        if ((stats or {}).get("sent") or 0) >= RESEND_QUEUE_THRESHOLD:
+            return result
+
+        cutoff = (
+            datetime.now(timezone.utc) - timedelta(hours=EMAIL_QUEUE_MAX_AGE_HOURS)
+        ).isoformat()
+        result["expired"] = (
+            await db.email_queue.delete_many({"enqueuedAt": {"$lt": cutoff}})
+        ).deleted_count
+
+        queued = await db.email_queue.find(
+            {"enqueuedAt": {"$gte": cutoff}}
+        ).sort("enqueuedAt", 1).limit(batch_size).to_list(None)
+
+        for item in queued:
+            sent = await send_email(
+                item["to"], item["subject"], item["html"],
+                reply_to=item.get("replyTo"), cc=item.get("cc"), db=db,
+            )
+            if not sent:
+                break
+            await db.email_queue.delete_one({"id": item["id"]})
+            result["sent"] += 1
+        result["left"] = await db.email_queue.count_documents({})
+    except Exception as e:
+        logger.warning("E-mail-wachtrij flush mislukt: %s", e)
+    return result

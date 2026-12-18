@@ -359,6 +359,7 @@ async def forgot_password(request: Request, body: PasswordResetRequest = Body(..
         subject=subject,
         html_content=html,
         db=db,
+        urgent=True,
     ))
     return SAFE_FORGOT_RESPONSE
 
@@ -422,6 +423,7 @@ async def reset_password(request: Request, body: PasswordResetConfirm = Body(...
             subject=subject,
             html_content=html,
             db=db,
+            urgent=True,
         ))
 
     return {"ok": True, "message": "Wachtwoord succesvol gewijzigd."}
