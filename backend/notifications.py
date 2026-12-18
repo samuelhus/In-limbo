@@ -53,11 +53,20 @@ NTFY_TOPIC_LISTINGS = os.environ.get("NTFY_TOPIC_LISTINGS", NTFY_TOPIC)
 
 # Dagelijkse e-mailquota (Resend free plan = 100 mails/dag). Enkel voor de
 # waarschuwingstekst; de detectie zelf gebeurt op de 429-antwoorden van Resend.
-RESEND_DAILY_LIMIT = int(os.environ.get("RESEND_DAILY_LIMIT", "100"))
+# Leeg of ongeldig in de env (docker-compose zet ontbrekende vars als lege
+# string) valt terug op de default — een crash bij het opstarten is er nooit.
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, "").strip())
+    except ValueError:
+        return default
+
+
+RESEND_DAILY_LIMIT = _env_int("RESEND_DAILY_LIMIT", 100)
 # Drempel waarop niet-dringende mails in de wachtrij gaan i.p.v. direct te
 # worden verstuurd: de marge tot de daglimiet blijft vrij voor dringende
 # mails (wachtwoord-reset e.d.), die de wachtrij altijd overslaan.
-RESEND_QUEUE_THRESHOLD = int(os.environ.get("RESEND_QUEUE_THRESHOLD", "96"))
+RESEND_QUEUE_THRESHOLD = _env_int("RESEND_QUEUE_THRESHOLD", 96)
 # Wachtrij-mails ouder dan dit aantal uur vervallen (transactionele mails
 # zijn hun nut voorbij na een dag of twee).
 EMAIL_QUEUE_MAX_AGE_HOURS = 48
