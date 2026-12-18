@@ -41,7 +41,37 @@ organisations/individuals who can use it. User-facing product language is Dutch
   any code — bug reports included (diagnose, propose the fix, wait for the go-ahead).
 - **Task list**: feature wishes and completed work live in Samuel's Google Drive to-do document
   ("To do — In Limbo"); move finished items to its "Afgerond" section after merging.
+
+## Organisatiebeschrijvingen in bulk (Vibe Code + productie-API)
+
+Session workflow to fill in organisation pages (descriptions, photos) directly via the
+production API, agreed with Samuel on 2026-12-18. It touches **production data** — follow the
+safeguards exactly.
+
+- **Access**: Samuel provides the production API URL (`https://inlimbo.brussels/api`) and a
+  session admin login **in the chat only** — never in files, commits or logs; rotate the
+  password afterwards. Log in with `POST /auth/login` (cookie), verify the account has
+  `role: admin` via `/auth/me`. Do not attempt to create or escalate admin rights from the
+  session.
+- **Per-organisation protocol**:
+  1. Samuel gives the organisation name (+ account e-mail if ambiguous); find it via
+     `GET /admin/organisations?q=`.
+  2. Read the organisation's website and draft a proposal: description in NL **and** FR
+     (`description` + `descriptionFr` — the page shows whichever matches the visitor's
+     language, with mutual fallback when only one is filled), a photo candidate from their
+     own site (resized to ≤1920 px, uploaded via the signed Cloudinary route
+     `GET /cloudinary/signature`), and the photographer credit as the photo's
+     `photoCaptions` entry.
+  3. Show the proposal with the current values as a diff. Samuel approves or edits in the
+     chat; iterate until approved.
+  4. Apply via `PATCH /admin/organisations/{org_id}` **only after Samuel's explicit "push"**
+     for that org/batch, and report per-field results afterwards.
+- **No defaults**: do not invent facts the website does not state; list uncertainties
+  explicitly (as in the dossier format).
+- **Direct DB edits are off limits** — only the documented API endpoints.
 - **Organisatie-dossiers**: when Samuel asks to improve a poorly filled-in organisation page,
   generate a dossier from the organisation's website following the workflow and format in
   [`docs/org-dossier-werkwijze.md`](./docs/org-dossier-werkwijze.md) — manual, per-organisation
   work in the session (no scraper in the app); Samuel reviews, pastes and saves in the admin panel.
+  For organisations Samuel runs through the **bulk API flow** below, that flow replaces the
+  paste-and-save step; the dossier doc remains the format/fallback.
