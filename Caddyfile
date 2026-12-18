@@ -8,7 +8,9 @@ inlimbo.brussels, www.inlimbo.brussels {
         reverse_proxy backend:8000
     }
 
-    reverse_proxy frontend:80
+    # Overig verkeer loopt via de Anubis anti-bot-muur (docker-compose: anubis),
+    # die verder proxyt naar de frontend. OG-bots blijven hierboven uitgezonderd.
+    reverse_proxy anubis:8923
 }
 ntfy.inlimbo.brussels {
     reverse_proxy ntfy:80

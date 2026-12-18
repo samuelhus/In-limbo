@@ -88,6 +88,21 @@ services:
     expose:
       - "3000"
 
+  anubis:
+    image: ghcr.io/techarohq/anubis:latest
+    restart: unless-stopped
+    environment:
+      BIND: ":8923"
+      TARGET: "http://frontend:80"
+      POLICY_FNAME: "/config/anubis-policy.yaml"
+      DIFFICULTY: "4"
+    volumes:
+      - ./anubis-policy.yaml:/config/anubis-policy.yaml:ro
+    expose:
+      - "8923"
+    depends_on:
+      - frontend
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -100,6 +115,7 @@ services:
       - caddy_config:/config
     depends_on:
       - frontend
+      - anubis
       - ntfy
       - umami
 

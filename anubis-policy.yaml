@@ -1,0 +1,87 @@
+# Anubis anti-bot-beleid voor In Limbo (inlimbo.brussels).
+#
+# Werkwijze:
+# - Geverifieerde zoekmachinebots (FCrDNS-check tegen hun rDNS-domein) en de
+#   OG-preview-bots komen zonder puzzel binnen.
+# - Bekende AI-scrapers worden hard geblokkeerd (DENY).
+# - Het publieke impact-endpoint (/api/impact/) staat open voor de ESP32 van het
+#   ledscherm, dat geen JavaScript kan draaien.
+# - Scriptmatige User-Agents en browserverzoeken zonder typische
+#   browserheaders krijgen gewicht (WEIGH); elke positieve gewichtsscore
+#   resulteert via de drempels hieronder in een proof-of-work-puzzel.
+# - Gewone bezoekers met een gewone browser (gewicht <= 0) merken niets.
+#
+# Documentatie: https://anubis.techaro.lol/docs/admin/policies/
+bots:
+  # 1. Geverifieerde zoekmachinebots — User-Agent moet kloppen mét een
+  #    forward-confirmed reverse DNS-check, zodat scrapers die de UA faken
+  #    alsnog als verdacht scoren.
+  - name: googlebot
+    user_agent_regex: "Googlebot"
+    expression: 'verifyFCrDNS(remoteAddress, "\\.googlebot\\.com$")'
+    action: ALLOW
+
+  - name: bingbot
+    user_agent_regex: "bingbot"
+    expression: 'verifyFCrDNS(remoteAddress, "\\.search\\.msn\\.com$")'
+    action: ALLOW
+
+  - name: duckduckbot
+    user_agent_regex: "DuckDuckBot"
+    expression: 'verifyFCrDNS(remoteAddress, "\\.duckduckgo\\.com$")'
+    action: ALLOW
+
+  # 2. AI-scrapers: hard blokkeren.
+  - name: ai-scrapers
+    user_agent_regex: "(?i:gptbot|chatgpt-user|oai-searchbot|ccbot|claudebot|claude-web|anthropic-ai|bytespider|applebot-extended|amazonbot|facebookbot|meta-externalagent|omgilibot|omgili|youbot|diffbot|perplexitybot|petalbot|img2dataset|imagesiftbot)"
+    action: DENY
+
+  # 3. OG-preview-bots (WhatsApp, Facebook, LinkedIn, ...): mogen geen puzzel
+  #    krijgen. De /aanbieding/-routes gaan in de Caddyfile al rechtstreeks naar
+  #    de backend; dit vangt de overige paden op.
+  - name: og-preview-bots
+    user_agent_regex: "(?i:whatsapp|facebookexternalhit|facebot|twitterbot|linkedinbot|telegrambot|slackbot|discordbot|pinterest)"
+    action: ALLOW
+
+  # 4. Publieke impact-endpoint: de ESP32-firmware (firmware/ledscherm/) pollt
+  #    dit en kan geen JavaScript uitvoeren.
+  - name: ledscherm-impact
+    path_regex: "^/api/impact/"
+    action: ALLOW
+
+  # 5. Verdachte kenmerken → gewicht. Elke punt boven nul betekent een puzzel.
+  #    Scriptmatige User-Agents (curl, python-requests, scrapy, ...).
+  - name: script-user-agents
+    user_agent_regex: "(?i:curl|wget|python-requests|python-urllib|python-httpx|go-http-client|java/|okhttp|scrapy|libwww-perl|httpclient|axios|node-fetch|undici|postman)"
+    action: WEIGH
+    weight:
+      adjust: 20
+
+  #    Browser-UA zonder Sec-Fetch-headers: alle moderne browsers sturen die,
+  #    gespoofde UA's meestal niet.
+  - name: browser-zonder-sec-fetch
+    expression: 'userAgent.matches("Mozilla") && missingHeader(headers, "Sec-Fetch-Mode")'
+    action: WEIGH
+    weight:
+      adjust: 10
+
+  #    Browser-UA zonder Accept-Language: privacy-browsers uitgezonderd bestaat
+  #    dit nauwelijks bij echte bezoekers; licht gewicht, alleen in combinatie
+  #    met andere signalen beslissend.
+  - name: browser-zonder-accept-language
+    expression: 'userAgent.matches("Mozilla") && missingHeader(headers, "Accept-Language")'
+    action: WEIGH
+    weight:
+      adjust: 5
+
+# Drempels: gewicht <= 0 is onschuldig (metrust), > 0 krijgt een
+# proof-of-work-puzzel met de standaard-difficulty (env DIFFICULTY, zie
+# docker-compose.yml).
+thresholds:
+  - name: onschuldig
+    expression: weight <= 0
+    action: ALLOW
+
+  - name: verdacht
+    expression: weight > 0
+    action: CHALLENGE
