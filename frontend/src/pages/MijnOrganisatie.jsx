@@ -35,6 +35,7 @@ export default function MijnOrganisatie() {
         address: data.address || '',
         website: data.website || '',
         photos: data.photos || [],
+        photoCaptions: data.photoCaptions || [],
         visibleOnPartnerPage: data.visibleOnPartnerPage !== false,
       });
     }).catch(() => setOrg(false));
@@ -54,7 +55,7 @@ export default function MijnOrganisatie() {
     setUploading(true); setErr('');
     try {
       const url = await uploadToCloudinary(file);
-      setForm((f) => ({ ...f, photos: [...f.photos, url] }));
+      setForm((f) => ({ ...f, photos: [...f.photos, url], photoCaptions: [...(f.photoCaptions || []), ''] }));
     } catch (er) {
       setErr(er.message || t('organisation.upload_failed'));
     } finally {
@@ -64,7 +65,20 @@ export default function MijnOrganisatie() {
   };
 
   const removePhoto = (idx) => {
-    setForm((f) => ({ ...f, photos: f.photos.filter((_, i) => i !== idx) }));
+    setForm((f) => ({
+      ...f,
+      photos: f.photos.filter((_, i) => i !== idx),
+      photoCaptions: (f.photoCaptions || []).filter((_, i) => i !== idx),
+    }));
+  };
+
+  const setCaption = (idx, value) => {
+    setForm((f) => {
+      const captions = [...(f.photoCaptions || [])];
+      while (captions.length < f.photos.length) captions.push('');
+      captions[idx] = value;
+      return { ...f, photoCaptions: captions };
+    });
   };
 
   const save = async (e) => {
@@ -154,11 +168,20 @@ export default function MijnOrganisatie() {
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
             {form.photos.map((url, i) => (
-              <div key={i} className="aspect-square relative bg-muted overflow-hidden group">
-                <img src={cloudinaryThumb(url, 400, 400)} alt="" className="w-full h-full object-cover" />
-                <button type="button" onClick={() => removePhoto(i)} className="absolute top-1 right-1 bg-background/90 px-2 py-0.5 text-xs opacity-0 group-hover:opacity-100" data-testid={`org-photo-remove-${i}`}>
-                  {t('organisation.remove_photo')}
-                </button>
+              <div key={i} className="relative">
+                <div className="aspect-square relative bg-muted overflow-hidden group">
+                  <img src={cloudinaryThumb(url, 400, 400)} alt="" className="w-full h-full object-cover" />
+                  <button type="button" onClick={() => removePhoto(i)} className="absolute top-1 right-1 bg-background/90 px-2 py-0.5 text-xs opacity-0 group-hover:opacity-100" data-testid={`org-photo-remove-${i}`}>
+                    {t('organisation.remove_photo')}
+                  </button>
+                </div>
+                <input
+                  className="input-flat w-full mt-1 !text-xs"
+                  placeholder={t('organisation.photo_caption')}
+                  value={(form.photoCaptions || [])[i] || ''}
+                  onChange={(e) => setCaption(i, e.target.value)}
+                  data-testid={`org-photo-caption-${i}`}
+                />
               </div>
             ))}
             {form.photos.length < MAX_PHOTOS && (

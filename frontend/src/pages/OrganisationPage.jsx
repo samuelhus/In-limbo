@@ -178,6 +178,7 @@ export default function OrganisationPage() {
       {lightboxIndex !== null && (
         <Lightbox
           photos={org.photos}
+          captions={org.photoCaptions}
           index={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
           onNavigate={setLightboxIndex}

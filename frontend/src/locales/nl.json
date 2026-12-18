@@ -472,6 +472,7 @@
     "address": "Adres",
     "website": "Website",
     "photos": "Foto's",
+    "photo_caption": "Bijschrift (zichtbaar in de lightbox)",
     "more_photos": "Meer foto's",
     "save_btn": "Wijzigingen opslaan",
     "members": "Leden",

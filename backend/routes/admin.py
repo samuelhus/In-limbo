@@ -389,6 +389,8 @@ async def admin_update_organisation(org_id: str, body: AdminOrgUpdate, admin: di
         update["status"] = body.status
     if body.photos is not None:
         update["photos"] = body.photos
+    if body.photoCaptions is not None:
+        update["photoCaptions"] = body.photoCaptions
     if body.tags is not None:
         # Alleen bestaande tag-ID's accepteren (geen stille garbage in de lijst);
         # een lege lijst is toegestaan om alle tags van de organisatie te wissen.

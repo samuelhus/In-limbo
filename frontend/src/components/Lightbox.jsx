@@ -10,8 +10,9 @@ import { useModalA11y } from '@/hooks/useModalA11y';
  * - index: number — currently shown photo index
  * - onClose: () => void
  * - onNavigate: (newIndex: number) => void
+ * - captions: string[] (optioneel) — bijschriften, index op index met photos
  */
-export default function Lightbox({ photos, index, onClose, onNavigate }) {
+export default function Lightbox({ photos, index, onClose, onNavigate, captions }) {
   const { t } = useTranslation();
 
   const goPrev = useCallback(() => {
@@ -79,11 +80,20 @@ export default function Lightbox({ photos, index, onClose, onNavigate }) {
 
       <img
         src={photos[index]}
-        alt={t('inspiratie.gallery_photo_alt')}
+        alt={captions?.[index] || t('inspiratie.gallery_photo_alt')}
         className="max-w-full max-h-[85vh] object-contain"
         onClick={(e) => e.stopPropagation()}
         data-testid="lightbox-image"
       />
+
+      {captions?.[index] && (
+        <p
+          className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 max-w-[85%] text-center text-sm text-background/90 px-3 py-1.5"
+          data-testid="lightbox-caption"
+        >
+          {captions[index]}
+        </p>
+      )}
 
       {photos.length > 1 && (
         <button

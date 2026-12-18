@@ -90,6 +90,9 @@ class OrgBase(BaseModel):
     address: Optional[str] = None
     website: Optional[str] = None
     photos: List[str] = Field(default_factory=list, max_length=MAX_ORG_PHOTOS)
+    # Bijschriften per foto (optioneel, index op index met 'photos'); leeg of
+    # korter dan 'photos' → die foto's tonen geen bijschrift (Lightbox).
+    photoCaptions: Optional[List[str]] = None
     # Enkel door een admin instelbaar (zie AdminOrgUpdate) — niet via het
     # zelf-bedieningsformulier van de organisatie. Scholen die dit aanvinken
     # krijgen bij checkout de keuze 'student' (met e-mail) of 'bestaande
@@ -358,6 +361,7 @@ class OrgUpdate(BaseModel):
     address: Optional[str] = None
     website: Optional[str] = None
     photos: Optional[List[str]] = Field(None, max_length=MAX_ORG_PHOTOS)
+    photoCaptions: Optional[List[str]] = Field(None, max_length=MAX_ORG_PHOTOS)
 
 
 class ListingUpdate(BaseModel):
@@ -636,6 +640,7 @@ class AdminOrgUpdate(BaseModel):
     website: Optional[str] = None
     status: Optional[Literal["pending", "validated", "active", "inactive", "rejected"]] = None
     photos: Optional[List[str]] = Field(None, max_length=MAX_ORG_PHOTOS)
+    photoCaptions: Optional[List[str]] = Field(None, max_length=MAX_ORG_PHOTOS)
     studentCheckout: Optional[bool] = None
     slug: Optional[str] = None
     # Admin-only CRM-tags (verwijzen naar de 'orgTags'-collectie, zie

@@ -421,6 +421,7 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
     website: org.website || '',
     status: org.status || 'pending',
     photos: org.photos || [],
+    photoCaptions: org.photoCaptions || [],
     slug: org.slug || '',
     studentCheckout: org.studentCheckout || false,
   });
@@ -442,7 +443,7 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
       for (const f of files) {
         urls.push(await uploadToCloudinary(f));
       }
-      setForm((f) => ({ ...f, photos: [...f.photos, ...urls] }));
+      setForm((f) => ({ ...f, photos: [...f.photos, ...urls], photoCaptions: [...(f.photoCaptions || []), ...urls.map(() => '')] }));
     } catch (err) {
       setUploadErr(err.message || 'Foto upload mislukt.');
     } finally {
@@ -452,7 +453,20 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
   };
 
   const removePhoto = (idx) => {
-    setForm((f) => ({ ...f, photos: f.photos.filter((_, i) => i !== idx) }));
+    setForm((f) => ({
+      ...f,
+      photos: f.photos.filter((_, i) => i !== idx),
+      photoCaptions: (f.photoCaptions || []).filter((_, i) => i !== idx),
+    }));
+  };
+
+  const setCaption = (idx, value) => {
+    setForm((f) => {
+      const captions = [...(f.photoCaptions || [])];
+      while (captions.length < f.photos.length) captions.push('');
+      captions[idx] = value;
+      return { ...f, photoCaptions: captions };
+    });
   };
 
   return (
@@ -550,6 +564,12 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
                         className="absolute -top-2 -right-2 bg-destructive text-white rounded-full w-5 h-5 text-xs leading-5">
                   ×
                 </button>
+                <input
+                  className="input-flat w-20 mt-1 !text-[10px] !px-1"
+                  placeholder="Bijschrift"
+                  value={(form.photoCaptions || [])[i] || ''}
+                  onChange={(e) => setCaption(i, e.target.value)}
+                />
               </div>
             ))}
           </div>

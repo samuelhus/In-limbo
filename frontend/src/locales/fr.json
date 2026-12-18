@@ -472,6 +472,7 @@
     "address": "Adresse",
     "website": "Site web",
     "photos": "Photos",
+    "photo_caption": "Légende (visible dans la lightbox)",
     "more_photos": "Plus de photos",
     "save_btn": "Enregistrer les modifications",
     "members": "partenaires",
