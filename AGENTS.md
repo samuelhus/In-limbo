@@ -60,8 +60,11 @@ safeguards exactly.
      (`description` + `descriptionFr` — the page shows whichever matches the visitor's
      language, with mutual fallback when only one is filled), a photo candidate from their
      own site (resized to ≤1920 px, uploaded via the signed Cloudinary route
-     `GET /cloudinary/signature`), and the photographer credit as the photo's
-     `photoCaptions` entry.
+     `GET /cloudinary/signature`), the photographer credit as the photo's
+     `photoCaptions` entry, and — when no website appears on the description or the
+     organisation page and Samuel supplies one — the website in the profile's
+     `website` field (the org document has no e-mail field; an e-mail address Samuel
+     supplies goes into the NL and FR description text instead).
   3. Show the proposal with the current values as a diff. Samuel approves or edits in the
      chat; iterate until approved.
   4. Apply via `PATCH /admin/organisations/{org_id}` **only after Samuel's explicit "push"**
