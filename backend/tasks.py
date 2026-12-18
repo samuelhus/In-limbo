@@ -7,8 +7,8 @@ import uuid
 from datetime import datetime, timezone, timedelta
 
 from notifications import (
-    create_notification, purge_old_notifications, render_email, maybe_send_email,
-    send_email, pick_lang, FRONTEND_URL,
+    create_notification, purge_old_notifications, purge_old_email_stats,
+    render_email, maybe_send_email, send_email, pick_lang, FRONTEND_URL,
 )
 from reports import create_report, report_already_exists
 
@@ -74,6 +74,7 @@ async def archive_expired_listings(db) -> int:
 
     # Purge old notifications opportunistically
     await purge_old_notifications(db, days=30)
+    await purge_old_email_stats(db, days=90)
 
     return result.modified_count
 
@@ -521,7 +522,7 @@ async def send_message_email_reminders(db, *, delay: timedelta = MESSAGE_EMAIL_R
 
             body_lines = [intro] + [f"<em>{t}</em>" for t in safe_texts]
             html_content = render_email(title, body_lines, cta_text=cta_text, cta_url=cta_url)
-            await send_email(recipient["email"], subject, html_content)
+            await send_email(recipient["email"], subject, html_content, db=db)
 
             await db.conversations.update_one(
                 {"id": conv["id"]}, {"$set": {f"{prefix}EmailSentAt": now.isoformat()}},

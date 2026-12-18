@@ -1,7 +1,9 @@
 """Notification & email helpers.
 
 - create_notification: stores an in-app notification document in MongoDB.
-- send_email: sends a transactional email via Resend (non-blocking).
+- send_email: sends a transactional email via Resend (non-blocking). With a
+  db handle, every send is counted per UTC-day and a Resend 429 (rate limit,
+  daily/monthly quota) triggers an ntfy admin alert — at most one per day.
 
 Both helpers fail soft — exceptions are logged but never raised to the caller,
 so a downstream failure never breaks the core user flow (e.g. applying for a
@@ -19,6 +21,8 @@ from typing import Optional
 
 import httpx
 import resend
+from pymongo import ReturnDocument
+from resend.exceptions import RateLimitError
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +48,61 @@ NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
 # Aparte topic/feed specifiek voor nieuwe-aanbieding-meldingen. Valt terug op de
 # hoofd-topic als deze niet apart is ingesteld (dan komt alles op één feed terecht).
 NTFY_TOPIC_LISTINGS = os.environ.get("NTFY_TOPIC_LISTINGS", NTFY_TOPIC)
+
+# Dagelijkse e-mailquota (Resend free plan = 100 mails/dag). Enkel voor de
+# waarschuwingstekst; de detectie zelf gebeurt op de 429-antwoorden van Resend.
+RESEND_DAILY_LIMIT = int(os.environ.get("RESEND_DAILY_LIMIT", "100"))
+
+
+def _utc_today() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+async def _record_email_sent(db) -> None:
+    """Tel één succesvol verstuurde e-mail bij in de dagelijkse statistiek."""
+    try:
+        await db.email_daily_stats.update_one(
+            {"_id": _utc_today()},
+            {"$inc": {"sent": 1}},
+            upsert=True,
+        )
+    except Exception as e:
+        logger.warning("E-mail-dagteller bijwerken mislukt: %s", e)
+
+
+async def _handle_email_rate_limit(db, error_type: str) -> None:
+    """Registreer een door Resend geweigerde mail (429) en ping ntfy, max 1×/dag.
+
+    De vlag `alerted` wordt bij de eerste 429 van de dag gezet; de
+    find_one_and_update met return_document=BEFORE geeft het document van
+    vóór die update terug, zodat precies één gelijktijdige send de alert stuurt.
+    """
+    try:
+        prev = await db.email_daily_stats.find_one_and_update(
+            {"_id": _utc_today()},
+            {
+                "$inc": {"rateLimited": 1},
+                "$set": {"alerted": True},
+            },
+            upsert=True,
+            return_document=ReturnDocument.BEFORE,
+        )
+        if prev and prev.get("alerted"):
+            return
+        rate_limited = ((prev or {}).get("rateLimited") or 0) + 1
+        sent = (prev or {}).get("sent") or 0
+        await notify_ntfy(
+            title="E-maillimiet Resend bereikt",
+            message=(
+                f"Resend weigerde een e-mail ({error_type}). "
+                f"Vandaag verzonden: {sent} (limiet {RESEND_DAILY_LIMIT}), "
+                f"geweigerd: {rate_limited}. Mails die nu falen gaan verloren."
+            ),
+            priority="high",
+            tags=["warning"],
+        )
+    except Exception as e:
+        logger.warning("Rate-limit-alert mislukt: %s", e)
 
 
 def pick_lang(user: Optional[dict]) -> str:
@@ -136,12 +195,15 @@ async def send_email(
     html_content: str,
     reply_to: Optional[list[str]] = None,
     cc: Optional[list[str]] = None,
+    db=None,
 ) -> None:
     """Send a transactional email via Resend. Fails soft.
 
     reply_to: antwoorden in de mailclient gaan naar dit adres i.p.v. de
     afzender (noreply) — bv. het adres van een contactformulier-verzender.
     cc: extra kopijontvangers; gelijke adressen als to_email worden overgeslagen.
+    db: optionele Motor-database; meegegeven wordt elke verzending geteld in
+    de dagelijkse statistiek en triggert een Resend 429 één ntfy-alert per dag.
     """
     if not to_email or not resend.api_key:
         return
@@ -161,6 +223,14 @@ async def send_email(
             if cc_filtered:
                 params["cc"] = cc_filtered
         await asyncio.to_thread(resend.Emails.send, params)
+        if db:
+            await _record_email_sent(db)
+    except RateLimitError as e:
+        if db:
+            await _handle_email_rate_limit(db, getattr(e, "error_type", "") or "rate_limit")
+        logger.warning(
+            "Resend rate limit bereikt (%s → %s): %s", subject, to_email, e
+        )
     except Exception as e:
         logger.warning("Resend email failed (%s → %s): %s", subject, to_email, e)
 
@@ -214,7 +284,7 @@ async def maybe_send_email(
         prefs = (user or {}).get("emailPreferences") or {}
         if prefs.get(preference_key) is False:
             return
-        await send_email(to_email, subject, html_content)
+        await send_email(to_email, subject, html_content, db=db)
     except Exception as e:
         logger.warning("maybe_send_email failed: %s", e)
 
@@ -223,6 +293,13 @@ async def purge_old_notifications(db, days: int = 30) -> int:
     """Delete notifications older than `days`."""
     cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     res = await db.notifications.delete_many({"createdAt": {"$lt": cutoff}})
+    return res.deleted_count
+
+
+async def purge_old_email_stats(db, days: int = 90) -> int:
+    """Delete daily email-count documents older than `days` (id = YYYY-MM-DD)."""
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+    res = await db.email_daily_stats.delete_many({"_id": {"$lt": cutoff}})
     return res.deleted_count
 
 
@@ -373,6 +450,7 @@ async def notify_admins_contact_message(
             # Reply in de mailclient gaat naar de verzender, niet naar noreply;
             # info@ krijgt een kopij (archief) —zelfde adres als to wordt overgeslagen.
             reply_to=[email],
+            db=db,
             cc=[CONTACT_CC_EMAIL] if CONTACT_CC_EMAIL else None,
         )
     else:
@@ -448,6 +526,7 @@ async def notify_admins_new_registration(
                 to_email=CONTACT_FALLBACK_EMAIL,
                 subject=f"Nieuwe registratie: {full_name} ({org_name})",
                 html_content=email_html,
+                db=db,
             )
         else:
             logger.warning(

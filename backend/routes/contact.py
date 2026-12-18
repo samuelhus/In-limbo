@@ -139,7 +139,7 @@ async def newsletter_subscribe(request: Request, body: NewsletterSubscribeCreate
             cta_url=confirm_url,
         )
         subject = "Bevestig je inschrijving op de nieuwsbrief — In Limbo"
-    await send_email(email, subject, html)
+    await send_email(email, subject, html, db=db)
     return {"ok": True}
 
 
