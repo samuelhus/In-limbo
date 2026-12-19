@@ -73,3 +73,64 @@ async def report_already_exists(
             query[f"meta.{k}"] = v
     existing = await db.reports.find_one(query, {"_id": 0, "id": 1})
     return existing is not None
+
+
+async def enrich_listing_report_contacts(db, items: list[dict]) -> None:
+    report_types = {"deadline_approaching", "listing_expired_unrehomed"}
+    reports = [
+        item for item in items
+        if item.get("targetType") == "listing" and item.get("type") in report_types
+    ]
+    if not reports:
+        return
+
+    listing_ids = list({report.get("targetId") for report in reports if report.get("targetId")})
+    if not listing_ids:
+        return
+
+    listings = await db.listings.find(
+        {"id": {"$in": listing_ids}},
+        {"_id": 0, "id": 1, "userId": 1, "organisationId": 1, "title": 1, "deadline": 1},
+    ).to_list(1000)
+    listings_by_id = {listing["id"]: listing for listing in listings}
+
+    user_ids = list({listing.get("userId") for listing in listings if listing.get("userId")})
+    users = []
+    if user_ids:
+        users = await db.users.find(
+            {"id": {"$in": user_ids}},
+            {"_id": 0, "id": 1, "email": 1, "firstName": 1, "lastName": 1, "username": 1, "companyName": 1, "preferredLanguage": 1},
+        ).to_list(1000)
+    users_by_id = {user["id"]: user for user in users}
+
+    org_ids = list({listing.get("organisationId") for listing in listings if listing.get("organisationId")})
+    orgs = []
+    if org_ids:
+        orgs = await db.organisations.find(
+            {"id": {"$in": org_ids}},
+            {"_id": 0, "id": 1, "name": 1},
+        ).to_list(1000)
+    orgs_by_id = {org["id"]: org for org in orgs}
+
+    for report in reports:
+        listing = listings_by_id.get(report.get("targetId"))
+        if not listing:
+            continue
+        owner = users_by_id.get(listing.get("userId")) or {}
+        org = orgs_by_id.get(listing.get("organisationId")) or {}
+        meta = dict(report.get("meta") or {})
+        if owner.get("email"):
+            meta["offererEmail"] = owner["email"]
+        owner_name = " ".join(
+            part for part in [owner.get("firstName"), owner.get("lastName")] if part
+        ).strip()
+        recipient_name = org.get("name") or owner.get("companyName") or owner_name or owner.get("username")
+        if recipient_name:
+            meta["organisationName"] = recipient_name
+        if owner:
+            meta["language"] = owner.get("preferredLanguage") or "nl"
+        if listing.get("deadline"):
+            meta["deadline"] = listing["deadline"]
+        if listing.get("title"):
+            report["targetTitle"] = listing["title"]
+        report["meta"] = meta

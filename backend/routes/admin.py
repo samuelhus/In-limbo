@@ -11,6 +11,7 @@ from deps import db, now_iso, strip_mongo, anonymize_user, slugify, generate_uni
 from models import AdminDecision, AdminUserUpdate, AdminOrgUpdate
 from auth import get_admin_user
 from notifications import maybe_send_email, render_email, FRONTEND_URL, pick_lang
+from reports import enrich_listing_report_contacts
 from tasks import archive_expired_listings, mark_inactive_orgs
 
 router = APIRouter()
@@ -886,6 +887,7 @@ async def list_reports(
     if status and status != "alle":
         filt["status"] = status
     items = [strip_mongo(r) async for r in db.reports.find(filt).sort("createdAt", -1).limit(300)]
+    await enrich_listing_report_contacts(db, items)
     return items
 
 
