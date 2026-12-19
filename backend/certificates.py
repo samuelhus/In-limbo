@@ -227,7 +227,7 @@ def draw_certificate_page(c: rl_canvas.Canvas, certificate: dict, t: dict, year:
     c.setFont("Helvetica-Bold", 11)
     c.drawString(MARGIN_X, y, f"{t['certificate_total_weight']}: {impact.get('totalWeightKg', 0):.2f} kg")
     y -= 7 * mm
-    c.drawString(MARGIN_X, y, f"{t['co2_saved']}: {impact.get('totalCo2Kg', 0):.2f} kg CO₂-eq")
+    c.drawString(MARGIN_X, y, f"{t['co2_saved']}: {impact.get('totalCo2Kg', 0):.2f} kg CO2-eq")
     y -= 10 * mm
 
     col_x = [MARGIN_X, MARGIN_X + 65 * mm, MARGIN_X + 105 * mm]
