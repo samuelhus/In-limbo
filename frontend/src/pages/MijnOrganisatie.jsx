@@ -21,6 +21,9 @@ export default function MijnOrganisatie() {
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [reportYear, setReportYear] = useState('');
+  const [reportYears, setReportYears] = useState([]);
+  const [reportBusy, setReportBusy] = useState(false);
 
   useEffect(() => {
     if (!orgId) return;
@@ -39,6 +42,25 @@ export default function MijnOrganisatie() {
         visibleOnPartnerPage: data.visibleOnPartnerPage !== false,
       });
     }).catch(() => setOrg(false));
+  }, [orgId]);
+
+  useEffect(() => {
+    if (!orgId) return;
+    api.get('/organisations/me/stats/available-years')
+      .then(({ data }) => {
+        const currentYear = String(new Date().getFullYear());
+        const years = (data?.years && data.years.length > 0)
+          ? data.years
+          : [currentYear];
+        if (!years.includes(currentYear)) years.unshift(currentYear);
+        setReportYears(years);
+        setReportYear(years[0]);
+      })
+      .catch(() => {
+        const fallback = String(new Date().getFullYear());
+        setReportYears([fallback]);
+        setReportYear(fallback);
+      });
   }, [orgId]);
 
   if (org === null || !form) return <div className="max-w-3xl mx-auto px-4 py-24 text-muted-foreground">{t('common.loading')}</div>;
@@ -91,6 +113,28 @@ export default function MijnOrganisatie() {
       setErr(formatApiError(er));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const downloadReport = async () => {
+    setReportBusy(true);
+    try {
+      const response = await api.get('/organisations/me/stats/report', {
+        params: { year: reportYear, lang: 'nl' },
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `inlimbo-verslag-${reportYear}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (e) {
+      alert(t('profile.report_download_failed'));
+    } finally {
+      setReportBusy(false);
     }
   };
 
@@ -200,6 +244,33 @@ export default function MijnOrganisatie() {
           {saving ? t('organisation.saving') : t('organisation.save_btn')}
         </button>
       </form>
+
+      <div className="mt-16 border-t border-border pt-6" data-testid="organisation-report-section">
+        <p className="overline mb-1">{t('profile.report_title')}</p>
+        <p className="text-sm text-muted-foreground mb-4">
+          {t('profile.report_subtitle')}
+        </p>
+        <div className="flex items-center gap-3 flex-wrap">
+          <select
+            value={reportYear}
+            onChange={(e) => setReportYear(e.target.value)}
+            className="input-flat"
+            data-testid="organisation-report-year-select"
+          >
+            {reportYears.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+          <button
+            onClick={downloadReport}
+            disabled={reportBusy || !reportYear}
+            className="btn-secondary"
+            data-testid="organisation-report-download-btn"
+          >
+            {reportBusy ? t('profile.report_downloading') : t('profile.report_download_btn')}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

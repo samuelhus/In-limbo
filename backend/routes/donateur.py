@@ -24,7 +24,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 
 from deps import db
 from auth import get_current_user
-import impact as impact_calc
+from certificates import load_report_data, summarize_report_data, create_certificate, draw_certificate_page
 
 # Hergebruik van de bestaande PDF-tekenfuncties en vertalingen — zelfde visuele
 # stijl als het organisatie-jaarverslag, geen duplicatie van tekencode.
@@ -88,21 +88,10 @@ async def download_donateur_report(
     t = TRANSLATIONS.get(lang, TRANSLATIONS["nl"])
     report_name = _report_name(user)
 
-    listing_ids = await _own_listing_ids(user["id"])
-    date_filter = {"$gte": f"{year}-01-01", "$lt": f"{int(year) + 1}-01-01"}
-
-    platform_given = []
-    if listing_ids:
-        platform_given = await db.platform_transfers.find(
-            {"listingId": {"$in": listing_ids}, "createdAt": date_filter},
-        ).to_list(2000)
-
-    # Enkel bedrijfs-donateurs kunnen een checkin op hun naam hebben (zie
-    # CheckinCreate.donateurUserId) — voor particuliere donateurs blijft dit
-    # gewoon leeg.
-    checkins = await db.checkins.find(
-        {"donateurUserId": user["id"], "createdAt": date_filter},
-    ).sort("createdAt", 1).to_list(2000)
+    data = await load_report_data(db, "donateur", user["id"], year)
+    platform_given = data["platform_given"]
+    checkins = data["checkins"]
+    certificate = await create_certificate(db, "donateur", user["id"], report_name, year, data)
 
     # Enrich legacy transfers zonder listingTitle (zelfde patroon als het
     # organisatie-jaarverslag).
@@ -130,10 +119,7 @@ async def download_donateur_report(
         "checkout_kg": 0,
         "checkout_count": 0,
     }
-    impact_combined = impact_calc.combine(
-        impact_calc.summarize_flat(platform_given),
-        impact_calc.summarize_nested(checkins),
-    )
+    impact_combined = summarize_report_data(data)
     stats["co2_kg"] = impact_combined["totalCo2Kg"]
 
     def build(target_pages: int) -> bytes:
@@ -152,6 +138,10 @@ async def download_donateur_report(
                 c, y, t, year, report_name, page_num, platform_given,
                 total_holder, "platform_given_detail",
             )
+        _draw_footer(c, page_num, target_pages, t, year)
+        c.showPage()
+        page_num += 1
+        draw_certificate_page(c, certificate, t, year, report_name)
         _draw_footer(c, page_num, target_pages, t, year)
         c.showPage()
         c.save()

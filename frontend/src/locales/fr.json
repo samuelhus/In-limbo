@@ -1154,6 +1154,20 @@
     }
   },
 
+  "verification": {
+    "title": "Vérification du certificat",
+    "valid": "Certificat valide",
+    "invalid": "Certificat invalide",
+    "not_found": "Certificat introuvable.",
+    "data_changed": "Les données ont été modifiées depuis l’émission du certificat.",
+    "revoked": "Certificat révoqué.",
+    "organisation": "Organisation",
+    "year": "Année",
+    "issued": "Émis le",
+    "partial": "Certificat provisoire",
+    "co2": "CO₂-éq économisée"
+  },
+
   "kiosk": {
     "tiles": {
       "checkout": "Sortie de matériel",

@@ -19,6 +19,7 @@ from models import OrgUpdate
 from auth import get_validated_user
 from notifications import FRONTEND_URL
 import impact as impact_calc
+from certificates import load_report_data, summarize_report_data, create_certificate, draw_certificate_page
 
 router = APIRouter()
 
@@ -48,6 +49,13 @@ TRANSLATIONS = {
         "page": "Pagina",
         "co2_saved": "CO2-equivalent bespaard",
         "co2_methodology_link": "Hoe berekenen we dit?",
+        "certificate_title": "CO₂-certificaat",
+        "certificate_issued": "Uitgegeven op",
+        "certificate_partial": "Tussentijds — gegevens tot en met",
+        "certificate_total_weight": "Totaal materiaal",
+        "certificate_co2": "CO₂-eq (kg)",
+        "certificate_qr": "Scan om de echtheid te verifiëren",
+        "certificate_id": "Certificaat-ID",
     },
     "fr": {
         "title": "Rapport annuel",
@@ -73,6 +81,13 @@ TRANSLATIONS = {
         "page": "Page",
         "co2_saved": "CO2-équivalent économisé",
         "co2_methodology_link": "Comment calculons-nous cela ?",
+        "certificate_title": "Certificat CO₂",
+        "certificate_issued": "Émis le",
+        "certificate_partial": "Provisoire — données jusqu’au",
+        "certificate_total_weight": "Matériau total",
+        "certificate_co2": "CO₂-eq (kg)",
+        "certificate_qr": "Scannez pour vérifier l’authenticité",
+        "certificate_id": "ID du certificat",
     },
 }
 
@@ -592,30 +607,12 @@ async def download_org_stats_report(
         raise HTTPException(404, "Organisatie niet gevonden")
 
     t = TRANSLATIONS.get(lang, TRANSLATIONS["nl"])
-    date_prefix = str(year)
-    date_filter = {"$gte": f"{date_prefix}-01-01", "$lt": f"{int(year) + 1}-01-01"}
-
-    # Platform transfers — received & given (handles both new senderOrganisationId and legacy offererOrganisationId)
-    platform_given = await db.platform_transfers.find(
-        {
-            "$or": [
-                {"senderOrganisationId": org_id},
-                {"offererOrganisationId": org_id},
-            ],
-            "createdAt": date_filter,
-        },
-    ).to_list(2000)
-    platform_received = await db.platform_transfers.find(
-        {"receiverOrganisationId": org_id, "createdAt": date_filter},
-    ).to_list(2000)
-
-    # Checkins (gedoneerd) + Checkouts (ontvangen uit magazijn)
-    checkins = await db.checkins.find(
-        {"organisationId": org_id, "createdAt": date_filter},
-    ).sort("createdAt", 1).to_list(2000)
-    checkouts = await db.checkouts.find(
-        {"organisationId": org_id, "createdAt": date_filter},
-    ).to_list(2000)
+    data = await load_report_data(db, "org", org_id, year)
+    platform_given = data["platform_given"]
+    platform_received = data["platform_received"]
+    checkins = data["checkins"]
+    checkouts = data["checkouts"]
+    certificate = await create_certificate(db, "org", org_id, org["name"], year, data)
 
     # Enrich legacy transfers without listingTitle via lookup
     missing_ids = list({
@@ -643,11 +640,7 @@ async def download_org_stats_report(
         "checkout_count": len(checkouts),
     }
 
-    impact_combined = impact_calc.combine(
-        impact_calc.summarize_flat(platform_given + platform_received),
-        impact_calc.summarize_nested(checkins),
-        impact_calc.summarize_nested(checkouts),
-    )
+    impact_combined = summarize_report_data(data)
     stats["co2_kg"] = impact_combined["totalCo2Kg"]
 
     # ----- PDF generation -----
@@ -673,6 +666,10 @@ async def download_org_stats_report(
                 c, y, t, year, org["name"], page_num, platform_received,
                 total_holder, "platform_received_detail",
             )
+        _draw_footer(c, page_num, target_pages, t, year)
+        c.showPage()
+        page_num += 1
+        draw_certificate_page(c, certificate, t, year, org["name"])
         _draw_footer(c, page_num, target_pages, t, year)
         c.showPage()
         c.save()

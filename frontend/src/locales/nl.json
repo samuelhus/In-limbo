@@ -1154,6 +1154,20 @@
     }
   },
 
+  "verification": {
+    "title": "Certificaatverificatie",
+    "valid": "Geldig certificat",
+    "invalid": "Ongeldig certificat",
+    "not_found": "Certificaat niet gevonden.",
+    "data_changed": "Data is aangepast sinds het uitschrijven van het certificaat.",
+    "revoked": "Certificaat is ingetrokken.",
+    "organisation": "Organisatie",
+    "year": "Jaar",
+    "issued": "Uitgegeven op",
+    "partial": "Tussentijds certificaat",
+    "co2": "CO₂-eq bespaard"
+  },
+
   "kiosk": {
     "tiles": {
       "checkout": "Uitchecken",

@@ -48,35 +48,30 @@ export default function Profiel() {
       .then(({ data }) => setPrefs(data))
       .catch(() => setPrefs({}));
 
-    const reportEndpoint = isDonateur
-      ? '/donateur/me/stats/available-years'
-      : (user.organisationId ? '/organisations/me/stats/available-years' : null);
+    if (!isDonateur) return;
 
-    if (reportEndpoint) {
-      api.get(reportEndpoint)
-        .then(({ data }) => {
-          const currentYear = String(new Date().getFullYear());
-          const years = (data?.years && data.years.length > 0)
-            ? data.years
-            : [currentYear];
-          if (!years.includes(currentYear)) years.unshift(currentYear);
-          setReportYears(years);
-          setReportYear(years[0]);
-        })
-        .catch(() => {
-          const fallback = String(new Date().getFullYear());
-          setReportYears([fallback]);
-          setReportYear(fallback);
-        });
-    }
-  }, [isDonateur, user.organisationId]);
+    api.get('/donateur/me/stats/available-years')
+      .then(({ data }) => {
+        const currentYear = String(new Date().getFullYear());
+        const years = (data?.years && data.years.length > 0)
+          ? data.years
+          : [currentYear];
+        if (!years.includes(currentYear)) years.unshift(currentYear);
+        setReportYears(years);
+        setReportYear(years[0]);
+      })
+      .catch(() => {
+        const fallback = String(new Date().getFullYear());
+        setReportYears([fallback]);
+        setReportYear(fallback);
+      });
+  }, [isDonateur]);
 
   const downloadReport = async () => {
     setReportBusy(true);
     try {
       const lang = 'nl';
-      const endpoint = isDonateur ? '/donateur/me/stats/report' : '/organisations/me/stats/report';
-      const response = await api.get(endpoint, {
+      const response = await api.get('/donateur/me/stats/report', {
         params: { year: reportYear, lang },
         responseType: 'blob',
       });
@@ -289,11 +284,11 @@ export default function Profiel() {
         </div>
       )}
 
-      {(isDonateur || user.organisationId) && (
+      {isDonateur && (
         <div className="mt-16 border-t border-border pt-6" data-testid="profiel-report-section">
           <p className="overline mb-1">{t('profile.report_title')}</p>
           <p className="text-sm text-muted-foreground mb-4">
-            {isDonateur ? t('profile.report_subtitle_donateur') : t('profile.report_subtitle')}
+            {t('profile.report_subtitle_donateur')}
           </p>
           <div className="flex items-center gap-3 flex-wrap">
             <select

@@ -43,6 +43,7 @@ import NieuwsDetail from '@/pages/NieuwsDetail';
 import Inspiratie from '@/pages/Inspiratie';
 import InspiratieDetail from '@/pages/InspiratieDetail';
 import ImpactMethodologie from '@/pages/ImpactMethodologie';
+import Verificatie from '@/pages/Verificatie';
 import Checkout from '@/pages/Checkout';
 import Checkin from '@/pages/Checkin';
 import WachtwoordVergeten from '@/pages/WachtwoordVergeten';
@@ -111,6 +112,7 @@ export default function App() {
                 <Route path="/inspiratie" element={<Inspiratie />} />
                 <Route path="/inspiratie/:id" element={<InspiratieDetail />} />
                 <Route path="/impact-methodologie" element={<ImpactMethodologie />} />
+                <Route path="/verificatie/:certificateId" element={<Verificatie />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/kiosk" element={<Kiosk />} />
                 <Route path="/wachtwoord-vergeten" element={<WachtwoordVergeten />} />

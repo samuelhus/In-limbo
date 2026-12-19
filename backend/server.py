@@ -56,6 +56,7 @@ from routes.checkin import router as checkin_router
 from routes.admin import router as admin_router
 from routes.contact import router as contact_router
 from routes.impact import router as impact_router
+from certificates import router as certificates_router
 from routes.og import router as og_router
 from routes.search_requests import router as search_requests_router
 from routes.tags import router as tags_router
@@ -190,6 +191,7 @@ async def startup() -> None:
     await db.reports.create_index("status")  # open-count-badge + standaardfilter
     await db.reports.create_index("createdAt")  # nieuwste eerst
     await db.reports.create_index([("type", 1), ("targetId", 1)])  # idempotentiechecks per trigger
+    await db.certificates.create_index("id", unique=True)
     # Kiosk-mededelingen (zie prd/PRD_kiosk_modus.md §6.6) — banner op /kiosk.
     await db.kiosk_messages.create_index("active")  # publieke banner-query (GET /kiosk/messages)
     await db.kiosk_messages.create_index("createdAt")  # nieuwste eerst, zowel publiek als in het admin-tabblad
@@ -290,6 +292,7 @@ api.include_router(checkin_router)
 api.include_router(admin_router)
 api.include_router(contact_router)
 api.include_router(impact_router)
+api.include_router(certificates_router)
 api.include_router(og_router)
 api.include_router(search_requests_router)
 api.include_router(tags_router)
