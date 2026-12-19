@@ -194,7 +194,7 @@ export default function AdminMeldingen({ onCountChanged }) {
                     className="btn-secondary !py-2 text-xs"
                     data-testid={`melding-mail-${r.id}`}
                   >
-                    E-mail aanbieder
+                    mail dropoff
                   </a>
                 )}
                 {r.status === 'open' ? (
