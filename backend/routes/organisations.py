@@ -216,15 +216,19 @@ async def list_organisation_checkout_users(org_id: str):
     return users
 
 
-@router.get("/organisations/{org_id}")
-@limiter.limit("30/minute")
-async def get_organisation(request: Request, org_id: str):
+async def _get_organisation(org_id: str):
     org = await db.organisations.find_one({"$or": [{"id": org_id}, {"slug": org_id}]})
     if not org:
         raise HTTPException(404, "Organisatie niet gevonden")
     if org["status"] not in ("active", "inactive"):
         raise HTTPException(404, "Organisatie niet beschikbaar")
     return _strip_admin_fields(strip_mongo(org))
+
+
+@router.get("/organisations/{org_id}")
+@limiter.limit("30/minute")
+async def get_organisation(request: Request, org_id: str):
+    return await _get_organisation(org_id)
 
 
 @router.patch("/organisations/{org_id}")
@@ -239,7 +243,7 @@ async def update_organisation(
     raw = body.model_dump(exclude_unset=True)
     update = {k: v for k, v in raw.items() if v is not None}
     if not update:
-        return await get_organisation(org_id)
+        return await _get_organisation(org_id)
     # Meerkeuze-categorieën: synchroon houden met 'category' (eerste keuze),
     # zodat oudere code/exports die enkel category lezen correct blijven.
     if update.get("categories") is not None:
@@ -248,7 +252,7 @@ async def update_organisation(
         update["category"] = update["categories"][0]
     update["updatedAt"] = now_iso()
     await db.organisations.update_one({"id": org_id}, {"$set": update})
-    return await get_organisation(org_id)
+    return await _get_organisation(org_id)
 
 
 
