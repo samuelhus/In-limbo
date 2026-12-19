@@ -16,7 +16,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 
 from deps import db, now_iso, strip_mongo, limiter
 from models import OrgUpdate
-from auth import get_validated_user
+from auth import get_validated_user, get_admin_user
 from notifications import FRONTEND_URL
 import impact as impact_calc
 from certificates import load_report_data, summarize_report_data, create_certificate, draw_certificate_page
@@ -594,16 +594,7 @@ async def org_available_years(user: dict = Depends(get_validated_user)):
     return {"years": sorted(years, reverse=True)}
 
 
-@router.get("/organisations/me/stats/report")
-async def download_org_stats_report(
-    year: int = Query(...),
-    lang: str = Query("nl"),
-    user: dict = Depends(get_validated_user),
-):
-    if not user.get("organisationId"):
-        raise HTTPException(400, "Geen organisatie gekoppeld aan dit account")
-
-    org_id = user["organisationId"]
+async def _generate_org_report(org_id: str, year: int, lang: str):
     org = await db.organisations.find_one({"id": org_id})
     if not org:
         raise HTTPException(404, "Organisatie niet gevonden")
@@ -688,3 +679,24 @@ async def download_org_stats_report(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+@router.get("/organisations/me/stats/report")
+async def download_org_stats_report(
+    year: int = Query(...),
+    lang: str = Query("nl"),
+    user: dict = Depends(get_validated_user),
+):
+    if not user.get("organisationId"):
+        raise HTTPException(400, "Geen organisatie gekoppeld aan dit account")
+    return await _generate_org_report(user["organisationId"], year, lang)
+
+
+@router.get("/admin/organisations/{org_id}/stats/report")
+async def admin_download_org_stats_report(
+    org_id: str,
+    year: int = Query(...),
+    lang: str = Query("nl"),
+    admin: dict = Depends(get_admin_user),
+):
+    return await _generate_org_report(org_id, year, lang)

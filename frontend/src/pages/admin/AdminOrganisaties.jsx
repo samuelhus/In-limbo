@@ -280,6 +280,8 @@ function AdminOrgStatsModal({ org, onClose }) {
   const { t } = useTranslation();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [reportYear, setReportYear] = useState(String(new Date().getFullYear()));
+  const [reportBusy, setReportBusy] = useState(false);
 
   useEffect(() => {
     api.get(`/admin/organisations/${org.id}/stats`)
@@ -287,6 +289,37 @@ function AdminOrgStatsModal({ org, onClose }) {
       .catch(() => setStats(null))
       .finally(() => setLoading(false));
   }, [org.id]);
+
+  const reportYears = Array.from(new Set([
+    String(new Date().getFullYear()),
+    ...Object.keys(stats?.listings?.per_year || {}),
+    ...Object.keys(stats?.platform_received?.per_year || {}),
+    ...Object.keys(stats?.platform_given?.per_year || {}),
+    ...Object.keys(stats?.checkins?.per_year || {}),
+    ...Object.keys(stats?.checkouts?.per_year || {}),
+  ])).sort((a, b) => Number(b) - Number(a));
+
+  const downloadReport = async () => {
+    setReportBusy(true);
+    try {
+      const response = await api.get(`/admin/organisations/${org.id}/stats/report`, {
+        params: { year: reportYear, lang: 'nl' },
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `inlimbo-verslag-${org.id}-${reportYear}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (e) {
+      alert(formatApiError(e));
+    } finally {
+      setReportBusy(false);
+    }
+  };
 
   const StatRow = ({ label, total_kg, total_count, per_year }) => (
     <div className="py-3 border-b border-border last:border-0">
@@ -400,6 +433,30 @@ function AdminOrgStatsModal({ org, onClose }) {
             />
           </div>
         )}
+
+        <div className="mt-6 border-t border-border pt-4" data-testid="admin-org-report-section">
+          <p className="overline mb-2">Jaarverslag</p>
+          <div className="flex items-center gap-3 flex-wrap">
+            <select
+              value={reportYear}
+              onChange={(e) => setReportYear(e.target.value)}
+              className="input-flat"
+              data-testid="admin-org-report-year-select"
+            >
+              {reportYears.map((year) => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+            <button
+              onClick={downloadReport}
+              disabled={reportBusy || !reportYear}
+              className="btn-secondary"
+              data-testid="admin-org-report-download-btn"
+            >
+              {reportBusy ? 'Bezig…' : 'Download PDF →'}
+            </button>
+          </div>
+        </div>
 
         <div className="mt-6">
           <button onClick={onClose} className="btn-secondary w-full">Sluiten</button>
