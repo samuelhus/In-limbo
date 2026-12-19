@@ -18,6 +18,7 @@ router = APIRouter()
 
 async def _load_banner(org_id: str, year: int | None):
     org, impact = await load_organisation_impact(db, org_id, year)
+    impact = {**impact, "totalCo2Kg": round(float(impact["totalCo2Kg"]), 2)}
     token = create_banner_token(org["id"], year, impact["totalCo2Kg"])
     verification_url = f"{FRONTEND_URL}/banner-verificatie/{token}"
     return org, impact, verification_url

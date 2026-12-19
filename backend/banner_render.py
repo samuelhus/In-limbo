@@ -61,7 +61,7 @@ def render_banner_svg(
     text("IN LIMBO", 48, 315, 18, font="Helvetica-Bold", color=MUTED)
     text(organisation, 48, 265, 32, font="Helvetica-Bold", max_width=800)
     text(f"CO2-impact - {period}", 48, 220, 20, color=MUTED)
-    text(f"{co2_kg:.1f} kg CO2-eq", 48, 145, 42, font="Helvetica-Bold", max_width=800)
+    text(f"{co2_kg:.2f} kg CO2-eq", 48, 145, 42, font="Helvetica-Bold", max_width=800)
     text("économisée" if french else "bespaard", 48, 105, 20, color=MUTED)
 
     _add_qr(drawing, verification_url, 940, 70, 220)

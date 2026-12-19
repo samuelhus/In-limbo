@@ -34,7 +34,7 @@ def test_banner_svg_contains_co2_without_material_details():
     )
 
     assert "Test Org" in svg
-    assert "12.3 kg CO2-eq" in svg
+    assert "12.35 kg CO2-eq" in svg
     assert "Hout" not in svg
     assert "Gewicht" not in svg
     assert "byCategory" not in svg
