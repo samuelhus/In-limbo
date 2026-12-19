@@ -36,9 +36,10 @@ async def impact_banner_html(
 ):
     lang = _language(lang)
     org, _impact, _verification_url = await _load_banner(org_id, year)
-    query = urlencode({**({"year": year} if year is not None else {}), "lang": lang})
+    query = urlencode({**({"year": year} if year is not None else {}), "lang": lang, "variant": "embedded"})
     org_url = f"{FRONTEND_URL}/organisaties/{org.get('slug') or org['id']}"
     alt = html.escape(f"{org['name']} - CO2-impact", quote=True)
+    site_link = "Découvrir In Limbo →" if lang == "fr" else "Meer over In Limbo →"
     body = f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -48,12 +49,14 @@ async def impact_banner_html(
 html, body {{ margin: 0; padding: 0; background: transparent; }}
 a {{ display: block; text-decoration: none; }}
 img {{ display: block; width: 100%; height: auto; }}
+.site-link {{ display: inline-block; margin-top: 10px; color: #20332A; font: 14px Arial, sans-serif; }}
 </style>
 </head>
 <body>
 <a href="{html.escape(org_url, quote=True)}" target="_blank" rel="noopener noreferrer">
 <img src="impact.svg?{html.escape(query, quote=True)}" alt="{alt}" />
 </a>
+<a class="site-link" href="{html.escape(FRONTEND_URL, quote=True)}" target="_blank" rel="noopener noreferrer">{site_link}</a>
 </body>
 </html>"""
     return HTMLResponse(body, headers={"Cache-Control": "no-store"})
@@ -65,8 +68,11 @@ async def impact_banner_svg(
     year: int | None = Query(None),
     lang: str = Query("nl"),
     download: bool = Query(False),
+    variant: str = Query("static"),
 ):
     lang = _language(lang)
+    if variant not in ("embedded", "static"):
+        raise HTTPException(422, "Onbekende bannervariant")
     org, impact, verification_url = await _load_banner(org_id, year)
     svg = render_banner_svg(
         organisation=org["name"],
@@ -74,6 +80,8 @@ async def impact_banner_svg(
         co2_kg=impact["totalCo2Kg"],
         verification_url=verification_url,
         lang=lang,
+        variant=variant,
+        site_url=FRONTEND_URL,
     )
     headers = {"Cache-Control": "no-store"}
     if download:
