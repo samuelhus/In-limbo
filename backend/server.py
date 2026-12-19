@@ -58,6 +58,7 @@ from routes.contact import router as contact_router
 from routes.impact import router as impact_router
 from certificates import router as certificates_router
 from routes.og import router as og_router
+from routes.banners import router as banners_router
 from routes.search_requests import router as search_requests_router
 from routes.tags import router as tags_router
 from routes.org_notes import router as org_notes_router, migrate_legacy_org_notes
@@ -294,6 +295,7 @@ api.include_router(contact_router)
 api.include_router(impact_router)
 api.include_router(certificates_router)
 api.include_router(og_router)
+api.include_router(banners_router)
 api.include_router(search_requests_router)
 api.include_router(tags_router)
 api.include_router(org_notes_router)

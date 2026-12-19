@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { uploadToCloudinary, cloudinaryThumb } from '@/lib/cloudinary';
+import ImpactBannerManager from '@/components/ImpactBannerManager';
 
 const CATS = [
   'beeldende_kunsten', 'jeugdwerk', 'podiumkunsten', 'noodopvang',
@@ -271,6 +272,8 @@ export default function MijnOrganisatie() {
           </button>
         </div>
       </div>
+
+      <ImpactBannerManager orgId={orgId} />
     </div>
   );
 }

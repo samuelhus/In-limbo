@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api, formatApiError } from '@/lib/api';
 import { uploadToCloudinary, cloudinaryThumb } from '@/lib/cloudinary';
 import StatusBadge from '@/components/StatusBadge';
+import ImpactBannerManager from '@/components/ImpactBannerManager';
 import AdminCrmNotesPanel from './AdminCrmNotesPanel';
 
 const ORG_CATEGORIES = [
@@ -457,6 +458,8 @@ function AdminOrgStatsModal({ org, onClose }) {
             </button>
           </div>
         </div>
+
+        <ImpactBannerManager orgId={org.id} />
 
         <div className="mt-6">
           <button onClick={onClose} className="btn-secondary w-full">Sluiten</button>

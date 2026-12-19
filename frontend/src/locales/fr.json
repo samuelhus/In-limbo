@@ -1154,6 +1154,31 @@
     }
   },
 
+  "impact_banner": {
+    "title": "Bannière CO2 pour votre site",
+    "subtitle": "Choisissez la période et copiez le code d’intégration ou téléchargez une image statique avec QR-code.",
+    "period": "Période",
+    "total": "Impact total",
+    "current_year": "Impact en {{year}}",
+    "preview": "Aperçu",
+    "preview_alt": "Aperçu de la bannière d’impact CO2",
+    "embed_code": "Code d’intégration pour votre site",
+    "copy": "Copier le code",
+    "copied": "Copié",
+    "copy_failed": "Échec de la copie.",
+    "download": "Télécharger la bannière statique (SVG)",
+    "error": "Impossible de charger la bannière."
+  },
+  "banner_verification": {
+    "title": "Vérification de la bannière",
+    "valid": "Bannière CO2 valide",
+    "not_found": "Bannière introuvable ou invalide.",
+    "organisation": "Organisation",
+    "period": "Période",
+    "total": "Impact total",
+    "issued": "Générée le",
+    "co2": "CO₂-éq économisée"
+  },
   "verification": {
     "title": "Vérification du certificat",
     "valid": "Certificat valide",
