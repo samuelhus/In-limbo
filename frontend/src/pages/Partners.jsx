@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
@@ -15,6 +15,15 @@ const cld = (url, width) =>
   url.includes('res.cloudinary.com')
     ? url.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`)
     : url;
+
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
 
 export default function Partners() {
   const { t } = useTranslation();
@@ -36,10 +45,23 @@ export default function Partners() {
     return acc;
   }, {});
 
-  // Collect all photos from all organisations
-  const allPhotos = orgs.flatMap((org) =>
-    (org.photos || []).map((photo) => ({ url: photo, orgName: org.name, orgSlug: org.slug || org.id }))
-  );
+  const allPhotos = useMemo(() => {
+    const queues = shuffle(orgs).map((org) =>
+      shuffle(org.photos || []).map((photo) => ({
+        url: photo,
+        orgName: org.name,
+        orgSlug: org.slug || org.id,
+      }))
+    );
+    const maxPhotos = queues.reduce((max, queue) => Math.max(max, queue.length), 0);
+    const photos = [];
+    for (let index = 0; index < maxPhotos; index += 1) {
+      queues.forEach((queue) => {
+        if (queue[index]) photos.push(queue[index]);
+      });
+    }
+    return photos;
+  }, [orgs]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12" data-testid="partners-page">
