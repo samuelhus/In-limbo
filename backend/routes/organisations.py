@@ -313,13 +313,13 @@ def _draw_summary_grid(c: rl_canvas.Canvas, y: float, t: dict, stats: dict) -> f
     cell_h = 28 * mm
 
     cells = [
-        (t["platform_given"], f"{stats['platform_given_kg']:.1f} kg", f"{stats['platform_given_count']} {t['items']}"),
-        (t["platform_received"], f"{stats['platform_received_kg']:.1f} kg", f"{stats['platform_received_count']} {t['items']}"),
-        (t["magazijn_donated"], f"{stats['checkin_kg']:.1f} kg", f"{stats['checkin_count']} {t['items']}"),
-        (t["magazijn_received"], f"{stats['checkout_kg']:.1f} kg", f"{stats['checkout_count']} {t['items']}"),
+        (t["platform_given"], f"{stats['platform_given_kg']:.1f} kg"),
+        (t["platform_received"], f"{stats['platform_received_kg']:.1f} kg"),
+        (t["magazijn_donated"], f"{stats['checkin_kg']:.1f} kg"),
+        (t["magazijn_received"], f"{stats['checkout_kg']:.1f} kg"),
     ]
 
-    for i, (label, big, small) in enumerate(cells):
+    for i, (label, big) in enumerate(cells):
         col = i % 2
         row = i // 2
         x = MARGIN_X + col * cell_w
@@ -333,9 +333,6 @@ def _draw_summary_grid(c: rl_canvas.Canvas, y: float, t: dict, stats: dict) -> f
         c.setFillColor(BLACK)
         c.setFont("Helvetica-Bold", 20)
         c.drawString(x + 5 * mm, cy + cell_h - 17 * mm, big)
-        c.setFillColor(MUTED)
-        c.setFont("Helvetica", 9)
-        c.drawString(x + 5 * mm, cy + 5 * mm, small)
         c.setFillColor(BLACK)
 
     return y - 2 * cell_h - 8 * mm
