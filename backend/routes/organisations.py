@@ -27,6 +27,7 @@ router = APIRouter()
 TRANSLATIONS = {
     "nl": {
         "title": "Jaarverslag",
+        "year": "Jaar",
         "org": "Organisatie",
         "period": "Periode",
         "summary": "Overzicht",
@@ -59,6 +60,7 @@ TRANSLATIONS = {
     },
     "fr": {
         "title": "Rapport annuel",
+        "year": "Année",
         "org": "Organisation",
         "period": "Période",
         "summary": "Aperçu",
