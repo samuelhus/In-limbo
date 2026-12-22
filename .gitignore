@@ -88,3 +88,7 @@ credentials.json
 *.key
 .credentials
 frontend/node_modules/.cache/default-development/0.pack
+
+# Back-ups en wachtwoordzin (scripts/backup, docs/BACKUP.md)
+backups/
+.backup-passphrase
