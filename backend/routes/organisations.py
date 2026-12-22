@@ -112,18 +112,17 @@ def _strip_admin_fields(org: dict) -> dict:
 async def list_organisations(
     request: Request,
     q: str = Query("", description="Search query for org name"),
-    validated_only: bool = Query(True),
 ):
-    """Public list. If validated_only, only orgs that passed validation —
+    """Public list: only orgs that passed validation —
     this includes 'inactive' (dormant >24mo, see tasks.mark_inactive_orgs):
     an org doesn't stop being a validated partner just because it's been
     quiet, so the partner page still lists it. Rate-limited — this is the
     /partners directory endpoint, a target for bulk scraping."""
-    filt: dict = {}
-    if validated_only:
-        filt["status"] = {"$in": ["active", "inactive"]}
+    filt: dict = {
+        "status": {"$in": ["active", "inactive"]},
         # Hide orgs that explicitly opted out; treat missing field as visible (backwards-compat).
-        filt["visibleOnPartnerPage"] = {"$ne": False}
+        "visibleOnPartnerPage": {"$ne": False},
+    }
     if q:
         if len(q) < 2:
             return []
@@ -132,7 +131,9 @@ async def list_organisations(
     cursor = db.organisations.find(filt).sort("name", 1).limit(50)
     out = []
     async for o in cursor:
-        out.append(_strip_admin_fields(strip_mongo(o)))
+        org = _strip_admin_fields(strip_mongo(o))
+        org.pop("rejectionReason", None)
+        out.append(org)
     return out
 
 

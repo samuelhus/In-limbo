@@ -91,6 +91,13 @@ async def get_current_user(request: Request) -> dict:
     user = await get_current_user_optional(request)
     if not user:
         raise HTTPException(status_code=401, detail="Niet geauthenticeerd")
+    # Het kiosk-account logt zonder wachtwoord in (POST /auth/kiosk-login) en is
+    # daarom strikt alleen-lezen: niets wijzigen en geen upload-handtekeningen.
+    # Hier centraal, zodat ook nieuwe routes er automatisch onder vallen.
+    if user.get("role") == "kiosk" and (
+        request.method not in ("GET", "HEAD", "OPTIONS") or "/cloudinary/" in request.url.path
+    ):
+        raise HTTPException(status_code=403, detail="Het kiosk-account is alleen-lezen")
     return user
 
 
