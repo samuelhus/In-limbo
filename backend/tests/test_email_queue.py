@@ -142,11 +142,12 @@ def test_rate_limit_enqueues_instead_of_losing_mail(monkeypatch):
 
 def test_flush_sends_queued_mails_after_reset(monkeypatch):
     db = _FakeDB()
+    now = datetime.now(timezone.utc)
     db.email_queue.docs = [
         {"id": "1", "to": "a@x.be", "subject": "eerst", "html": "<p/>",
-         "enqueuedAt": "2026-12-17T10:00:00+00:00"},
+         "enqueuedAt": (now - timedelta(hours=2)).isoformat()},
         {"id": "2", "to": "b@x.be", "subject": "dan", "html": "<p/>",
-         "enqueuedAt": "2026-12-17T11:00:00+00:00"},
+         "enqueuedAt": (now - timedelta(hours=1)).isoformat()},
     ]
     calls = []
     _patch_send(monkeypatch, lambda params: calls.append(params) or {"id": "x"})
@@ -165,7 +166,7 @@ def test_flush_does_nothing_while_threshold_reached(monkeypatch):
     }
     db.email_queue.docs = [
         {"id": "1", "to": "a@x.be", "subject": "test", "html": "<p/>",
-         "enqueuedAt": "2026-12-17T10:00:00+00:00"},
+         "enqueuedAt": datetime.now(timezone.utc).isoformat()},
     ]
     calls = []
     _patch_send(monkeypatch, lambda params: calls.append(params) or {"id": "x"})

@@ -57,7 +57,7 @@ def _public_listing_view(listing: dict, viewer: dict | None) -> dict:
         "status": lst["status"],
         "quantity": lst.get("quantity", 1),
         "remainingQuantity": lst.get("remainingQuantity", lst.get("quantity", 1)),
-        "photos": lst["photos"][:1] if lst.get("photos") else [],
+        "photos": lst.get("photos", []),
         "isRecurrent": lst.get("isRecurrent", False),
         "limited": True,
     }
