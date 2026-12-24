@@ -54,7 +54,7 @@ export default function InstagramTemplate({ listing }) {
       </div>
 
       {listing.status === 'in_magazijn' && (
-        <div style={{ position: 'absolute', right: 0, bottom: 0, zIndex: 2, backgroundColor: '#BBF7D0', padding: '28px 36px', maxWidth: '640px' }}>
+        <div style={{ position: 'absolute', right: 0, top: 0, zIndex: 2, backgroundColor: '#BBF7D0', padding: '28px 36px', maxWidth: '640px' }}>
           <p style={{ color: '#14532D', fontSize: '32px', fontWeight: '700', margin: 0, lineHeight: 1.2 }}>
             In het magazijn · Au dépôt
           </p>
