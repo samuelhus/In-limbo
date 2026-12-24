@@ -38,6 +38,7 @@ def create_access_token(
     *,
     expires_minutes: int = ACCESS_TOKEN_MINUTES,
     scope: str | None = None,
+    extra_claims: dict | None = None,
 ) -> str:
     now = datetime.now(timezone.utc)
     payload = {
@@ -49,16 +50,19 @@ def create_access_token(
     }
     if scope:
         payload["scope"] = scope
+    if extra_claims:
+        payload.update(extra_claims)
     return jwt.encode(payload, _secret(), algorithm=JWT_ALGORITHM)
 
 
-def create_kiosk_token(user_id: str, email: str) -> str:
+def create_kiosk_token(user_id: str, email: str, session_version: int = 0) -> str:
     return create_access_token(
         user_id,
         email,
         "kiosk",
         expires_minutes=KIOSK_SESSION_MINUTES,
         scope="kiosk",
+        extra_claims={"kvs": session_version},
     )
 
 
@@ -112,8 +116,18 @@ async def get_current_user_optional(request: Request) -> Optional[dict]:
     user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0})
     if not user:
         return None
-    if (user.get("role") == "kiosk") != (payload.get("scope") == "kiosk"):
+    is_kiosk_user = user.get("role") == "kiosk"
+    is_kiosk_token = payload.get("scope") == "kiosk"
+    if is_kiosk_user != is_kiosk_token:
         return None
+    if is_kiosk_user:
+        settings = await db.kiosk_settings.find_one(
+            {"_id": "kiosk_auth"},
+            {"sessionVersion": 1},
+        )
+        current_version = (settings or {}).get("sessionVersion", 0)
+        if payload.get("kvs", 0) != current_version:
+            return None
     user.pop("passwordHash", None)
     return user
 

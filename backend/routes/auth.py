@@ -272,16 +272,27 @@ async def me(user: dict = Depends(get_current_user)):
 @router.post("/auth/kiosk-login")
 @limiter.limit("5/minute")
 async def kiosk_login(request: Request, body: KioskLoginRequest, response: Response = None):
+    settings = await db.kiosk_settings.find_one({"_id": "kiosk_auth"})
+    password_hash = (settings or {}).get("passwordHash")
     configured_password = os.environ.get("KIOSK_MODE_PASSWORD")
-    if not configured_password:
+    if password_hash:
+        valid = verify_password(body.password, password_hash)
+    elif configured_password:
+        valid = verify_kiosk_password(body.password, configured_password)
+    else:
         raise HTTPException(status_code=503, detail="Kiosk-login is niet geconfigureerd")
-    if not verify_kiosk_password(body.password, configured_password):
+    if not valid:
         raise HTTPException(status_code=401, detail="Ongeldig kiosk-wachtwoord")
 
     kiosk_user = await db.users.find_one({"email": KIOSK_EMAIL, "role": "kiosk"})
     if not kiosk_user:
         raise HTTPException(500, "Kiosk-account niet gevonden — controleer of seed.py is uitgevoerd")
-    token = create_kiosk_token(kiosk_user["id"], kiosk_user["email"])
+    session_version = (settings or {}).get("sessionVersion", 0)
+    token = create_kiosk_token(
+        kiosk_user["id"],
+        kiosk_user["email"],
+        session_version=session_version,
+    )
     set_auth_cookie(response, token, max_age_minutes=KIOSK_SESSION_MINUTES)
     return strip_mongo(dict(kiosk_user))
 

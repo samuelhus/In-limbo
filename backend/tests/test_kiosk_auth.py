@@ -32,6 +32,7 @@ def test_kiosk_token_has_short_lifetime_and_scope(monkeypatch):
     assert payload["sub"] == "kiosk-id"
     assert payload["role"] == "kiosk"
     assert payload["scope"] == "kiosk"
+    assert payload["kvs"] == 0
     assert payload["exp"] - payload["iat"] == KIOSK_SESSION_MINUTES * 60
 
 

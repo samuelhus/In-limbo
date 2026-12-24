@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api, formatApiError } from '@/lib/api';
+import PasswordInput from '@/components/PasswordInput';
 
-// Admin-beheer van kiosk-mededelingen (PRD_kiosk_modus.md §6.6) — mirror van
+// Admin-beheer van kiosk-mededelingen en het kiosk-wachtwoord (PRD_kiosk_modus.md §6.6/§6.7) — mirror van
 // de stijl van AdminMeldingen.jsx/AdminNieuws.jsx: eigen fetch, editing-state
 // null | 'new' | bericht-object, window.confirm voor destructieve acties,
 // data-testid op elk interactief element. Geen i18n hier — net als de andere
@@ -21,6 +22,12 @@ export default function AdminKiosk() {
   const [editing, setEditing] = useState(null); // null | 'new' | bericht-object
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
 
   const load = () => {
     api.get('/admin/kiosk/messages')
@@ -76,6 +83,28 @@ export default function AdminKiosk() {
     }
   };
 
+  const updatePassword = async (event) => {
+    event.preventDefault();
+    if (password !== confirmPassword) {
+      setPasswordError('De wachtwoorden komen niet overeen.');
+      return;
+    }
+    setPasswordBusy(true);
+    setPasswordError('');
+    setPasswordSuccess('');
+    try {
+      await api.put('/admin/kiosk/password', { currentPassword, password });
+      setCurrentPassword('');
+      setPassword('');
+      setConfirmPassword('');
+      setPasswordSuccess('Het kiosk-wachtwoord is gewijzigd. Bestaande kiosk-sessies zijn uitgelogd.');
+    } catch (e) {
+      setPasswordError(formatApiError(e));
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
+
   if (items === null && !error) {
     return <p className="text-muted-foreground" data-testid="admin-kiosk-loading">Laden…</p>;
   }
@@ -88,6 +117,71 @@ export default function AdminKiosk() {
       </p>
 
       {error && <p className="text-destructive mb-4" data-testid="admin-kiosk-error">{error}</p>}
+
+      <section className="border border-border bg-surface p-6 mb-8" data-testid="admin-kiosk-password-panel">
+        <h2 className="text-lg font-semibold mb-2">Kiosk-wachtwoord</h2>
+        <p className="text-sm text-muted-foreground mb-4">
+          Wijzig het wachtwoord voor het kiosk-startmenu. Bevestig je huidige admin-wachtwoord; het nieuwe wachtwoord wordt als hash opgeslagen en kan later niet worden opgevraagd.
+        </p>
+        <form onSubmit={updatePassword} className="space-y-4">
+          <div>
+            <label className="label-overline" htmlFor="admin-kiosk-current-password">Je huidige admin-wachtwoord</label>
+            <PasswordInput
+              id="admin-kiosk-current-password"
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              className="input-flat"
+              data-testid="admin-kiosk-current-password-input"
+            />
+          </div>
+          <div>
+            <label className="label-overline" htmlFor="admin-kiosk-new-password">Nieuw wachtwoord (minimaal 8 tekens)</label>
+            <PasswordInput
+              id="admin-kiosk-new-password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="input-flat"
+              data-testid="admin-kiosk-new-password-input"
+            />
+          </div>
+          <div>
+            <label className="label-overline" htmlFor="admin-kiosk-confirm-password">Bevestig wachtwoord</label>
+            <PasswordInput
+              id="admin-kiosk-confirm-password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              className="input-flat"
+              data-testid="admin-kiosk-confirm-password-input"
+            />
+          </div>
+          {passwordError && (
+            <p role="alert" className="text-sm text-destructive" data-testid="admin-kiosk-password-error">
+              {passwordError}
+            </p>
+          )}
+          {passwordSuccess && (
+            <p role="status" className="text-sm text-green-700" data-testid="admin-kiosk-password-success">
+              {passwordSuccess}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={passwordBusy || !currentPassword || password.length < 8 || password !== confirmPassword}
+            className="btn-primary"
+            data-testid="admin-kiosk-password-save"
+          >
+            {passwordBusy ? 'Opslaan…' : 'Wachtwoord wijzigen'}
+          </button>
+        </form>
+      </section>
 
       {editing === null && (
         <button onClick={startNew} className="btn-primary mb-6" data-testid="admin-kiosk-new-btn">

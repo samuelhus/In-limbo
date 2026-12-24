@@ -107,7 +107,7 @@ async def seed(db) -> None:
     # Eén vast, gedeeld systeemaccount voor het beveiligde startmenu (zie
     # routes/auth.py::kiosk_login, opgezocht via KIOSK_EMAIL). Het account heeft
     # geen wachtwoord voor gewone login; startmenu-toegang verloopt via
-    # KIOSK_MODE_PASSWORD. Draait altijd, ongeacht SEED_TEST_DATA.
+    # KIOSK_MODE_PASSWORD of een admin-gehasht wachtwoord. Draait altijd, ongeacht SEED_TEST_DATA.
     kiosk_user = await db.users.find_one({"email": KIOSK_EMAIL})
     if kiosk_user is None:
         await db.users.insert_one({

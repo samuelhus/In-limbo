@@ -220,6 +220,12 @@ automatische idle-reset:
   admin net (de)activeert, ook verschijnt/verdwijnt zonder dat iemand het
   kiosk-toestel manueel moet herladen.
 
+### 6.7 Kiosk-wachtwoordbeheer
+- Admins kunnen het kiosk-wachtwoord wijzigen via het Kiosk-tabblad en `PUT /api/admin/kiosk/password` (alleen achter `get_admin_user`). De admin moet hun huidige admin-wachtwoord invoeren ter autorisatie.
+- Het nieuwe wachtwoord moet minimaal 8 tekens lang zijn en wordt als bcrypt-hash opgeslagen in het singleton-document `kiosk_settings` met `_id: "kiosk_auth"`. Het wachtwoord of de hash wordt nooit via de API teruggegeven.
+- `KIOSK_MODE_PASSWORD` is alleen een bootstrap-fallback wanneer er nog geen admin-gehasht wachtwoord bestaat; een opgeslagen hash heeft altijd prioriteit.
+- Elke wijziging verhoogt atomisch `sessionVersion`. Kiosk-tokens dragen deze versie als `kvs`; tokens met een oude versie worden geweigerd. Een auditrecord wordt best-effort weggeschreven naar `kiosk_password_events`.
+
 ## 7. Datamodel (voorstel, aansluitend bij bestaande conventies in `backend/models.py`)
 
 ```python
@@ -268,6 +274,7 @@ bestaande collecties nodig — dit is volledig los van `db.reports`
 | `POST` | `/api/admin/kiosk/messages` | Admin | Nieuw bericht aanmaken |
 | `PATCH` | `/api/admin/kiosk/messages/{id}` | Admin | Bericht bewerken (tekst/type/actief) |
 | `DELETE` | `/api/admin/kiosk/messages/{id}` | Admin | Bericht verwijderen |
+| `PUT` | `/api/admin/kiosk/password` | Admin | Kiosk-wachtwoord hashed opslaan en bestaande sessies ongeldig maken |
 
 Nieuw routerbestand `backend/routes/kiosk.py`, gemount in `server.py` zoals de
 overige routers (`app.include_router(kiosk.router, prefix="/api", ...)`).
@@ -279,7 +286,9 @@ buiten de bestaande `limiter`-standaard.
 
 | Bestand | Wijziging |
 |---|---|
-| `backend/routes/kiosk.py` | **Nieuw** — publieke + admin-routes voor kiosk-mededelingen (§8) |
+| `backend/routes/kiosk.py` | Publieke + admin-routes voor kiosk-mededelingen en admin-wachtwoordbeheer (§6.7/§8) |
+| `backend/routes/auth.py`, `backend/auth.py`, `backend/models.py` | Backend-gecontroleerde kiosk-login, hashed wachtwoordcontrole en sessieversie-validatie |
+| `frontend/src/pages/admin/AdminKiosk.jsx` | Write-only formulier voor admin-wachtwoordbeheer naast kiosk-mededelingen |
 | `backend/models.py` | **Nieuw** — `KioskMessageType`, `KioskMessageCreate`, `KioskMessageUpdate`, `KioskMessagePublic` (§7) |
 | `backend/server.py` | Nieuwe router mounten naast de bestaande (`routes/kiosk.py`) |
 | `frontend/src/pages/Kiosk.jsx` | **Nieuw** — startmenu (vier tegels + mededelingen-banner) |
@@ -329,12 +338,13 @@ Geen wijzigingen aan `Checkout.jsx`, `Catalogus.jsx`, `Game.jsx`,
   in het magazijn te tonen. Admins moeten zich ervan bewust zijn dat een
   mededeling geen interne/gevoelige informatie mag bevatten (dit is een
   redactionele richtlijn, geen technische beperking).
-- Het startmenu `/kiosk` vereist een backend-gecontroleerd kiosk-wachtwoord
-  (`KIOSK_MODE_PASSWORD`). De vier onderliggende pagina's blijven publiek; het
-  wachtwoord vervangt geen correcte autorisatie op die endpoints. Kiosk-sessies
-  zijn kortlevend en worden bij reset of uitschakelen uitgelogd. Het
-  admin-tabblad om mededelingen te beheren zit achter de bestaande admin-login
-  (`Depends(get_admin_user)`).
+- Het startmenu `/kiosk` vereist een backend-gecontroleerd kiosk-wachtwoord.
+  Admins kunnen dit via het Kiosk-tabblad wijzigen; de hash wordt niet via de API
+  teruggegeven en `KIOSK_MODE_PASSWORD` is alleen een bootstrap-fallback. De vier
+  onderliggende pagina's blijven publiek; het wachtwoord vervangt geen correcte
+  autorisatie op die endpoints. Kiosk-sessies zijn kortlevend, worden bij
+  wachtwoordwijziging ongeldig en bij reset of uitschakeling uitgelogd. Het
+  admin-tabblad zit achter de bestaande admin-login (`Depends(get_admin_user)`).
 
 ## 12. Out of scope voor v1
 
