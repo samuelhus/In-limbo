@@ -12,6 +12,9 @@ router = APIRouter()
 @router.post("/checkout")
 @limiter.limit("10/minute")
 async def create_checkout(request: Request, body: CheckoutCreate = Body(...)):
+    if body.website:
+        return {"ok": True}
+
     org = await db.organisations.find_one({"id": body.organisationId})
     if not org or org["status"] not in ("validated", "active", "inactive"):
         raise HTTPException(404, "Organisatie niet gevonden")
