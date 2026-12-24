@@ -34,9 +34,16 @@ organisations/individuals who can use it. User-facing product language is Dutch
 - **Branching**: new work goes on a `vibe/<short-slug>-<suffix>` branch cut from `origin/main`
   (the suffix lives in the sandbox git config, `vibe.branch-suffix`), then a **draft PR** with a
   Summary/Verification body.
-- **Merging**: when Samuel says "merge", mark the PR ready and push the branch to `main`
-  (`git push origin HEAD:main`); GitHub marks it merged automatically.
-- **Deploy** (on the server): `cd /opt/In-limbo && git pull origin main && docker compose up -d --build`.
+- **Merging**: when Samuel says "merge", mark the PR ready and merge it through GitHub
+  (`gh pr ready` + `gh pr merge`); never push directly to `main`.
+- **Deploy na merge**: after every merge to `main`, give Samuel this prompt in the chat. Do not deploy
+  without a new explicit approval:
+  > Na de merge naar `main` wil ik de productieserver updaten. Controleer eerst de merge-commit op GitHub
+  > en toon een plan. Wijzig de server pas na mijn expliciete bevestiging. Gebruik daarna:
+  > 1. `cd /opt/In-limbo && git fetch origin main && git pull --ff-only origin main`
+  > 2. `docker compose up -d --build`
+  > 3. Controleer `docker compose ps`, de backend-healthcheck en `docker compose logs --tail=100`.
+  > Stop bij een build- of healthcheckfout en stel een rollback voor.
 - **Confirmation first**: always present a plan and get Samuel's explicit approval before writing
   any code — bug reports included (diagnose, propose the fix, wait for the go-ahead).
 - **Task list**: feature wishes and completed work live in Samuel's Google Drive to-do document

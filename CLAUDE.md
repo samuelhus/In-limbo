@@ -39,6 +39,18 @@ per embedded convention (see that README for why it lives in this monorepo rathe
 - Tests: `yarn test` (craco test / CRA Jest runner) — no test files exist yet in `src/`.
 - Needs `REACT_APP_BACKEND_URL` (e.g. `http://localhost:8001`) in `frontend/.env` to reach the backend.
 
+## Workflow na merge en deployment
+
+Na elke merge naar `main` krijgt Samuel de volgende prompt in de chat. Een deployment is pas toegestaan
+na een nieuwe expliciete bevestiging:
+
+> Na de merge naar `main` wil ik de productieserver updaten. Controleer eerst de merge-commit op GitHub
+> en toon een plan. Wijzig de server pas na mijn expliciete bevestiging. Gebruik daarna:
+> 1. `cd /opt/In-limbo && git fetch origin main && git pull --ff-only origin main`
+> 2. `docker compose up -d --build`
+> 3. Controleer `docker compose ps`, de backend-healthcheck en `docker compose logs --tail=100`.
+> Stop bij een build- of healthcheckfout en stel een rollback voor.
+
 ## Backend architecture
 
 - `server.py` is the bootstrap: Sentry init, Cloudinary config, CORS, mounts every router in `routes/` under
