@@ -1199,6 +1199,12 @@
   },
 
   "kiosk": {
+    "login_overline": "Beveiligd startmenu",
+    "login_title": "Kiosk-wachtwoord",
+    "login_description": "Geef het kiosk-wachtwoord in om het startmenu te openen.",
+    "password_label": "Wachtwoord",
+    "login_button": "Kiosk openen",
+    "login_error": "Het kiosk-wachtwoord is onjuist. Probeer opnieuw.",
     "tiles": {
       "checkout": "Uitchecken",
       "catalogus": "Catalogus doorbladeren",

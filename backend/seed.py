@@ -104,28 +104,16 @@ async def seed(db) -> None:
             )
 
     # 1b. Kiosk-account ---------------------------------------------------
-    # Eén vast, gedeeld systeemaccount waarmee /kiosk automatisch inlogt (zie
-    # routes/auth.py::kiosk_login, opgezocht via het gedeelde KIOSK_EMAIL uit
-    # deps.py) — los van de anonieme "kiosk-modus"-laag (il_kiosk_mode,
-    # PRD_kiosk_modus.md). Draait, net als het admin-account hierboven,
-    # altijd (ongeacht SEED_TEST_DATA).
-    #
-    # Het wachtwoord van dit account wordt NOOIT gebruikt: kiosk-login gaat
-    # rechtstreeks op basis van KIOSK_EMAIL. Daarom wordt het default
-    # ("Kiosk123!") bewust onbruikbaar gemaakt ("!" kan nooit matchen met
-    # verify_password), zodat niemand via de gewone /auth/login met een
-    # bekend wachtwoord een kiosk-sessie kan nemen. Zet enkel een
-    # KIOSK_PASSWORD als je bewust een bruikbaar wachtwoord op dit
-    # systeemaccount wilt (af te raden).
-    kiosk_password = os.environ.get("KIOSK_PASSWORD")
+    # Eén vast, gedeeld systeemaccount voor het beveiligde startmenu (zie
+    # routes/auth.py::kiosk_login, opgezocht via KIOSK_EMAIL). Het account heeft
+    # geen wachtwoord voor gewone login; startmenu-toegang verloopt via
+    # KIOSK_MODE_PASSWORD. Draait altijd, ongeacht SEED_TEST_DATA.
     kiosk_user = await db.users.find_one({"email": KIOSK_EMAIL})
     if kiosk_user is None:
         await db.users.insert_one({
             "id": str(uuid.uuid4()),
             "email": KIOSK_EMAIL,
-            # Onbruikbaar wachtwoord: kiosk-login gebruikt het niet, en zo kan
-            # dit systeemaccount ook niet via /auth/login binnengekomen worden.
-            "passwordHash": hash_password(kiosk_password) if kiosk_password else "!",
+            "passwordHash": "!",
             "firstName": "Kiosk",
             "lastName": None,
             "phone": None,
@@ -136,25 +124,12 @@ async def seed(db) -> None:
             "dateLastLogin": None,
             "createdAt": _iso_now(),
         })
-    else:
-        if verify_password("Kiosk123!", kiosk_user["passwordHash"]):
-            # Bestaand account met nog het bekende default: eenmalig onbruikbaar
-            # maken (of zetten naar een expliciet gezette KIOSK_PASSWORD).
-            new_hash = hash_password(kiosk_password) if kiosk_password else "!"
-            await db.users.update_one(
-                {"email": KIOSK_EMAIL},
-                {"$set": {"passwordHash": new_hash}},
-            )
-            log.warning(
-                "seed: kiosk-account had nog het bekende default-wachtwoord "
-                "(Kiosk123!) — eenmalig onbruikbaar gemaakt (kiosk-login "
-                "gebruikt het wachtwoord niet)."
-            )
-        elif kiosk_password and not verify_password(kiosk_password, kiosk_user["passwordHash"]):
-            log.warning(
-                "seed: KIOSK_PASSWORD komt niet overeen met het opgeslagen "
-                "wachtwoord van het kiosk-account — wordt NIET overschreven."
-            )
+    elif kiosk_user.get("passwordHash") != "!":
+        await db.users.update_one(
+            {"id": kiosk_user["id"]},
+            {"$set": {"passwordHash": "!"}},
+        )
+        log.warning("seed: kiosk-account wachtwoord is onbruikbaar gemaakt.")
 
     # 2. Validated orgs --------------------------------------------------
     if not SEED_TEST_DATA:
