@@ -59,7 +59,7 @@ export default function InstagramTemplate({ listing }) {
             In het magazijn · Au dépôt
           </p>
           <p style={{ color: '#14532D', fontSize: '26px', fontWeight: '500', margin: '10px 0 0', lineHeight: 1.4 }}>
-            Ouvert — chaque jeudi de 10-16h et le premier samedi du mois 14-17h
+            Jeu-do 10:00-16:00 &amp; 1e sam-zat 14:00-17:00
           </p>
         </div>
       )}
