@@ -32,6 +32,17 @@ export default function InstagramTemplate({ listing }) {
 
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '64px 72px' }}>
 
+        {listing.status === 'in_magazijn' && (
+          <div style={{ backgroundColor: '#BBF7D0', padding: '20px 28px', display: 'inline-block', maxWidth: '100%', marginBottom: '40px' }}>
+            <p style={{ color: '#14532D', fontSize: '30px', fontWeight: '800', letterSpacing: '0.2em', textTransform: 'uppercase', margin: 0 }}>
+              In het magazijn · Au dépôt
+            </p>
+            <p style={{ color: '#14532D', fontSize: '26px', fontWeight: '500', margin: '12px 0 0', lineHeight: 1.4 }}>
+              Ouvert — chaque jeudi de 10-16h et le premier samedi du mois 14-17h
+            </p>
+          </div>
+        )}
+
         <h2 style={{ color: '#FFFFFF', fontSize: '80px', fontWeight: '800', lineHeight: '1.0', letterSpacing: '-0.02em', marginBottom: '32px' }}>
           {listing.title}
         </h2>
