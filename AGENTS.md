@@ -36,7 +36,9 @@ organisations/individuals who can use it. User-facing product language is Dutch
   Summary/Verification body.
 - **Merging**: when Samuel says "merge", mark the PR ready and merge it through GitHub
   (`gh pr ready` + `gh pr merge`); never push directly to `main`.
-- **Deploy na merge** (on the server, only after Samuel's explicit approval): use these copyable commands:
+- **Na elke merge naar `main`**: geef Samuel direct de onderstaande kopieerbare
+  commando's in het antwoord om zelf op de server uit te voeren. Voer de deployment
+  zelf niet uit zonder zijn expliciete goedkeuring:
   ```bash
   cd /opt/In-limbo
   git pull --ff-only origin main

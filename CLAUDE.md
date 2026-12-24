@@ -41,8 +41,8 @@ per embedded convention (see that README for why it lives in this monorepo rathe
 
 ## Workflow na merge en deployment
 
-Na elke merge naar `main` kan Samuel de volgende commando's op de server uitvoeren, alleen na expliciete
-bevestiging:
+Na elke merge naar `main` geeft de agent Samuel direct de volgende kopieerbare commando's in het antwoord
+om zelf op de server uit te voeren. Deployment wordt zelf niet uitgevoerd zonder zijn expliciete bevestiging:
 
 ```bash
 cd /opt/In-limbo
