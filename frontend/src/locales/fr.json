@@ -229,6 +229,7 @@
     "instagram_export_tooltip": "Exporter comme image Instagram",
     "instagram_share_tooltip": "Partager",
     "instagram_share_error": "Le partage a échoué. Réessayez.",
+    "instagram_export_error": "L'export a échoué. Réessayez.",
     "recurrent_badge": "Récurrent",
     "limited_view": "Connectez-vous pour voir l'offre complète",
     "load_more": "Charger plus",

@@ -14,6 +14,15 @@ const STATUS_KEYS = [
   { v: 'herbestemd', k: 'catalogus.filter_rehomed' },
 ];
 
+// De Web Share API met bestanden bestaat inmiddels óók op desktop
+// (Chrome/Edge op macOS/Windows) — de twee-tik-deel-flow is er voor mobiel
+// (iOS/Safari vereist een verse gebruikersactie vóór navigator.share()).
+// Op desktop downloaden we daarom altijd. iPadOS doet zich als Mac voor,
+// vandaar de maxTouchPoints-check.
+const isMobileDevice =
+  /Android|iPhone|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 function FilterPanel({ status, setStatus, onClose }) {
   const { t } = useTranslation();
   return (
@@ -70,23 +79,29 @@ function ListingTile({ item, isValidated, isAdmin }) {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        // Klaar, maar nog niet delen — toon nu de "Deel"-knop en wacht op een
-        // verse tik. Dát is de tik die navigator.share() rechtstreeks aanroept.
+      if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
+        // Mobiel: klaar, maar nog niet delen — toon nu de "Deel"-knop en wacht
+        // op een verse tik. Dát is de tik die navigator.share() rechtstreeks
+        // aanroept.
         setReadyFile(file);
         setExporting(false);
       } else {
-        // Geen Share API-ondersteuning (desktop) — hier speelt de
-        // gebruikersactie-vereiste niet, dus meteen downloaden zonder tweede tik.
+        // Desktop (of geen Share-API): meteen downloaden. De anchor komt in de
+        // DOM en de blob-URL pas later vrijgegeven — synchroon revoke na de
+        // klik breekt de download in Firefox/Safari af.
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.download = fileName;
-        link.href = URL.createObjectURL(blob);
+        link.href = url;
+        document.body.appendChild(link);
         link.click();
-        URL.revokeObjectURL(link.href);
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         setExporting(false);
       }
     } catch (err) {
       console.error('Export mislukt:', err);
+      alert(t('catalogus.instagram_export_error'));
       setExporting(false);
     }
   };

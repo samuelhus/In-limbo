@@ -229,6 +229,7 @@
     "instagram_export_tooltip": "Exporteer als Instagram-afbeelding",
     "instagram_share_tooltip": "Delen",
     "instagram_share_error": "Delen is mislukt. Probeer opnieuw.",
+    "instagram_export_error": "De export is mislukt. Probeer opnieuw.",
     "recurrent_badge": "Terugkerend",
     "limited_view": "Log in voor de volledige aanbieding",
     "load_more": "Meer laden",
