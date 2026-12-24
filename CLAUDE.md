@@ -39,6 +39,17 @@ per embedded convention (see that README for why it lives in this monorepo rathe
 - Tests: `yarn test` (craco test / CRA Jest runner) — no test files exist yet in `src/`.
 - Needs `REACT_APP_BACKEND_URL` (e.g. `http://localhost:8001`) in `frontend/.env` to reach the backend.
 
+## Workflow na merge en deployment
+
+Na elke merge naar `main` kan Samuel de volgende commando's op de server uitvoeren, alleen na expliciete
+bevestiging:
+
+```bash
+cd /opt/In-limbo
+git pull --ff-only origin main
+docker compose up -d --build
+```
+
 ## Backend architecture
 
 - `server.py` is the bootstrap: Sentry init, Cloudinary config, CORS, mounts every router in `routes/` under
