@@ -526,6 +526,7 @@ class CheckoutItem(BaseModel):
 class CheckoutCreate(BaseModel):
     organisationId: str
     items: List[CheckoutItem] = Field(..., min_length=1)
+    website: Optional[str] = None
     # Enkel relevant/toegelaten wanneer de gekozen organisatie studentCheckout
     # heeft aanstaan (zie routes/checkout.py, dat dit ook serverzijdig checkt).
     checkoutBy: Optional[Literal["student", "user"]] = None

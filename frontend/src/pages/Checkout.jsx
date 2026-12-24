@@ -54,6 +54,7 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmedTotal, setConfirmedTotal] = useState(0);
+  const [website, setWebsite] = useState('');
 
   // Enkel relevant voor organisaties met studentCheckout aan (zie admin).
   const [checkoutBy, setCheckoutBy] = useState(null); // null | 'student' | 'user'
@@ -116,10 +117,11 @@ setTimeout(() => materialSelectRef.current?.focus(), 0);
       const { data } = await api.post('/checkout', {
         organisationId: selectedOrg.id,
         items: items,
+        website: website,
         ...(checkoutBy === 'student' ? { checkoutBy: 'student', studentEmail: studentEmail.trim() } : {}),
         ...(checkoutBy === 'user' ? { checkoutBy: 'user', pickedUserId } : {}),
       });
-      setConfirmedTotal(data.totalWeightKg);
+      setConfirmedTotal(data.totalWeightKg ?? totalKg);
       setStep(4);
     } catch (e) {
       setError(formatApiError(e) || 'Er liep iets mis. Probeer opnieuw.');
@@ -134,6 +136,7 @@ setTimeout(() => materialSelectRef.current?.focus(), 0);
     setCheckoutBy(null);
     setStudentEmail('');
     setPickedUserId('');
+    setWebsite('');
   };
 
   const resetAll = () => {
@@ -149,6 +152,7 @@ setTimeout(() => materialSelectRef.current?.focus(), 0);
     setCheckoutBy(null);
     setStudentEmail('');
     setPickedUserId('');
+    setWebsite('');
   };
 
   // Voor organisaties met studentCheckout aan moet de keuze afgerond zijn
@@ -160,6 +164,18 @@ setTimeout(() => materialSelectRef.current?.focus(), 0);
 
   return (
     <div className="min-h-screen bg-background" data-testid="checkout-page">
+      <div className="absolute left-[-9999px] top-[-9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+        <label htmlFor="checkout-website">Website</label>
+        <input
+          id="checkout-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-12">
         <p className="overline mb-3">In Limbo · {t('nav.warehouse')}</p>
         <h1 className="text-4xl font-bold tracking-tight mb-2">{t('checkout.title')}</h1>
