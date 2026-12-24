@@ -41,15 +41,14 @@ per embedded convention (see that README for why it lives in this monorepo rathe
 
 ## Workflow na merge en deployment
 
-Na elke merge naar `main` krijgt Samuel de volgende prompt in de chat. Een deployment is pas toegestaan
-na een nieuwe expliciete bevestiging:
+Na elke merge naar `main` kan Samuel de volgende commando's op de server uitvoeren, alleen na expliciete
+bevestiging:
 
-> Na de merge naar `main` wil ik de productieserver updaten. Controleer eerst de merge-commit op GitHub
-> en toon een plan. Wijzig de server pas na mijn expliciete bevestiging. Gebruik daarna:
-> 1. `cd /opt/In-limbo && git fetch origin main && git pull --ff-only origin main`
-> 2. `docker compose up -d --build`
-> 3. Controleer `docker compose ps`, de backend-healthcheck en `docker compose logs --tail=100`.
-> Stop bij een build- of healthcheckfout en stel een rollback voor.
+```bash
+cd /opt/In-limbo
+git pull --ff-only origin main
+docker compose up -d --build
+```
 
 ## Backend architecture
 
