@@ -34,7 +34,7 @@ function getMagazijnStatus() {
   const day = now.getDay();
   const totalMin = now.getHours() * 60 + now.getMinutes();
   const isOpen = (day === 4 && totalMin >= 600 && totalMin < 960)
-    || (day === 6 && now.getDate() <= 7 && totalMin >= 720 && totalMin < 1020);
+    || (day === 6 && now.getDate() <= 7 && totalMin >= 840 && totalMin < 1020);
   if (isOpen) {
     const closeMin = (day === 4 ? 960 : 1020) - totalMin;
     return {
@@ -50,7 +50,7 @@ function getMagazijnStatus() {
   thursday.setHours(10, 0, 0, 0);
   const firstSaturday = (year, month) => {
     const first = new Date(year, month, 1);
-    return new Date(year, month, 1 + ((6 - first.getDay() + 7) % 7), 12, 0, 0, 0);
+    return new Date(year, month, 1 + ((6 - first.getDay() + 7) % 7), 14, 0, 0, 0);
   };
   let saturday = firstSaturday(now.getFullYear(), now.getMonth());
   if (saturday <= now) {
