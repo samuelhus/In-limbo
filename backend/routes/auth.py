@@ -1,4 +1,5 @@
 """Auth endpoints: registratie, login, logout, current user, password reset."""
+import os
 import secrets
 import uuid
 import asyncio
@@ -10,11 +11,12 @@ from slowapi.util import get_remote_address
 from deps import db, now_iso, strip_mongo, limiter, generate_unique_org_slug, KIOSK_EMAIL
 from models import (
     RegisterNewOrg, RegisterExistingOrg, RegisterDonateur, LoginRequest,
-    PasswordResetRequest, PasswordResetConfirm,
+    KioskLoginRequest, PasswordResetRequest, PasswordResetConfirm,
 )
 from auth import (
-    hash_password, verify_password, create_access_token,
-    set_auth_cookie, clear_auth_cookie, get_current_user,
+    hash_password, verify_password, create_access_token, create_kiosk_token,
+    set_auth_cookie, clear_auth_cookie, get_current_user, verify_kiosk_password,
+    KIOSK_SESSION_MINUTES,
 )
 from notifications import (
     notify_admins_new_registration, send_email, render_email, FRONTEND_URL, pick_lang,
@@ -235,6 +237,8 @@ async def login(request: Request, body: LoginRequest = Body(...), response: Resp
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(body.password, user["passwordHash"]):
         raise HTTPException(status_code=401, detail=msg("login_failed", request))
+    if user.get("role") == "kiosk":
+        raise HTTPException(status_code=403, detail="Kiosk-account kan niet via gewone login")
 
     now = now_iso()
     await db.users.update_one({"id": user["id"]}, {"$set": {"dateLastLogin": now}})
@@ -266,26 +270,30 @@ async def me(user: dict = Depends(get_current_user)):
 
 
 @router.post("/auth/kiosk-login")
-@limiter.limit("30/minute")
-async def kiosk_login(request: Request, response: Response = None):
-    """Logt in op het ene, vaste kiosk-systeemaccount (gezocht via het
-    gedeelde KIOSK_EMAIL uit deps.py, niet via role — zo blijft dit uniek
-    ondubbelzinnig, ook al zou een admin ooit per ongeluk role=="kiosk" aan
-    een ander account toekennen) — geen wachtwoord nodig, dit is bedoeld als
-    stille, automatische login vanaf het kiosk-startmenu
-    (frontend/src/pages/Kiosk.jsx, bij elk bezoek en na elke idle-/
-    handmatige reset). Overschrijft gewoon de bestaande il_token-cookie, wat
-    meteen ook doet wat er nodig is als er toevallig al een ander account
-    ingelogd was op dat toestel.
+@limiter.limit("5/minute")
+async def kiosk_login(request: Request, body: KioskLoginRequest, response: Response = None):
+    settings = await db.kiosk_settings.find_one({"_id": "kiosk_auth"})
+    password_hash = (settings or {}).get("passwordHash")
+    configured_password = os.environ.get("KIOSK_MODE_PASSWORD")
+    if password_hash:
+        valid = verify_password(body.password, password_hash)
+    elif configured_password:
+        valid = verify_kiosk_password(body.password, configured_password)
+    else:
+        raise HTTPException(status_code=503, detail="Kiosk-login is niet geconfigureerd")
+    if not valid:
+        raise HTTPException(status_code=401, detail="Ongeldig kiosk-wachtwoord")
 
-    Los van de anonieme "kiosk-modus"-laag (il_kiosk_mode in localStorage,
-    zie prd/PRD_kiosk_modus.md) — dit is een echt, beperkt account, geen
-    vlag. Zie models.py::UserRole voor het onderscheid."""
-    kiosk_user = await db.users.find_one({"email": KIOSK_EMAIL})
+    kiosk_user = await db.users.find_one({"email": KIOSK_EMAIL, "role": "kiosk"})
     if not kiosk_user:
         raise HTTPException(500, "Kiosk-account niet gevonden — controleer of seed.py is uitgevoerd")
-    token = create_access_token(kiosk_user["id"], kiosk_user["email"], "kiosk")
-    set_auth_cookie(response, token)
+    session_version = (settings or {}).get("sessionVersion", 0)
+    token = create_kiosk_token(
+        kiosk_user["id"],
+        kiosk_user["email"],
+        session_version=session_version,
+    )
+    set_auth_cookie(response, token, max_age_minutes=KIOSK_SESSION_MINUTES)
     return strip_mongo(dict(kiosk_user))
 
 

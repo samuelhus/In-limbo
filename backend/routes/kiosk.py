@@ -1,19 +1,23 @@
-"""Kiosk-mededelingen (zie prd/PRD_kiosk_modus.md §6.6/§8). Los van het
+"""Kiosk-mededelingen en admin-wachtwoordbeheer (zie prd/PRD_kiosk_modus.md §6.6/§6.7). Los van het
 bestaande Meldingen-systeem (admin-alerts, zie CLAUDE.md-sectie "Notificaties
 vs. Meldingen vs. Berichten") — een kiosk-mededeling gaat de andere richting
 op: een admin stuurt een boodschap náár de kioskbezoekers (banner op /kiosk),
 geen signaal náár de admin.
 """
 from __future__ import annotations
+import asyncio
+import logging
 import uuid
 
 from fastapi import APIRouter, HTTPException, Depends
+from pymongo import ReturnDocument
 
 from deps import db, now_iso
-from models import KioskMessageCreate, KioskMessageUpdate
-from auth import get_admin_user
+from models import KioskMessageCreate, KioskMessageUpdate, KioskPasswordUpdate
+from auth import get_admin_user, hash_password, verify_password
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 def _serialize(doc: dict) -> dict:
@@ -30,6 +34,40 @@ def _serialize(doc: dict) -> dict:
         "createdAt": doc["createdAt"],
         "updatedAt": doc.get("updatedAt", doc["createdAt"]),
     }
+
+
+@router.put("/admin/kiosk/password")
+async def update_kiosk_password(body: KioskPasswordUpdate, admin: dict = Depends(get_admin_user)):
+    admin_record = await db.users.find_one({"id": admin["id"]})
+    if not admin_record or not verify_password(body.currentPassword, admin_record.get("passwordHash", "")):
+        raise HTTPException(status_code=403, detail="Huidig admin-wachtwoord is onjuist")
+
+    now = now_iso()
+    password_hash = await asyncio.to_thread(hash_password, body.password)
+    settings = await db.kiosk_settings.find_one_and_update(
+        {"_id": "kiosk_auth"},
+        {
+            "$set": {
+                "passwordHash": password_hash,
+                "updatedAt": now,
+                "updatedByAdminId": admin["id"],
+            },
+            "$setOnInsert": {"createdAt": now},
+            "$inc": {"sessionVersion": 1},
+        },
+        upsert=True,
+        return_document=ReturnDocument.AFTER,
+    )
+    try:
+        await db.kiosk_password_events.insert_one({
+            "id": str(uuid.uuid4()),
+            "adminId": admin["id"],
+            "changedAt": now,
+            "sessionVersion": settings["sessionVersion"],
+        })
+    except Exception:
+        logger.warning("Kiosk-wachtwoord auditlog mislukt", exc_info=True)
+    return {"ok": True}
 
 
 @router.get("/kiosk/messages")

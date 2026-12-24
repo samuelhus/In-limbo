@@ -185,6 +185,15 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class KioskLoginRequest(BaseModel):
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class KioskPasswordUpdate(BaseModel):
+    currentPassword: str = Field(..., min_length=1, max_length=128)
+    password: str = Field(..., min_length=8, max_length=128)
+
+
 class PasswordResetRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     email: EmailStr

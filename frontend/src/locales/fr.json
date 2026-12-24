@@ -1199,6 +1199,12 @@
   },
 
   "kiosk": {
+    "login_overline": "Menu sécurisé",
+    "login_title": "Mot de passe du kiosque",
+    "login_description": "Saisissez le mot de passe du kiosque pour ouvrir le menu.",
+    "password_label": "Mot de passe",
+    "login_button": "Ouvrir le kiosque",
+    "login_error": "Le mot de passe du kiosque est incorrect. Veuillez réessayer.",
     "tiles": {
       "checkout": "Sortie de matériel",
       "catalogus": "Parcourir le catalogue",

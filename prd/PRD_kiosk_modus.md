@@ -29,10 +29,11 @@ daarvoor iemand fysiek een briefje moet ophangen.
    een overzichtelijk startmenu met de vier kiosk-taken (check-out, catalogus,
    spel, inspiratie), zonder dat ze eerst moeten weten waar die pagina's op de
    normale site staan.
-2. **Vrij en zonder wrijving** — eenmaal gekozen, werkt elke pagina exact zoals
-   op de gewone site (geen aangepaste layout, geen extra stappen, geen login
-   vereist) — en bezoekers kunnen, als ze dat willen, ook gewoon verder over de
-   site navigeren (bv. via de bestaande header) zoals elke andere bezoeker.
+2. **Vrij en zonder wrijving na ontgrendeling** — zodra de kiosk-sessie actief is,
+   werkt elke pagina exact zoals op de gewone site (geen aangepaste layout of
+   extra login voor de vier publieke taken) — en bezoekers kunnen, als ze dat
+   willen, ook gewoon verder over de site navigeren (bv. via de bestaande header)
+   zoals elke andere bezoeker. Het startmenu zelf vraagt een kiosk-wachtwoord.
 3. **Schone lei tussen bezoekers** — na 5 minuten inactiviteit (met een
    zichtbare aftelklok in de laatste 20 seconden) keert de kiosk automatisch
    terug naar het startmenu én worden eventuele ingelogde sessies (platform-
@@ -54,7 +55,8 @@ een configuratie van het fysieke toestel, niet van de webapplicatie — zie §12
 
 Kiosk-modus is een **puur client-side, additieve laag** bovenop de bestaande,
 al-publieke pagina's, aangevuld met één nieuwe, kleine backend-feature
-(kiosk-mededelingen, §6.6). Geen van de vier kiosktaken vereist een login:
+(kiosk-mededelingen, §6.6). Het startmenu `/kiosk` vraagt een kiosk-wachtwoord;
+de vier onderliggende kiosktaken vereisen zelf geen login:
 
 | Onderdeel | Route | Auth vandaag |
 |---|---|---|
@@ -94,8 +96,9 @@ bovenop de bestaande UI:
   maar de vlag blijft ook gewoon staan tussen paginabezoeken/herladingen door
   binnen diezelfde sessie (persistente `localStorage`, niet `sessionStorage`).
 - Voor het geval de kiosk-URL toch los van de Pi in een gewone browser bezocht
-  wordt (bv. door personeel dat wil testen): één bezoek aan `/kiosk` volstaat om
-  dezelfde kiosk-chrome ook op dat toestel te activeren, zonder verdere setup.
+  wordt (bv. door personeel dat wil testen): één bezoek aan `/kiosk` activeert
+  dezelfde kiosk-chrome, maar het startmenu vraagt het kiosk-wachtwoord voordat
+  de tegels zichtbaar zijn.
 - `/kiosk` wordt nergens gelinkt vanuit de normale site-navigatie (geen
   header-link) — het is een onvermelde URL, wat het risico beperkt dat een
   gewone bezoeker er per ongeluk in terechtkomt (zie ook §13, aanvaard risico).
@@ -124,7 +127,10 @@ layout"):
 
 ### 6.1 Startmenu (`/kiosk`)
 - Nieuwe route `/kiosk` → nieuwe pagina `frontend/src/pages/Kiosk.jsx`, publiek
-  (geen `<ProtectedRoute>`, zelfde patroon als `/checkout`).
+  toegankelijk (geen `<ProtectedRoute>`), maar het startmenu toont een
+  wachtwoordformulier totdat de backend een kiosk-sessie heeft aangemaakt.
+- Bij het laden wordt geen automatische login meer uitgevoerd; het wachtwoord
+  wordt uitsluitend via `POST /auth/kiosk-login` gecontroleerd.
 - Vier grote knoppen/tegels, elk navigeert naar de bestaande route
   (`/checkout`, `/catalogus`, `/spel`, `/inspiratie`) — geen wijziging aan die
   pagina's zelf.
@@ -179,9 +185,8 @@ automatische idle-reset:
   modus uitschakelen op dit toestel?". Bevestigen wist `il_kiosk_mode` uit
   `localStorage` en navigeert naar `/` (normale landingspagina, kiosk-chrome
   meteen weg).
-- Geen wachtwoord/PIN vereist (bewust — zie §11), enkel de extra tussenstap
-  (menu openen + bevestigen) om per-ongeluk-uitschakelen door een gewone
-  kioskgebruiker te vermijden.
+- Uitschakelen vereist een actieve kiosk-sessie en een bevestiging, maar geen
+  aparte PIN. De bestaande reset-routine logt de kiosk- en spel-sessie uit.
 
 ### 6.6 Kiosk-mededelingen (banner + admin-beheer)
 - Nieuw, **apart** concept van de bestaande "Meldingen" (admin-alerts, zie
@@ -214,6 +219,12 @@ automatische idle-reset:
   bell-badge/meldingenbadge in `AdminPanel.jsx`) zodat een bericht dat een
   admin net (de)activeert, ook verschijnt/verdwijnt zonder dat iemand het
   kiosk-toestel manueel moet herladen.
+
+### 6.7 Kiosk-wachtwoordbeheer
+- Admins kunnen het kiosk-wachtwoord wijzigen via het Kiosk-tabblad en `PUT /api/admin/kiosk/password` (alleen achter `get_admin_user`). De admin moet hun huidige admin-wachtwoord invoeren ter autorisatie.
+- Het nieuwe wachtwoord moet minimaal 8 tekens lang zijn en wordt als bcrypt-hash opgeslagen in het singleton-document `kiosk_settings` met `_id: "kiosk_auth"`. Het wachtwoord of de hash wordt nooit via de API teruggegeven.
+- `KIOSK_MODE_PASSWORD` is alleen een bootstrap-fallback wanneer er nog geen admin-gehasht wachtwoord bestaat; een opgeslagen hash heeft altijd prioriteit.
+- Elke wijziging verhoogt atomisch `sessionVersion`. Kiosk-tokens dragen deze versie als `kvs`; tokens met een oude versie worden geweigerd. Een auditrecord wordt best-effort weggeschreven naar `kiosk_password_events`.
 
 ## 7. Datamodel (voorstel, aansluitend bij bestaande conventies in `backend/models.py`)
 
@@ -263,6 +274,7 @@ bestaande collecties nodig — dit is volledig los van `db.reports`
 | `POST` | `/api/admin/kiosk/messages` | Admin | Nieuw bericht aanmaken |
 | `PATCH` | `/api/admin/kiosk/messages/{id}` | Admin | Bericht bewerken (tekst/type/actief) |
 | `DELETE` | `/api/admin/kiosk/messages/{id}` | Admin | Bericht verwijderen |
+| `PUT` | `/api/admin/kiosk/password` | Admin | Kiosk-wachtwoord hashed opslaan en bestaande sessies ongeldig maken |
 
 Nieuw routerbestand `backend/routes/kiosk.py`, gemount in `server.py` zoals de
 overige routers (`app.include_router(kiosk.router, prefix="/api", ...)`).
@@ -274,7 +286,9 @@ buiten de bestaande `limiter`-standaard.
 
 | Bestand | Wijziging |
 |---|---|
-| `backend/routes/kiosk.py` | **Nieuw** — publieke + admin-routes voor kiosk-mededelingen (§8) |
+| `backend/routes/kiosk.py` | Publieke + admin-routes voor kiosk-mededelingen en admin-wachtwoordbeheer (§6.7/§8) |
+| `backend/routes/auth.py`, `backend/auth.py`, `backend/models.py` | Backend-gecontroleerde kiosk-login, hashed wachtwoordcontrole en sessieversie-validatie |
+| `frontend/src/pages/admin/AdminKiosk.jsx` | Write-only formulier voor admin-wachtwoordbeheer naast kiosk-mededelingen |
 | `backend/models.py` | **Nieuw** — `KioskMessageType`, `KioskMessageCreate`, `KioskMessageUpdate`, `KioskMessagePublic` (§7) |
 | `backend/server.py` | Nieuwe router mounten naast de bestaande (`routes/kiosk.py`) |
 | `frontend/src/pages/Kiosk.jsx` | **Nieuw** — startmenu (vier tegels + mededelingen-banner) |
@@ -324,11 +338,13 @@ Geen wijzigingen aan `Checkout.jsx`, `Catalogus.jsx`, `Game.jsx`,
   in het magazijn te tonen. Admins moeten zich ervan bewust zijn dat een
   mededeling geen interne/gevoelige informatie mag bevatten (dit is een
   redactionele richtlijn, geen technische beperking).
-- Bewust **geen wachtwoord/PIN** om kiosk-modus te activeren of te
-  deactiveren: dit is een UI-gemak-schakelaar, geen beveiligingsgrens — het
-  toestel zelf (fysieke plaatsing in het magazijn) is de eigenlijke
-  toegangscontrole. Het admin-tabblad om mededelingen te beheren zit wél al
-  achter de bestaande admin-login (`Depends(get_admin_user)`).
+- Het startmenu `/kiosk` vereist een backend-gecontroleerd kiosk-wachtwoord.
+  Admins kunnen dit via het Kiosk-tabblad wijzigen; de hash wordt niet via de API
+  teruggegeven en `KIOSK_MODE_PASSWORD` is alleen een bootstrap-fallback. De vier
+  onderliggende pagina's blijven publiek; het wachtwoord vervangt geen correcte
+  autorisatie op die endpoints. Kiosk-sessies zijn kortlevend, worden bij
+  wachtwoordwijziging ongeldig en bij reset of uitschakeling uitgelogd. Het
+  admin-tabblad zit achter de bestaande admin-login (`Depends(get_admin_user)`).
 
 ## 12. Out of scope voor v1
 
@@ -340,7 +356,8 @@ Geen wijzigingen aan `Checkout.jsx`, `Catalogus.jsx`, `Game.jsx`,
 - Het spel toevoegen aan de normale site-navigatie (header) — blijft, zoals
   vandaag, enkel bereikbaar via een directe link (nu ook via het kiosk-
   startmenu), niet via de hoofdnavigatie.
-- Wachtwoord/PIN-beveiliging voor het activeren/deactiveren van kiosk-modus.
+- Apart wachtwoord voor het uitschakelen van kiosk-modus; uitschakelen vereist
+  de actieve kiosk-sessie en een bevestiging.
 - Kiosk-gebruiksstatistieken/analytics (hoe vaak wordt de kiosk gebruikt, welk
   onderdeel het populairst is, ...) — mogelijk nuttige latere uitbreiding, niet
   gevraagd voor v1.
@@ -358,14 +375,10 @@ Geen wijzigingen aan `Checkout.jsx`, `Catalogus.jsx`, `Game.jsx`,
 
 ## 13. Aanvaarde risico's
 
-1. **Onvermelde URL als enige bescherming**: `/kiosk` wordt nergens gelinkt,
-   maar is technisch bereikbaar voor eender wie de URL raadt/typt. In de
-   praktijk laadt enkel de Raspberry Pi deze URL automatisch (§4); een gewone
-   bezoeker zou hem toevallig moeten raden. Gevolg van dat randgeval zou zijn
-   dat die persoon op zijn eigen toestel per ongeluk kiosk-modus activeert
-   (idle-timeout + zwevende knop verschijnen dan ook bij hem). Impact laag:
-   geen a-priori destructieve actie, en `il_kiosk_mode` uitzetten kost twee
-   klikken (§6.5) — geen wachtwoord-lek of data-risico.
+1. **Deelbaar kiosk-wachtwoord**: het wachtwoord beveiligt het startmenu, maar
+   is geen fysiek toegangscontrolesysteem. Gebruik een apart sterk wachtwoord,
+   rate limiting en korte sessies. De onderliggende publieke endpoints moeten
+   daarnaast correct worden geautoriseerd.
 2. **`localStorage` kan gewist worden** (bv. browserdata wissen, private
    modus): kiosk-modus zou dan ongewild uitstaan tot personeel `/kiosk` opnieuw
    bezoekt. Geaccepteerd voor v1 — geen server-side registratie van welke

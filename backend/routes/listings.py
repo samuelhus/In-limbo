@@ -37,7 +37,7 @@ def _public_listing_view(listing: dict, viewer: dict | None) -> dict:
     lst = strip_mongo(dict(listing))
     # searchKeywords is server-only — never exposed in any response
     lst.pop("searchKeywords", None)
-    if viewer and viewer.get("status") == "validated" and viewer.get("role") != "donateur":
+    if viewer and viewer.get("status") == "validated" and viewer.get("role") not in ("donateur", "kiosk"):
         return lst
     if viewer and viewer.get("role") == "donateur":
         lst.pop("userId", None)
