@@ -18,8 +18,9 @@ from auth import (
     set_auth_cookie, clear_auth_cookie, get_current_user, verify_kiosk_password,
     KIOSK_SESSION_MINUTES,
 )
+from email_templates import build_email
 from notifications import (
-    notify_admins_new_registration, send_email, render_email, FRONTEND_URL, pick_lang,
+    notify_admins_new_registration, send_email, FRONTEND_URL, pick_lang,
     sync_user_to_resend,
 )
 
@@ -337,34 +338,38 @@ async def forgot_password(request: Request, body: PasswordResetRequest = Body(..
 
     reset_url = f"{FRONTEND_URL}/wachtwoord-reset?token={token}"
     first = user.get("firstName") or user.get("username") or "daar"
+    first_fr = user.get("firstName") or user.get("username") or ""
     lang = pick_lang(user)
     if lang == "fr":
-        first_fr = user.get("firstName") or user.get("username") or ""
-        html = render_email(
-            title="Réinitialiser votre mot de passe",
-            body_lines=[
+        fallback = {
+            "title": "Réinitialiser votre mot de passe",
+            "subject": "Réinitialiser votre mot de passe — In Limbo",
+            "body_lines": [
                 f"Bonjour {first_fr},",
                 "Vous avez demandé à réinitialiser votre mot de passe.",
                 "Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe. Ce lien est valable 24 heures.",
                 "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.",
             ],
-            cta_text="Définir un nouveau mot de passe →",
-            cta_url=reset_url,
-        )
-        subject = "Réinitialiser votre mot de passe — In Limbo"
+            "cta_text": "Définir un nouveau mot de passe →",
+            "cta_url": reset_url,
+        }
     else:
-        html = render_email(
-            title="Wachtwoord opnieuw instellen",
-            body_lines=[
+        fallback = {
+            "title": "Wachtwoord opnieuw instellen",
+            "subject": "Wachtwoord opnieuw instellen — In Limbo",
+            "body_lines": [
                 f"Dag {first},",
                 "Je hebt gevraagd om je wachtwoord opnieuw in te stellen.",
                 "Klik op onderstaande knop om een nieuw wachtwoord in te stellen. De link is 24 uur geldig.",
                 "Als je dit niet zelf hebt aangevraagd, kan je deze e-mail negeren.",
             ],
-            cta_text="Stel nieuw wachtwoord in →",
-            cta_url=reset_url,
-        )
-        subject = "Wachtwoord opnieuw instellen — In Limbo"
+            "cta_text": "Stel nieuw wachtwoord in →",
+            "cta_url": reset_url,
+        }
+    html, subject = await build_email(
+        "password_reset_request", lang,
+        {"first": first, "first_fr": first_fr}, db, fallback,
+    )
     asyncio.create_task(send_email(
         to_email=email,
         subject=subject,
@@ -406,32 +411,36 @@ async def reset_password(request: Request, body: PasswordResetConfirm = Body(...
     user = await db.users.find_one({"id": record["userId"]})
     if user:
         first = user.get("firstName") or user.get("username") or "daar"
+        first_fr = user.get("firstName") or user.get("username") or ""
         lang = pick_lang(user)
         if lang == "fr":
-            first_fr = user.get("firstName") or user.get("username") or ""
-            html = render_email(
-                title="Mot de passe modifié",
-                body_lines=[
+            fallback = {
+                "title": "Mot de passe modifié",
+                "subject": "Votre mot de passe a été modifié — In Limbo",
+                "body_lines": [
                     f"Bonjour {first_fr},",
                     "Votre mot de passe a été modifié avec succès.",
                     "Si vous n'êtes pas à l'origine de ce changement, contactez-nous immédiatement via info@inlimbo.be.",
                 ],
-                cta_text="Se connecter →",
-                cta_url=f"{FRONTEND_URL}/login",
-            )
-            subject = "Votre mot de passe a été modifié — In Limbo"
+                "cta_text": "Se connecter →",
+                "cta_url": f"{FRONTEND_URL}/login",
+            }
         else:
-            html = render_email(
-                title="Wachtwoord gewijzigd",
-                body_lines=[
+            fallback = {
+                "title": "Wachtwoord gewijzigd",
+                "subject": "Je wachtwoord is gewijzigd — In Limbo",
+                "body_lines": [
                     f"Dag {first},",
                     "Je wachtwoord is succesvol gewijzigd.",
                     "Als je dit niet zelf hebt gedaan, neem dan onmiddellijk contact op via info@inlimbo.be.",
                 ],
-                cta_text="Inloggen →",
-                cta_url=f"{FRONTEND_URL}/login",
-            )
-            subject = "Je wachtwoord is gewijzigd — In Limbo"
+                "cta_text": "Inloggen →",
+                "cta_url": f"{FRONTEND_URL}/login",
+            }
+        html, subject = await build_email(
+            "password_reset_confirmation", lang,
+            {"first": first, "first_fr": first_fr}, db, fallback,
+        )
         asyncio.create_task(send_email(
             to_email=user["email"],
             subject=subject,

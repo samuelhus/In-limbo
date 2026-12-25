@@ -7,8 +7,9 @@ from fastapi import APIRouter, HTTPException, Depends
 from deps import db, now_iso, strip_mongo
 from models import ApplicationCreate, SelectApplicantBody
 from auth import get_validated_user, get_donateur_or_validated_user
+from email_templates import build_email
 from notifications import (
-    create_notification, maybe_send_email, render_email, FRONTEND_URL, pick_lang,
+    create_notification, maybe_send_email, FRONTEND_URL, pick_lang,
 )
 from routes.listings import _require_listing_owner_or_admin
 
@@ -77,19 +78,26 @@ async def apply_to_listing(
     lang = pick_lang(offerer)
     if lang == "fr":
         applicant_msg_fr = f'{applicant_name} a soumis une demande pour "{listing.get("title","")}"'
-        html = render_email(
-            "Nouvelle demande sur votre annonce",
-            [applicant_msg_fr + ".", "Consultez la motivation et décidez qui sera le destinataire."],
-            cta_text="Voir la demande →", cta_url=cta_url,
-        )
-        subject = "Nouvelle demande sur votre annonce"
+        fallback = {
+            "title": "Nouvelle demande sur votre annonce",
+            "subject": "Nouvelle demande sur votre annonce",
+            "body_lines": [applicant_msg_fr + ".", "Consultez la motivation et décidez qui sera le destinataire."],
+            "cta_text": "Voir la demande →",
+            "cta_url": cta_url,
+        }
     else:
-        html = render_email(
-            "Nieuwe aanvraag op je aanbieding",
-            [msg + ".", "Bekijk de motivatie en beslis wie de ontvanger wordt."],
-            cta_text="Bekijk aanvraag →", cta_url=cta_url,
-        )
-        subject = "Nieuwe aanvraag op je aanbieding"
+        fallback = {
+            "title": "Nieuwe aanvraag op je aanbieding",
+            "subject": "Nieuwe aanvraag op je aanbieding",
+            "body_lines": [msg + ".", "Bekijk de motivatie en beslis wie de ontvanger wordt."],
+            "cta_text": "Bekijk aanvraag →",
+            "cta_url": cta_url,
+        }
+    html, subject = await build_email(
+        "new_application", lang,
+        {"applicant_name": applicant_name, "listing_title": listing.get("title", "")},
+        db, fallback,
+    )
     if offerer:
         await maybe_send_email(db, offerer["id"], "new_application", offerer.get("email"),
                                subject, html)
@@ -152,19 +160,30 @@ async def withdraw_application(application_id: str, user: dict = Depends(get_val
                     f'{applicant_name} a retiré sa demande pour "{listing.get("title","")}" '
                     f'({released}x libéré(s)). Vous pouvez désigner un nouveau destinataire pour cette quantité.'
                 )
-                html = render_email(
-                    "Demande retirée — stock à nouveau disponible",
-                    [msg_fr, "Du stock est à nouveau disponible pour cette annonce."],
-                    cta_text="Voir l'annonce →", cta_url=f"{FRONTEND_URL}/aanbieding/{listing_id}",
-                )
-                subject = "Demande retirée — stock à nouveau disponible"
+                fallback = {
+                    "title": "Demande retirée — stock à nouveau disponible",
+                    "subject": "Demande retirée — stock à nouveau disponible",
+                    "body_lines": [msg_fr, "Du stock est à nouveau disponible pour cette annonce."],
+                    "cta_text": "Voir l'annonce →",
+                    "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                }
             else:
-                html = render_email(
-                    "Aanvraag ingetrokken — voorraad terug beschikbaar",
-                    [msg, "Er is opnieuw voorraad beschikbaar voor deze aanbieding."],
-                    cta_text="Bekijk aanbieding →", cta_url=f"{FRONTEND_URL}/aanbieding/{listing_id}",
-                )
-                subject = "Aanvraag ingetrokken — voorraad terug beschikbaar"
+                fallback = {
+                    "title": "Aanvraag ingetrokken — voorraad terug beschikbaar",
+                    "subject": "Aanvraag ingetrokken — voorraad terug beschikbaar",
+                    "body_lines": [msg, "Er is opnieuw voorraad beschikbaar voor deze aanbieding."],
+                    "cta_text": "Bekijk aanbieding →",
+                    "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                }
+            html, subject = await build_email(
+                "application_withdrawn", lang,
+                {
+                    "applicant_name": applicant_name,
+                    "listing_title": listing.get("title", ""),
+                    "released": released,
+                },
+                db, fallback,
+            )
             await maybe_send_email(db, offerer["id"], "application_withdrawn", offerer.get("email"),
                                    subject, html)
     return {"ok": True}
@@ -319,19 +338,26 @@ async def select_applicant(
         lang = pick_lang(receiver)
         if lang == "fr":
             msg_fr = f'Vous avez été désigné comme destinataire de {allocated}x "{listing.get("title","")}". Consultez les coordonnées du donateur.'
-            html = render_email(
-                "Vous avez été sélectionné comme destinataire",
-                [msg_fr, "Convenez d'un rendez-vous avec le donateur et récupérez le matériel."],
-                cta_text="Voir l'annonce →", cta_url=f"{FRONTEND_URL}/aanbieding/{listing_id}",
-            )
-            subject = "Vous avez été sélectionné comme destinataire"
+            fallback = {
+                "title": "Vous avez été sélectionné comme destinataire",
+                "subject": "Vous avez été sélectionné comme destinataire",
+                "body_lines": [msg_fr, "Convenez d'un rendez-vous avec le donateur et récupérez le matériel."],
+                "cta_text": "Voir l'annonce →",
+                "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+            }
         else:
-            html = render_email(
-                "Je bent geselecteerd als ontvanger",
-                [msg, "Spreek af met de aanbieder en haal het materiaal op."],
-                cta_text="Bekijk aanbieding →", cta_url=f"{FRONTEND_URL}/aanbieding/{listing_id}",
-            )
-            subject = "Je bent geselecteerd als ontvanger"
+            fallback = {
+                "title": "Je bent geselecteerd als ontvanger",
+                "subject": "Je bent geselecteerd als ontvanger",
+                "body_lines": [msg, "Spreek af met de aanbieder en haal het materiaal op."],
+                "cta_text": "Bekijk aanbieding →",
+                "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+            }
+        html, subject = await build_email(
+            "selected_as_receiver", lang,
+            {"allocated": allocated, "listing_title": listing.get("title", "")},
+            db, fallback,
+        )
         await maybe_send_email(db, receiver["id"], "selected_as_receiver", receiver.get("email"),
                                subject, html)
     return {"ok": True, "allocatedQuantity": allocated, "remainingQuantity": new_remaining}
@@ -382,19 +408,24 @@ async def unrehome(listing_id: str, user: dict = Depends(get_donateur_or_validat
                 lang = pick_lang(receiver)
                 if lang == "fr":
                     msg_fr = f'L\'annonce "{listing.get("title","")}" est à nouveau disponible. Votre demande est de nouveau ouverte.'
-                    html = render_email(
-                        "Annonce à nouveau disponible",
-                        [msg_fr, "Vous êtes de nouveau dans la file d'attente pour cette annonce."],
-                        cta_text="Voir l'annonce →", cta_url=f"{FRONTEND_URL}/aanbieding/{listing_id}",
-                    )
-                    subject = "Annonce à nouveau disponible"
+                    fallback = {
+                        "title": "Annonce à nouveau disponible",
+                        "subject": "Annonce à nouveau disponible",
+                        "body_lines": [msg_fr, "Vous êtes de nouveau dans la file d'attente pour cette annonce."],
+                        "cta_text": "Voir l'annonce →",
+                        "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                    }
                 else:
-                    html = render_email(
-                        "Aanbieding terug beschikbaar",
-                        [msg, "Je staat opnieuw in de wachtrij voor deze aanbieding."],
-                        cta_text="Bekijk aanbieding →", cta_url=f"{FRONTEND_URL}/aanbieding/{listing_id}",
-                    )
-                    subject = "Aanbieding terug beschikbaar"
+                    fallback = {
+                        "title": 'Aanbieding terug beschikbaar',
+                        "subject": 'Aanbieding terug beschikbaar',
+                        "body_lines": [msg, "Je staat opnieuw in de wachtrij voor deze aanbieding."],
+                        "cta_text": "Bekijk aanbieding →",
+                        "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                    }
+                html, subject = await build_email(
+                    "unrehomed", lang, {"listing_title": listing.get("title", "")}, db, fallback,
+                )
                 await maybe_send_email(db, receiver["id"], "unrehomed", receiver.get("email"),
                                        subject, html)
     return {"ok": True}

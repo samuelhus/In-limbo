@@ -12,6 +12,7 @@ so a downstream failure never breaks the core user flow (e.g. applying for a
 listing must succeed even if e-mail dispatch fails).
 """
 from __future__ import annotations
+from email_templates import build_email
 
 import asyncio
 import logging
@@ -202,15 +203,18 @@ async def create_notification(
 
 def render_email(
     title: str,
-    body_lines: list[str],
+    body_lines: list[str] | None = None,
     cta_text: Optional[str] = None,
     cta_url: Optional[str] = None,
+    *,
+    body_html: str | None = None,
 ) -> str:
     """Render a basic transactional email with inline-styled HTML."""
-    body_html = "".join(
-        f'<p style="margin:0 0 16px 0; font-size:15px; line-height:1.55; color:#333;">{line}</p>'
-        for line in body_lines
-    )
+    if body_html is None:
+        body_html = "".join(
+            f'<p style="margin:0 0 16px 0; font-size:15px; line-height:1.55; color:#333;">{line}</p>'
+            for line in body_lines or []
+        )
     cta_html = ""
     if cta_text and cta_url:
         cta_html = f"""
@@ -514,17 +518,30 @@ async def notify_admins_contact_message(
     in_app = f"Nieuw contactbericht ({type_label}) van {name} ({email})"
     if photos:
         in_app += f" — {len(photos)} foto('s)"
-    email_html = render_email(
-        title="Nieuw contactbericht",
-        body_lines=body_lines,
-        # Geen admin-CTA: het antwoorden gebeurt rechtstreeks uit de mail
-        # (Reply-To + de mailto-link hierboven).
+    fallback = {
+        "title": "Nieuw contactbericht",
+        "subject": f"Contactbericht: {name}",
+        "body_lines": body_lines,
+        "cta_text": None,
+        "cta_url": None,
+    }
+    email_html, subject = await build_email(
+        "contact_message", "nl",
+        {
+            "contact_name": name,
+            "contact_email": email,
+            "contact_type": type_label,
+            "contact_message": message,
+            "reply_link": body_lines[3],
+            "photos": "".join(body_lines[4:]),
+        },
+        db, fallback,
     )
 
     if CONTACT_FALLBACK_EMAIL:
         await send_email(
             to_email=CONTACT_FALLBACK_EMAIL,
-            subject=f"Contactbericht: {name}",
+            subject=subject,
             html_content=email_html,
             # Reply in de mailclient gaat naar de verzender, niet naar noreply;
             # info@ krijgt een kopij (archief) —zelfde adres als to wordt overgeslagen.
@@ -579,15 +596,26 @@ async def notify_admins_new_registration(
             f"({type_label}) en wacht op validatie."
         )
         admin_url = f"{FRONTEND_URL}/admin"
-        email_html = render_email(
-            title="Nieuwe registratie",
-            body_lines=[
+        fallback = {
+            "title": "Nieuwe registratie",
+            "subject": f"Nieuwe registratie: {full_name} ({org_name})",
+            "body_lines": [
                 f"<strong>{full_name}</strong> ({new_user_email}) heeft zich "
                 f"geregistreerd bij <strong>{org_name}</strong> ({type_label}).",
                 "Deze gebruiker wacht op validatie in het admin panel.",
             ],
-            cta_text="Bekijk admin panel →",
-            cta_url=admin_url,
+            "cta_text": "Bekijk admin panel →",
+            "cta_url": admin_url,
+        }
+        email_html, subject = await build_email(
+            "new_registration", "nl",
+            {
+                "full_name": full_name,
+                "user_email": new_user_email,
+                "org_name": org_name,
+                "registration_type": type_label,
+            },
+            db, fallback,
         )
 
         for admin in admins:
@@ -603,7 +631,7 @@ async def notify_admins_new_registration(
         if CONTACT_FALLBACK_EMAIL:
             await send_email(
                 to_email=CONTACT_FALLBACK_EMAIL,
-                subject=f"Nieuwe registratie: {full_name} ({org_name})",
+                subject=subject,
                 html_content=email_html,
                 db=db,
             )

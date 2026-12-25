@@ -32,7 +32,7 @@ function ToolbarButton({ onClick, active, disabled, label, children }) {
  * - maxLength: number — soft character limit (counts visible text, not HTML)
  * - testId: string — data-testid prefix for the toolbar buttons
  */
-export default function RichTextEditor({ value, onChange, maxLength = 5000, testId = 'richtext' }) {
+export default function RichTextEditor({ value, onChange, maxLength = 5000, testId = 'richtext', mailMode = false }) {
   const { t } = useTranslation();
   const editor = useEditor({
     extensions: [
@@ -44,8 +44,7 @@ export default function RichTextEditor({ value, onChange, maxLength = 5000, test
         autolink: true,
         HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' },
       }),
-      VideoEmbed,
-      AudioEmbed,
+      ...(!mailMode ? [VideoEmbed, AudioEmbed] : []),
     ],
     content: legacyContentToHtml(value),
     onUpdate: ({ editor: ed }) => {
@@ -142,18 +141,22 @@ export default function RichTextEditor({ value, onChange, maxLength = 5000, test
         >
           🔗 Link
         </ToolbarButton>
-        <ToolbarButton
-          label={t('richtext_editor.video_button')}
-          onClick={insertVideo}
-        >
-          🎬 Video
-        </ToolbarButton>
-        <ToolbarButton
-          label={t('richtext_editor.audio_button')}
-          onClick={insertAudio}
-        >
-          🔊 Audio
-        </ToolbarButton>
+        {!mailMode && (
+          <>
+            <ToolbarButton
+              label={t('richtext_editor.video_button')}
+              onClick={insertVideo}
+            >
+              🎬 Video
+            </ToolbarButton>
+            <ToolbarButton
+              label={t('richtext_editor.audio_button')}
+              onClick={insertAudio}
+            >
+              🔊 Audio
+            </ToolbarButton>
+          </>
+        )}
         <ToolbarButton
           label={t('richtext_editor.undo')}
           onClick={() => editor.chain().focus().undo().run()}

@@ -362,6 +362,13 @@ class UserUpdate(BaseModel):
     companyName: Optional[str] = Field(None, max_length=150)
 
 
+class EmailTemplateUpdate(BaseModel):
+    title: str = Field(..., max_length=200)
+    subject: str = Field(..., max_length=300)
+    body_html: str = Field(..., max_length=20000)
+    cta_text: Optional[str] = Field(None, max_length=200)
+
+
 class OrgUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None

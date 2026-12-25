@@ -26,46 +26,6 @@ function formatDate(iso) {
   return new Date(iso).toLocaleString('nl-BE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-const MAIL_REPORT_TYPES = ['deadline_approaching', 'listing_expired_unrehomed'];
-
-function formatMailDate(date, language) {
-  if (!date) return '';
-  const parsed = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return date;
-  return parsed.toLocaleDateString(language === 'fr' ? 'fr-BE' : 'nl-BE', {
-    day: 'numeric', month: 'long', year: 'numeric',
-  });
-}
-
-function buildMailto(report) {
-  const email = report.meta?.offererEmail;
-  if (!email || !MAIL_REPORT_TYPES.includes(report.type)) return '';
-  const language = report.meta?.language === 'fr' ? 'fr' : 'nl';
-  const title = report.targetTitle || 'deze aanbieding';
-  const deadline = formatMailDate(report.meta?.deadline, language);
-  const recipient = report.meta?.organisationName;
-  const greeting = language === 'fr'
-    ? `Bonjour${recipient ? ` ${recipient}` : ''},`
-    : `Beste${recipient ? ` ${recipient}` : ''},`;
-  const deadlineText = deadline
-    ? ` ${language === 'fr' ? `du ${deadline}` : `op ${deadline}`}`
-    : '';
-  const firstLine = language === 'fr'
-    ? report.type === 'listing_expired_unrehomed'
-      ? `L’échéance de votre offre '${title}'${deadlineText} est passée, mais nous n’avons pas encore trouvé de correspondant.`
-      : `L’échéance de votre offre '${title}'${deadlineText} approche, mais nous n’avons pas encore trouvé de correspondant.`
-    : report.type === 'listing_expired_unrehomed'
-      ? `De deadline van je aanbieding '${title}'${deadlineText} is verstreken, maar we hebben nog geen match gevonden.`
-      : `De deadline van je aanbieding '${title}'${deadlineText} nadert, maar we hebben nog geen match gevonden.`;
-  const body = language === 'fr'
-    ? `${greeting}\n\n${firstLine} Nous trouvons cependant les matériaux intéressants pour nos partenaires.\n\nSi les matériaux doivent être enlevés, ils peuvent toujours être déposés dans notre entrepôt. Faites-nous savoir si vous le souhaitez ; nous vous enverrons alors un code pour la zone de drop-off. Vous pouvez aussi passer un jeudi pour les déposer.\n\nCordialement,\nIn Limbo`
-    : `${greeting}\n\n${firstLine} We vinden de materialen echter wel interessant voor onze partners.\n\nAls de materialen weg moeten, kunnen ze altijd in ons magazijn worden afgezet. Laat het ons weten als je dat wilt; dan sturen we een code voor de drop-offzone. Je kunt de materialen ook op donderdag langskomen om ze af te zetten.\n\nMet vriendelijke groeten,\nIn Limbo`;
-  const subject = language === 'fr'
-    ? `Échéance offre In Limbo - '${title}'`
-    : `Deadline aanbieding In Limbo - '${title}'`;
-  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
 export default function AdminMeldingen({ onCountChanged }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
@@ -188,9 +148,9 @@ export default function AdminMeldingen({ onCountChanged }) {
                 )}
               </div>
               <div className="md:col-span-4 flex flex-wrap gap-2 md:justify-end">
-                {MAIL_REPORT_TYPES.includes(r.type) && r.meta?.offererEmail && (
+                {r.mailto && (
                   <a
-                    href={buildMailto(r)}
+                    href={r.mailto}
                     className="btn-secondary !py-2 text-xs"
                     data-testid={`melding-mail-${r.id}`}
                   >

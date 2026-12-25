@@ -9,11 +9,12 @@ from fastapi import APIRouter, HTTPException, Depends, Query, Body
 from fastapi.responses import Response
 
 from deps import db, now_iso, strip_mongo, anonymize_user, slugify, generate_unique_org_slug
-from models import AdminDecision, AdminUserUpdate, AdminOrgUpdate
+from models import AdminDecision, AdminUserUpdate, AdminOrgUpdate, EmailTemplateUpdate
 from auth import get_admin_user
 from notifications import maybe_send_email, render_email, FRONTEND_URL, pick_lang
 from reports import enrich_listing_report_contacts
 from tasks import archive_expired_listings, mark_inactive_orgs
+from email_templates import build_email, list_templates, reset_template, save_template
 
 router = APIRouter()
 
@@ -66,27 +67,32 @@ async def admin_decide_user(
         first = target.get("firstName") or target.get("username") or ""
         lang = pick_lang(target)
         if lang == "fr":
-            html = render_email(
-                "Bienvenue chez In Limbo",
-                [
+            fallback = {
+                "title": "Bienvenue chez In Limbo",
+                "subject": "Bienvenue chez In Limbo — votre compte est activé",
+                "body_lines": [
                     f"Bonjour {first},",
                     "Votre compte est activé. Vous avez maintenant accès au catalogue complet et pouvez faire des demandes ou proposer du matériel.",
                     "Merci de contribuer à un secteur culturel circulaire à Bruxelles.",
                 ],
-                cta_text="Accéder à la plateforme →", cta_url=f"{FRONTEND_URL}/catalogus",
-            )
-            subject = "Bienvenue chez In Limbo — votre compte est activé"
+                "cta_text": "Accéder à la plateforme →",
+                "cta_url": f"{FRONTEND_URL}/catalogus",
+            }
         else:
-            html = render_email(
-                "Welkom bij In Limbo",
-                [
+            fallback = {
+                "title": "Welkom bij In Limbo",
+                "subject": "Welkom bij In Limbo — je account is geactiveerd",
+                "body_lines": [
                     f"Dag {first},",
                     "Je account is geactiveerd. Je hebt nu toegang tot de volledige catalogus en kan aanvragen indienen of materiaal aanbieden.",
                     "Bedankt om mee te bouwen aan een circulaire culturele sector in Brussel.",
                 ],
-                cta_text="Ga naar het platform →", cta_url=f"{FRONTEND_URL}/catalogus",
-            )
-            subject = "Welkom bij In Limbo — je account is geactiveerd"
+                "cta_text": "Ga naar het platform →",
+                "cta_url": f"{FRONTEND_URL}/catalogus",
+            }
+        html, subject = await build_email(
+            "account_validated", lang, {"first": first}, db, fallback,
+        )
         await maybe_send_email(db, user_id, "account_validated", target.get("email"),
                                subject, html)
         return {"ok": True, "status": "validated"}
@@ -866,6 +872,37 @@ async def admin_set_transaction_photo_received(
     if result.matched_count == 0:
         raise HTTPException(404, "Transactie niet gevonden")
     return {"ok": True, "photoReceived": received}
+
+
+@router.get("/admin/email-templates")
+async def admin_email_templates(admin: dict = Depends(get_admin_user)):
+    return await list_templates(db)
+
+
+@router.put("/admin/email-templates/{key}/{lang}")
+async def admin_update_email_template(
+    key: str,
+    lang: str,
+    body: EmailTemplateUpdate,
+    admin: dict = Depends(get_admin_user),
+):
+    try:
+        return await save_template(db, key, lang, body.model_dump(), admin["id"])
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+
+
+@router.delete("/admin/email-templates/{key}/{lang}")
+async def admin_reset_email_template(
+    key: str,
+    lang: str,
+    admin: dict = Depends(get_admin_user),
+):
+    try:
+        await reset_template(db, key, lang)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    return {"ok": True}
 
 
 # --------------------------------------------------------------------------

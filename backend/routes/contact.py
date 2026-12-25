@@ -13,8 +13,9 @@ import cloudinary.utils
 
 from deps import db, now_iso, limiter
 from models import ContactMessageCreate, NewsletterSubscribeCreate
+from email_templates import build_email
 from notifications import (
-    notify_admins_contact_message, send_email, render_email,
+    notify_admins_contact_message, send_email,
     sync_to_resend_segment, RESEND_SEGMENT_NEWSLETTER_ID, FRONTEND_URL,
 )
 
@@ -113,32 +114,34 @@ async def newsletter_subscribe(request: Request, body: NewsletterSubscribeCreate
     )
 
     confirm_url = f"{FRONTEND_URL}/api/newsletter/confirm?token={token}"
-    if request.headers.get("accept-language", "").lower().startswith("fr"):
-        html = render_email(
-            title="Confirmez votre inscription à la newsletter",
-            body_lines=[
+    lang = "fr" if request.headers.get("accept-language", "").lower().startswith("fr") else "nl"
+    if lang == "fr":
+        fallback = {
+            "title": "Confirmez votre inscription à la newsletter",
+            "subject": "Confirmez votre inscription à la newsletter — In Limbo",
+            "body_lines": [
                 "Bonjour,",
                 "Quelqu'un (espérons-le, vous) a inscrit cette adresse e-mail à la newsletter d'In Limbo.",
                 "Cliquez sur le bouton ci-dessous pour confirmer votre inscription. Ce lien est valable 3 jours.",
                 "Vous n'êtes pas à l'origine de cette demande ? Vous pouvez ignorer cet e-mail — rien ne sera envoyé à cette adresse.",
             ],
-            cta_text="Confirmer mon inscription →",
-            cta_url=confirm_url,
-        )
-        subject = "Confirmez votre inscription à la newsletter — In Limbo"
+            "cta_text": "Confirmer mon inscription →",
+            "cta_url": confirm_url,
+        }
     else:
-        html = render_email(
-            title="Bevestig je inschrijving op de nieuwsbrief",
-            body_lines=[
+        fallback = {
+            "title": "Bevestig je inschrijving op de nieuwsbrief",
+            "subject": "Bevestig je inschrijving op de nieuwsbrief — In Limbo",
+            "body_lines": [
                 "Hallo,",
                 "Iemand (hopelijk jij) heeft dit e-mailadres ingeschreven op de nieuwsbrief van In Limbo.",
                 "Klik op de knop hieronder om je inschrijving te bevestigen. Deze link is 3 dagen geldig.",
                 "Niet jij? Dan kan je deze mail negeren — er wordt dan niets naar dit adres verstuurd.",
             ],
-            cta_text="Mijn inschrijving bevestigen →",
-            cta_url=confirm_url,
-        )
-        subject = "Bevestig je inschrijving op de nieuwsbrief — In Limbo"
+            "cta_text": "Mijn inschrijving bevestigen →",
+            "cta_url": confirm_url,
+        }
+    html, subject = await build_email("newsletter_confirmation", lang, {}, db, fallback)
     await send_email(email, subject, html, db=db)
     return {"ok": True}
 
