@@ -3,6 +3,7 @@ from __future__ import annotations
 import calendar
 import csv
 import io
+import re
 
 from fastapi import APIRouter, HTTPException, Depends, Query, Body
 from fastapi.responses import Response
@@ -139,7 +140,7 @@ async def admin_list_users(
 ):
     filt: dict = {}
     if q and len(q) >= 2:
-        regex = {"$regex": q, "$options": "i"}
+        regex = {"$regex": re.escape(q), "$options": "i"}
         filt["$or"] = [
             {"firstName": regex}, {"lastName": regex},
             {"username": regex}, {"email": regex},
@@ -169,7 +170,7 @@ async def search_donateur_companies(q: str = Query(..., min_length=2), admin: di
     """Zoekt bedrijfs-donateurs op bedrijfsnaam — gebruikt bij de magazijn-
     checkin, zodat een admin daar ook een donerend bedrijf kan opzoeken i.p.v.
     enkel organisaties (zelfde zoekervaring als /organisations/search)."""
-    regex = {"$regex": q, "$options": "i"}
+    regex = {"$regex": re.escape(q), "$options": "i"}
     docs = await db.users.find(
         {"role": "donateur", "donorType": "bedrijf", "status": "validated", "companyName": regex},
         {"_id": 0, "id": 1, "companyName": 1},
@@ -242,7 +243,7 @@ CATEGORY_LABELS = {
 def _org_filter(q: str | None, category: str | None, status: str | None, tags: list[str] | None = None) -> dict:
     filt: dict = {}
     if q and len(q) >= 2:
-        filt["name"] = {"$regex": q, "$options": "i"}
+        filt["name"] = {"$regex": re.escape(q), "$options": "i"}
     if category:
         filt["category"] = category
     if status:
