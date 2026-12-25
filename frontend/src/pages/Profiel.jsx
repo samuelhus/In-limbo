@@ -25,6 +25,7 @@ export default function Profiel() {
     email: user.email || '',
     phone: user.phone || '',
     password: '',
+    currentPassword: '',
     preferredLanguage: user.preferredLanguage || 'nl',
     donorType: user.donorType || 'particulier',
     companyName: user.companyName || '',
@@ -108,10 +109,19 @@ export default function Profiel() {
 
   const save = async (e) => {
     e.preventDefault();
-    setSaving(true); setMsg(''); setErr('');
+    setMsg(''); setErr('');
+    const payload = { ...form };
+    const emailChanged = payload.email !== user.email;
+    const passwordChanged = Boolean(payload.password);
+    if (!passwordChanged) delete payload.password;
+    if (!emailChanged && !passwordChanged) {
+      delete payload.currentPassword;
+    } else if (!payload.currentPassword) {
+      setErr(t('profile.current_password_required'));
+      return;
+    }
+    setSaving(true);
     try {
-      const payload = { ...form };
-      if (!payload.password) delete payload.password;
       if (isDonateur) {
         delete payload.lastName;
         delete payload.phone;
@@ -126,7 +136,7 @@ export default function Profiel() {
         i18n.changeLanguage(payload.preferredLanguage);
       }
       setMsg(t('profile.update_success'));
-      setForm((f) => ({ ...f, password: '' }));
+      setForm((f) => ({ ...f, password: '', currentPassword: '' }));
     } catch (e) {
       setErr(formatApiError(e));
     } finally {
@@ -263,6 +273,12 @@ export default function Profiel() {
           <label className="label-overline" htmlFor="profiel-password">{t('profile.new_password')}</label>
           <PasswordInput id="profiel-password" className="input-flat" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})} data-testid="profiel-password" />
         </div>
+        {(form.email !== user.email || form.password) && (
+          <div>
+            <label className="label-overline" htmlFor="profiel-current-password">{t('profile.current_password')}</label>
+            <PasswordInput id="profiel-current-password" className="input-flat" value={form.currentPassword} onChange={(e) => setForm({...form, currentPassword: e.target.value})} data-testid="profiel-current-password" />
+          </div>
+        )}
 
         {msg && <p className="text-sm bg-green-50 border border-green-300 text-green-900 px-3 py-2" data-testid="profiel-success">{msg}</p>}
         {err && <p className="text-sm text-destructive bg-destructive/10 border border-destructive/40 px-3 py-2" data-testid="profiel-error">{err}</p>}

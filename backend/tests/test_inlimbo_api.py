@@ -281,13 +281,13 @@ class TestAdmin:
         me = validated_session.get(f"{API}/auth/me").json()
         try:
             # try to change to admin email
-            r = validated_session.patch(f"{API}/users/me", json={"email": ADMIN[0]})
+            r = validated_session.patch(f"{API}/users/me", json={"email": ADMIN[0], "currentPassword": VALID_USER[1]})
             assert r.status_code == 409
             # change to a unique email and back
             new_email = f"test_lotte_{uuid.uuid4().hex[:6]}@example.com"
-            r = validated_session.patch(f"{API}/users/me", json={"email": new_email})
+            r = validated_session.patch(f"{API}/users/me", json={"email": new_email, "currentPassword": VALID_USER[1]})
             assert r.status_code == 200
             assert r.json()["email"] == new_email
         finally:
             # always restore original to keep fixtures stable
-            validated_session.patch(f"{API}/users/me", json={"email": me["email"]})
+            validated_session.patch(f"{API}/users/me", json={"email": me["email"], "currentPassword": VALID_USER[1]})
