@@ -252,7 +252,10 @@ async def login(request: Request, body: LoginRequest = Body(...), response: Resp
             {"$set": {"status": "active", "updatedAt": now}},
         )
 
-    token = create_access_token(user["id"], user["email"], user["role"])
+    token = create_access_token(
+        user["id"], user["email"], user["role"],
+        token_version=user.get("tokenVersion", 0),
+    )
     set_auth_cookie(response, token)
     user = strip_mongo(dict(user))
     return user
@@ -391,7 +394,10 @@ async def reset_password(request: Request, body: PasswordResetConfirm = Body(...
     new_hash = hash_password(body.newPassword)
     await db.users.update_one(
         {"id": record["userId"]},
-        {"$set": {"passwordHash": new_hash, "updatedAt": now_iso()}},
+        {
+            "$set": {"passwordHash": new_hash, "updatedAt": now_iso()},
+            "$inc": {"tokenVersion": 1},
+        },
     )
 
     # Single-use: token verwijderen na succes

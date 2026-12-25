@@ -429,6 +429,7 @@
     "language_label": "Taalvoorkeur",
     "change_password": "Wachtwoord wijzigen",
     "current_password": "Huidig wachtwoord",
+    "current_password_required": "Vul je huidige wachtwoord in om je e-mailadres of wachtwoord te wijzigen.",
     "new_password": "Nieuw wachtwoord (laat leeg om niet te wijzigen)",
     "save_btn": "Wijzigingen opslaan",
     "saving": "Opslaan…",

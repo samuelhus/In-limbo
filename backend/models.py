@@ -352,6 +352,7 @@ class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
     password: Optional[str] = Field(None, min_length=8)
+    currentPassword: Optional[str] = Field(None, min_length=1, max_length=128)
     username: Optional[str] = None
     preferredLanguage: Optional[Literal["nl", "fr"]] = None
     # Enkel relevant voor donateur-accounts. Bestaande donateurs (van vóór

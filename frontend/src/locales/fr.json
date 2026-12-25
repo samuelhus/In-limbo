@@ -429,6 +429,7 @@
     "language_label": "Langue préférée",
     "change_password": "Modifier le mot de passe",
     "current_password": "Mot de passe actuel",
+    "current_password_required": "Saisissez votre mot de passe actuel pour modifier votre adresse e-mail ou votre mot de passe.",
     "new_password": "Nouveau mot de passe (laisser vide pour ne pas changer)",
     "save_btn": "Enregistrer les modifications",
     "saving": "Enregistrement…",

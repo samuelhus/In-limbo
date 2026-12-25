@@ -4,7 +4,10 @@ from fastapi import APIRouter, HTTPException, Depends, Response
 
 from deps import db, now_iso, strip_mongo, anonymize_user, DEFAULT_EMAIL_PREFS
 from models import UserUpdate, EmailPreferencesUpdate
-from auth import hash_password, get_current_user, clear_auth_cookie
+from auth import (
+    clear_auth_cookie, create_access_token, get_current_user, hash_password,
+    set_auth_cookie, verify_password,
+)
 
 router = APIRouter()
 
@@ -44,17 +47,41 @@ async def delete_me(response: Response, user: dict = Depends(get_current_user)):
 
 
 @router.patch("/users/me")
-async def update_me(body: UserUpdate, user: dict = Depends(get_current_user)):
+async def update_me(
+    body: UserUpdate,
+    response: Response,
+    user: dict = Depends(get_current_user),
+):
     update = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
-    if "password" in update:
+    current_password = update.pop("currentPassword", None)
+    email_changed = "email" in update and update["email"].lower() != user.get("email")
+    password_changed = "password" in update
+    if email_changed or password_changed:
+        current = await db.users.find_one({"id": user["id"]})
+        if not current:
+            raise HTTPException(401, "Niet geauthenticeerd")
+        if not current_password or not verify_password(
+            current_password, current.get("passwordHash", "")
+        ):
+            raise HTTPException(403, "Huidig wachtwoord is onjuist")
+    if password_changed:
         update["passwordHash"] = hash_password(update.pop("password"))
     if "email" in update:
         update["email"] = update["email"].lower()
         if await db.users.find_one({"email": update["email"], "id": {"$ne": user["id"]}}):
             raise HTTPException(409, "E-mailadres is al in gebruik")
     if update:
-        await db.users.update_one({"id": user["id"]}, {"$set": update})
+        mongo_update = {"$set": update}
+        if password_changed:
+            mongo_update["$inc"] = {"tokenVersion": 1}
+        await db.users.update_one({"id": user["id"]}, mongo_update)
     fresh = await db.users.find_one({"id": user["id"]})
+    if password_changed and fresh:
+        token = create_access_token(
+            fresh["id"], fresh["email"], fresh["role"],
+            token_version=fresh.get("tokenVersion", 0),
+        )
+        set_auth_cookie(response, token)
     return strip_mongo(fresh)
 
 

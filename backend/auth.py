@@ -39,6 +39,7 @@ def create_access_token(
     expires_minutes: int = ACCESS_TOKEN_MINUTES,
     scope: str | None = None,
     extra_claims: dict | None = None,
+    token_version: int = 0,
 ) -> str:
     now = datetime.now(timezone.utc)
     payload = {
@@ -47,6 +48,7 @@ def create_access_token(
         "role": role,
         "iat": now,
         "exp": now + timedelta(minutes=expires_minutes),
+        "tv": token_version,
     }
     if scope:
         payload["scope"] = scope
@@ -114,7 +116,7 @@ async def get_current_user_optional(request: Request) -> Optional[dict]:
     except jwt.PyJWTError:
         return None
     user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0})
-    if not user:
+    if not user or user.get("deletedAt"):
         return None
     is_kiosk_user = user.get("role") == "kiosk"
     is_kiosk_token = payload.get("scope") == "kiosk"
@@ -128,6 +130,8 @@ async def get_current_user_optional(request: Request) -> Optional[dict]:
         current_version = (settings or {}).get("sessionVersion", 0)
         if payload.get("kvs", 0) != current_version:
             return None
+    elif payload.get("tv", 0) != user.get("tokenVersion", 0):
+        return None
     user.pop("passwordHash", None)
     return user
 
