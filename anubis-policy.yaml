@@ -50,15 +50,18 @@ bots:
     action: ALLOW
 
   # 5. Beheerpaden voor de bulk-werkflow (sessie-API-calls, zie AGENTS.md):
-  #    /api/auth/ (login/me/logout), /api/admin/ en /api/cloudinary/ (upload-
-  #    signature). Alle drie JWT- en admin-beschermd door de backend, dus een
-  #    bot die hier langs de muur raakt heeft er zonder geldige login niets aan;
+  #    Exacte sessieroutes plus /api/admin/ en /api/cloudinary/ (upload-
+  #    signature). Admin- en Cloudinary-routes zijn JWT- en admin-beschermd;
   #    brute-force op /auth/login blijft afgevangen door de slowapi-rate-limit
-  #    (10/minuut per IP in backend/routes/auth.py). Publieke endpoints
-  #    (listings, aanvragen, zoekertjes, contact, checkout, registraties)
-  #    blijven bewust achter de puzzel.
+  #    (5/minuut per IP in backend/routes/auth.py). Publieke endpoints
+  #    (listings, aanvragen, zoekertjes, contact, checkout, registraties en
+  #    kiosk-login) blijven bewust achter de puzzel.
+  - name: bulk-auth-session
+    path_regex: "^/api/auth/(login|me|logout)$"
+    action: ALLOW
+
   - name: beheerpaden-bulkflow
-    path_regex: "^/api/(auth|admin|cloudinary)/"
+    path_regex: "^/api/(admin|cloudinary)/"
     action: ALLOW
 
   # 6. Verdachte kenmerken → gewicht. Elke punt boven nul betekent een puzzel.

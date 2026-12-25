@@ -84,14 +84,14 @@ def set_auth_cookie(response, token: str, *, max_age_minutes: int = ACCESS_TOKEN
         value=token,
         httponly=True,
         secure=True,
-        samesite="none",
+        samesite="lax",
         max_age=max_age_minutes * 60,
         path="/",
     )
 
 
 def clear_auth_cookie(response) -> None:
-    response.delete_cookie(key=COOKIE_NAME, path="/", samesite="none", secure=True)
+    response.delete_cookie(key=COOKIE_NAME, path="/", samesite="lax", secure=True)
 
 
 def get_token_from_request(request: Request) -> Optional[str]:
