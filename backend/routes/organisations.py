@@ -126,7 +126,7 @@ async def list_organisations(
     if q:
         if len(q) < 2:
             return []
-        filt["name"] = {"$regex": q, "$options": "i"}
+        filt["name"] = {"$regex": re.escape(q), "$options": "i"}
 
     cursor = db.organisations.find(filt).sort("name", 1).limit(50)
     out = []
@@ -148,16 +148,20 @@ def _normalize_org_name(name: str) -> str:
 
 
 @router.get("/organisations/check-similar")
-async def check_similar_organisations(name: str = Query(..., min_length=2)):
+@limiter.limit("10/minute")
+async def check_similar_organisations(request: Request, name: str = Query(..., min_length=2)):
     """Fuzzy-check of er al een (gelijkaardig genaamde) organisatie bestaat.
     Gebruikt bij registratie om te voorkomen dat dezelfde organisatie per ongeluk
-    twee keer wordt geregistreerd onder een licht andere naam/schrijfwijze."""
+    twee keer wordt geregistreerd onder een licht andere naam/schrijfwijze.
+    Beperkt tot publieke statussen (active/inactive) — pending/rejected orgs
+    mogen niet gelekt worden. Rate-limited om scraping te voorkomen."""
     target = _normalize_org_name(name)
     if not target:
         return {"matches": []}
 
     docs = await db.organisations.find(
-        {}, {"_id": 0, "id": 1, "name": 1, "status": 1},
+        {"status": {"$in": ["active", "inactive"]}},
+        {"_id": 0, "id": 1, "name": 1, "status": 1},
     ).to_list(2000)
 
     matches = []
@@ -182,7 +186,7 @@ async def search_organisations(request: Request, q: str = Query(..., min_length=
     """Typeahead gebruikt door checkout/checkin/registratie (o.a. Checkout.jsx
     zonder debounce) — vandaar de ruimere limiet dan de andere org-endpoints."""
     statuses = ["active", "inactive"] if includeInactive else ["active"]
-    regex = {"$regex": q, "$options": "i"}
+    regex = {"$regex": re.escape(q), "$options": "i"}
     docs = await db.organisations.find(
         {"name": regex, "status": {"$in": statuses}},
         # studentCheckout wordt meegestuurd zodat de (publieke) checkout-pagina
