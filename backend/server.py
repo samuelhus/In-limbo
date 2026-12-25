@@ -193,6 +193,7 @@ async def startup() -> None:
     await db.reports.create_index("status")  # open-count-badge + standaardfilter
     await db.reports.create_index("createdAt")  # nieuwste eerst
     await db.reports.create_index([("type", 1), ("targetId", 1)])  # idempotentiechecks per trigger
+    await db.email_template_overrides.create_index([("key", 1), ("language", 1)], unique=True)
     await db.certificates.create_index("id", unique=True)
     # Kiosk-mededelingen (zie prd/PRD_kiosk_modus.md §6.6) — banner op /kiosk.
     await db.kiosk_messages.create_index("active")  # publieke banner-query (GET /kiosk/messages)

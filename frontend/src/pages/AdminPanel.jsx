@@ -10,6 +10,7 @@ import AdminOrganisaties from './admin/AdminOrganisaties';
 import AdminZoekertjes from './admin/AdminZoekertjes';
 import AdminGame from './admin/AdminGame';
 import AdminMeldingen from './admin/AdminMeldingen';
+import AdminMails from './admin/AdminMails';
 import AdminKiosk from './admin/AdminKiosk';
 import AdminSite from './AdminSite';
 
@@ -27,6 +28,7 @@ const SECTIONS = [
   { key: 'statistieken', label: 'Statistieken' },
   { key: 'transacties', label: 'Transacties' },
   { key: 'meldingen', label: 'Meldingen' },
+  { key: 'mails', label: 'Mails' },
   { key: 'kiosk', label: 'Kiosk' },
   { key: 'site', label: 'Site' },
   { key: 'gearchiveerd', label: 'Gearchiveerd' },
@@ -42,6 +44,7 @@ const SECTION_TITLES = {
   statistieken: 'Statistieken',
   transacties: 'Transacties',
   meldingen: 'Meldingen',
+  mails: 'Mails',
   kiosk: 'Kiosk',
   site: 'Site',
   gearchiveerd: 'Gearchiveerde aanbiedingen',
@@ -382,6 +385,7 @@ export default function AdminPanel() {
         {section === 'transacties' && <AdminTransacties />}
 
         {section === 'meldingen' && <AdminMeldingen onCountChanged={loadOpenReportsCount} />}
+        {section === 'mails' && <AdminMails />}
 
         {section === 'kiosk' && <AdminKiosk />}
         {section === 'site' && <AdminSite />}

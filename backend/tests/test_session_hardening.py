@@ -186,7 +186,11 @@ async def test_reset_password_increments_token_version(monkeypatch):
     db = SimpleNamespace(users=users, password_resets=resets)
     monkeypatch.setattr(auth_routes, "db", db)
     monkeypatch.setattr(auth_routes, "hash_password", lambda _: "new-hash")
-    monkeypatch.setattr(auth_routes, "render_email", lambda **kwargs: "html")
+
+    async def fake_build_email(*args, **kwargs):
+        return "html", "subject"
+
+    monkeypatch.setattr(auth_routes, "build_email", fake_build_email)
 
     async def fake_send_email(**kwargs):
         return None

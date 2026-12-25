@@ -7,9 +7,10 @@ import logging
 import uuid
 from datetime import datetime, timezone, timedelta
 
+from email_templates import build_email
 from notifications import (
     create_notification, purge_old_notifications, purge_old_email_stats,
-    render_email, maybe_send_email, send_email, pick_lang, FRONTEND_URL,
+    maybe_send_email, send_email, pick_lang, FRONTEND_URL,
     RESEND_QUEUE_THRESHOLD, EMAIL_QUEUE_MAX_AGE_HOURS,
 )
 from reports import create_report, report_already_exists
@@ -399,7 +400,19 @@ async def send_photo_reminders(db) -> int:
                     "Zou je een foto kunnen doorsturen van het resultaat? Dat helpt ons om de impact van hergebruik zichtbaar te maken.",
                 ]
 
-        html = render_email(email_title, body_lines, cta_text=cta_text, cta_url=cta_url)
+        template_key = "photo_reminder_platform" if cand["txType"] == "platform" else "photo_reminder_checkout"
+        fallback = {
+            "title": email_title,
+            "subject": subject,
+            "body_lines": body_lines,
+            "cta_text": cta_text,
+            "cta_url": cta_url,
+        }
+        context = {
+            "listing_title": cand.get("listingTitle") or ("une annonce" if lang == "fr" else "een aanbieding"),
+            "month_phrase": _month_bucket_phrase_fr(created_dt) if lang == "fr" else _month_bucket_phrase(created_dt),
+        }
+        html, subject = await build_email(template_key, lang, context, db, fallback)
         await maybe_send_email(
             db, recipient_user_id, "photo_reminder", recipient_email,
             subject, html,
@@ -525,7 +538,19 @@ async def send_message_email_reminders(db, *, delay: timedelta = MESSAGE_EMAIL_R
                 cta_text = "Bekijk aanbieding →"
 
             body_lines = [intro] + [f"<em>{t}</em>" for t in safe_texts]
-            html_content = render_email(title, body_lines, cta_text=cta_text, cta_url=cta_url)
+            fallback = {
+                "title": title,
+                "subject": subject,
+                "body_lines": body_lines,
+                "cta_text": cta_text,
+                "cta_url": cta_url,
+            }
+            context = {
+                "other_name": other_name,
+                "intro": intro,
+                "messages": "".join(f"<p><em>{t}</em></p>" for t in safe_texts),
+            }
+            html_content, subject = await build_email("message_digest", lang, context, db, fallback)
             await send_email(recipient["email"], subject, html_content, db=db)
 
             await db.conversations.update_one(

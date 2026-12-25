@@ -16,6 +16,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
+from email_templates import build_dropoff_mailto
+
 logger = logging.getLogger(__name__)
 
 
@@ -76,7 +78,11 @@ async def report_already_exists(
 
 
 async def enrich_listing_report_contacts(db, items: list[dict]) -> None:
-    report_types = {"deadline_approaching", "listing_expired_unrehomed"}
+    dropoff_keys = {
+        "deadline_approaching": "dropoff_deadline_approaching",
+        "listing_expired_unrehomed": "dropoff_listing_expired_unrehomed",
+    }
+    report_types = set(dropoff_keys)
     reports = [
         item for item in items
         if item.get("targetType") == "listing" and item.get("type") in report_types
@@ -134,3 +140,5 @@ async def enrich_listing_report_contacts(db, items: list[dict]) -> None:
         if listing.get("title"):
             report["targetTitle"] = listing["title"]
         report["meta"] = meta
+        if report.get("type") in dropoff_keys:
+            report["mailto"] = await build_dropoff_mailto(dropoff_keys[report["type"]], report, db)
