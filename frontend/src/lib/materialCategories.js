@@ -814,3 +814,11 @@ export const MATERIAL_CATEGORIES = [
     "subcategories": []
   }
 ];
+
+export function getSortedMaterialCategories(lang) {
+  const language = lang === 'fr' ? 'fr' : 'nl';
+  const locale = language === 'fr' ? 'fr-BE' : 'nl-BE';
+  return [...MATERIAL_CATEGORIES].sort((a, b) =>
+    a[language].localeCompare(b[language], locale, { sensitivity: 'base' })
+  );
+}
