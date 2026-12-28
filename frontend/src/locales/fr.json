@@ -839,13 +839,12 @@
       }
     ],
     "criteria_note": "Il n’y a pas de montant obligatoire. Choisissez une contribution juste et réalisable pour votre organisation ou votre projet.",
-    "payment_overline": "Payer via Wero ou Bancontact",
     "payment_title": "Votre contribution libre",
-    "payment_text": "Scannez le code QR avec votre application bancaire ou ouvrez le lien de paiement. Vous saisissez vous-même le montant.",
+    "payment_text": "Scannez le code QR avec votre application bancaire. Vous saisissez vous-même le montant.",
     "account_holder_label": "Titulaire du compte",
     "iban_label": "IBAN",
     "reference_label": "Communication",
-    "payment_cta": "Ouvrir le lien de paiement",
+    "payment_cta": "Ouvrir le paiement",
     "qr_label": "Code QR pour verser une contribution libre à Toestand VZW"
   },
   "privacy": {

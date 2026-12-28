@@ -1,6 +1,7 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
+import bancontactLogo from '@/assets/bancontact-2021.svg';
 
 const PAYMENT_URL = 'https://pay.bancontact.net/T/1/12B393E633DCC32C9F2F94FF';
 const ACCOUNT_HOLDER = 'Toestand VZW';
@@ -62,7 +63,6 @@ export default function VrijeBijdrage() {
       <section className="py-16">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-10 items-center border border-border bg-muted/20 p-6 sm:p-10">
           <div>
-            <p className="overline mb-4">{t('vrije_bijdrage.payment_overline')}</p>
             <h2 className="text-3xl font-bold tracking-tight mb-4">{t('vrije_bijdrage.payment_title')}</h2>
             <p className="text-foreground/80 leading-relaxed">{t('vrije_bijdrage.payment_text')}</p>
             <dl className="mt-8 space-y-4 text-sm">
@@ -83,10 +83,14 @@ export default function VrijeBijdrage() {
               href={PAYMENT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary mt-8"
+              className="btn-secondary mt-8 lg:hidden"
+              aria-label={t('vrije_bijdrage.payment_cta')}
               data-testid="vrije-bijdrage-payment-link"
             >
-              {t('vrije_bijdrage.payment_cta')} →
+              <span className="flex items-center bg-white px-2 py-1">
+                <img src={bancontactLogo} alt="Bancontact" className="h-9 w-auto" />
+              </span>
+              <span>{t('vrije_bijdrage.payment_cta')}</span>
             </a>
           </div>
           <div className="bg-white p-4 border border-border justify-self-center" data-testid="vrije-bijdrage-qr">
