@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
 import { api, formatApiError } from '@/lib/api';
 
 // Zie prd/PRD_meldingen_admin.md §5 — 6 triggers, elk met een eigen label/icoon-kleur.

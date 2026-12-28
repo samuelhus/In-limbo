@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
+import useNavigate from '@/lib/useLocalizedNavigate';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
 import PasswordInput from '@/components/PasswordInput';

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
 import { api } from '@/lib/api';
 
 // Site-brede aankondigingsbanner (tab 'Site' in het admin-paneel, zie

@@ -1,5 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
+import { LocalizedNavLink as NavLink } from '@/components/LocalizedLink';
+import useNavigate from '@/lib/useLocalizedNavigate';
 import { Menu, X, ChevronDown, ShieldCheck, Sun, Moon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';

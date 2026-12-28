@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import useNavigate from '@/lib/useLocalizedNavigate';
 import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
 import { uploadToCloudinary, cloudinaryThumb } from '@/lib/cloudinary';

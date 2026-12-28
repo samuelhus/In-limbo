@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
 import StatusBadge from '@/components/StatusBadge';

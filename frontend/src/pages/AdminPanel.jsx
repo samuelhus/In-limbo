@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
 import AdminNieuws from './admin/AdminNieuws';

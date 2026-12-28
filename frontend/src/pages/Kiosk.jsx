@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
 import { useTranslation } from 'react-i18next';
 import { useKiosk } from '@/contexts/KioskContext';
 import { useAuth } from '@/contexts/AuthContext';

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import Link from '@/components/LocalizedLink';
 import Logo from './Logo';
 
 export default function Footer() {
@@ -16,18 +17,18 @@ export default function Footer() {
         <div className="md:col-span-2">
           <p className="overline mb-3">{t('footer.navigation')}</p>
           <ul className="space-y-2 text-sm">
-            <li><a href="/" className="industrial-link">{t('common.home')}</a></li>
-            <li><a href="/catalogus" className="industrial-link">{t('nav.catalogus')}</a></li>
+            <li><Link to="/" className="industrial-link">{t('common.home')}</Link></li>
+            <li><Link to="/catalogus" className="industrial-link">{t('nav.catalogus')}</Link></li>
           </ul>
         </div>
         <div className="md:col-span-2">
           <p className="overline mb-3">{t('footer.project')}</p>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><a href="/over-ons" className="industrial-link">{t('nav.about')}</a></li>
-            <li><a href="/contact" className="industrial-link" data-testid="footer-contact-link">{t('common.contact')}</a></li>
-            <li><a href="/voorwaarden" className="industrial-link">{t('footer.terms')}</a></li>
-            <li><a href="/privacy" className="industrial-link" data-testid="footer-privacy-link">{t('footer.privacy')}</a></li>
-            <li><a href="/impact-methodologie" className="industrial-link" data-testid="footer-impact-link">Impact-methodologie</a></li>
+            <li><Link to="/over-ons" className="industrial-link">{t('nav.about')}</Link></li>
+            <li><Link to="/contact" className="industrial-link" data-testid="footer-contact-link">{t('common.contact')}</Link></li>
+            <li><Link to="/voorwaarden" className="industrial-link">{t('footer.terms')}</Link></li>
+            <li><Link to="/privacy" className="industrial-link" data-testid="footer-privacy-link">{t('footer.privacy')}</Link></li>
+            <li><Link to="/impact-methodologie" className="industrial-link" data-testid="footer-impact-link">Impact-methodologie</Link></li>
           </ul>
         </div>
         <div className="md:col-span-3">

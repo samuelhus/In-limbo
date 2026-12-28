@@ -1,12 +1,21 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getAlternatePath } from '../lib/localizedRoutes';
 
 export default function LanguageSwitcher({ className = '' }) {
   const { i18n } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
   const current = (i18n.resolvedLanguage || i18n.language || 'nl').slice(0, 2);
 
   const setLang = (lng) => {
     if (lng === current) return;
+    const alternatePath = getAlternatePath(location.pathname, lng);
+    if (alternatePath) {
+      navigate(`${alternatePath}${location.search}${location.hash}`);
+      return;
+    }
     i18n.changeLanguage(lng);
   };
 
