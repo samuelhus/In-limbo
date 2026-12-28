@@ -8,9 +8,10 @@ import uuid
 from datetime import datetime, timezone, timedelta
 
 from email_templates import build_email
+from localized_urls import get_frontend_url
 from notifications import (
     create_notification, purge_old_notifications, purge_old_email_stats,
-    maybe_send_email, send_email, pick_lang, FRONTEND_URL,
+    maybe_send_email, send_email, pick_lang,
     RESEND_QUEUE_THRESHOLD, EMAIL_QUEUE_MAX_AGE_HOURS,
 )
 from reports import create_report, report_already_exists
@@ -376,7 +377,7 @@ async def send_photo_reminders(db) -> int:
                     "Pourriez-vous nous envoyer une photo du résultat ? Cela nous aide énormément à rendre visible l'impact du réemploi.",
                 ]
                 if cand.get("listingId"):
-                    cta_text, cta_url = "Voir l'annonce →", f"{FRONTEND_URL}/aanbieding/{cand['listingId']}"
+                    cta_text, cta_url = "Voir l'annonce →", get_frontend_url("listingDetail", lang, id=cand["listingId"])
             else:
                 phrase = _month_bucket_phrase_fr(created_dt)
                 body_lines = [
@@ -392,7 +393,7 @@ async def send_photo_reminders(db) -> int:
                     "Zou je een foto kunnen doorsturen van het resultaat? Dat helpt ons om de impact van hergebruik zichtbaar te maken.",
                 ]
                 if cand.get("listingId"):
-                    cta_text, cta_url = "Bekijk aanbieding →", f"{FRONTEND_URL}/aanbieding/{cand['listingId']}"
+                    cta_text, cta_url = "Bekijk aanbieding →", get_frontend_url("listingDetail", lang, id=cand["listingId"])
             else:
                 phrase = _month_bucket_phrase(created_dt)
                 body_lines = [
@@ -509,7 +510,8 @@ async def send_message_email_reminders(db, *, delay: timedelta = MESSAGE_EMAIL_R
             other_party = await db.users.find_one({"id": other_party_id}) or {}
             other_name = await _display_name(db, other_party)
             listing_title = listing.get("title") or ""
-            cta_url = f"{FRONTEND_URL}/aanbieding/{conv['listingId']}"
+            lang = pick_lang(recipient)
+            cta_url = get_frontend_url("listingDetail", lang, id=conv["listingId"])
 
             # Berichttekst is vrije, ongemodereerde tekst van een andere
             # gebruiker (zie PRD §12) — html.escape() vóór opname in de
@@ -517,7 +519,6 @@ async def send_message_email_reminders(db, *, delay: timedelta = MESSAGE_EMAIL_R
             # admins_contact_message hierboven, maar dan wél ge-escaped).
             safe_texts = [html.escape(m["text"]).replace("\n", "<br/>") for m in messages]
 
-            lang = pick_lang(recipient)
             if lang == "fr":
                 subject = f"Nouveaux messages de {other_name}"
                 title = "Vous avez de nouveaux messages"

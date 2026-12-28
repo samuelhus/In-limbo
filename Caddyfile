@@ -1,10 +1,10 @@
 inlimbo.brussels, www.inlimbo.brussels {
     @og_bots {
-        path_regexp og_slug ^/aanbieding/(.+)$
+        path_regexp og_slug ^/((nl|fr)/)?(aanbieding|offre)/(.+)$
         header_regexp User-Agent "(?i)(whatsapp|facebookexternalhit|facebot|twitterbot|linkedinbot|telegrambot|slackbot|discordbot|pinterest)"
     }
     handle @og_bots {
-        rewrite * /api/og/aanbieding/{re.og_slug.1}
+        rewrite * /api/og/aanbieding/{re.og_slug.4}?lang={re.og_slug.2}
         reverse_proxy backend:8000
     }
 
