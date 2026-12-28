@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import '@/index.css';
 import '@/App.css';
@@ -16,6 +16,7 @@ import ScrollToTop from '@/components/ScrollToTop';
 import DocumentMeta from '@/components/DocumentMeta';
 import KioskReturnButton from '@/components/kiosk/KioskReturnButton';
 import KioskIdleOverlay from '@/components/kiosk/KioskIdleOverlay';
+import { getContributionRedirect } from '@/lib/contributionPaths';
 
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
@@ -83,6 +84,21 @@ function NotFound() {
   );
 }
 
+function LocalizedVrijeBijdrage() {
+  const { i18n } = useTranslation();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const lang = i18n.language?.startsWith('fr') ? 'fr' : 'nl';
+  const redirectPath = getContributionRedirect(pathname, lang);
+
+  React.useEffect(() => {
+    if (redirectPath) navigate(redirectPath, { replace: true });
+  }, [navigate, redirectPath]);
+
+  if (redirectPath) return null;
+  return <VrijeBijdrage />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -109,7 +125,8 @@ export default function App() {
                 <Route path="/partners" element={<Partners />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/praktische-info" element={<PraktischeInfo />} />
-                <Route path="/vrije-bijdrage" element={<VrijeBijdrage />} />
+                <Route path="/vrije-bijdrage" element={<LocalizedVrijeBijdrage />} />
+                <Route path="/prix-libre" element={<LocalizedVrijeBijdrage />} />
                 <Route path="/nieuws" element={<Nieuws />} />
                 <Route path="/nieuws/:id" element={<NieuwsDetail />} />
                 <Route path="/inspiratie" element={<Inspiratie />} />
