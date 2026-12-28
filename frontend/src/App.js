@@ -16,6 +16,8 @@ import ScrollToTop from '@/components/ScrollToTop';
 import DocumentMeta from '@/components/DocumentMeta';
 import KioskReturnButton from '@/components/kiosk/KioskReturnButton';
 import KioskIdleOverlay from '@/components/kiosk/KioskIdleOverlay';
+import LocalizedRoutingManager from '@/components/LocalizedRoutingManager';
+import { LOCALIZED_ROUTES } from '@/lib/localizedRoutes';
 
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
@@ -59,6 +61,20 @@ import AdminDonateurListings from '@/pages/AdminDonateurListings';
 import Game from '@/pages/Game';
 import Kiosk from '@/pages/Kiosk';
 
+const LOCALIZED_PAGES = {
+  home: Landing,
+  overOns: OverOns,
+  partners: Partners,
+  contact: Contact,
+  praktischeInfo: PraktischeInfo,
+  vrijeBijdrage: VrijeBijdrage,
+  nieuws: Nieuws,
+  inspiratie: Inspiratie,
+  impactMethodologie: ImpactMethodologie,
+  catalogus: Catalogus,
+  voorwaarden: Voorwaarden,
+  privacy: Privacy,
+};
 
 // Schat of Schroot? (/spel) heeft geen footer: het spel is bedoeld als 1
 // aaneengesloten schermvullend geheel (kaart + knoppen), een footer eronder
@@ -100,21 +116,23 @@ export default function App() {
             <KioskReturnButton />
             <KioskIdleOverlay />
             <main className="flex-1">
+              <LocalizedRoutingManager>
               <Routes>
-                <Route path="/" element={<Landing />} />
+                {LOCALIZED_ROUTES.map((route) => {
+                  const Page = LOCALIZED_PAGES[route.key];
+                  return (
+                    <React.Fragment key={route.key}>
+                      <Route path={route.nl} element={<Page />} />
+                      <Route path={route.fr} element={<Page />} />
+                      {route.legacy && <Route path={route.legacy} element={<Page />} />}
+                    </React.Fragment>
+                  );
+                })}
                 <Route path="/login" element={<Login />} />
                 <Route path="/registreer" element={<Register />} />
                 <Route path="/donateur/registreer" element={<DonateurRegister />} />
-                <Route path="/over-ons" element={<OverOns />} />
-                <Route path="/partners" element={<Partners />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/praktische-info" element={<PraktischeInfo />} />
-                <Route path="/vrije-bijdrage" element={<VrijeBijdrage />} />
-                <Route path="/nieuws" element={<Nieuws />} />
                 <Route path="/nieuws/:id" element={<NieuwsDetail />} />
-                <Route path="/inspiratie" element={<Inspiratie />} />
                 <Route path="/inspiratie/:id" element={<InspiratieDetail />} />
-                <Route path="/impact-methodologie" element={<ImpactMethodologie />} />
                 <Route path="/verificatie/:certificateId" element={<Verificatie />} />
                 <Route path="/banner-verificatie/:token" element={<BannerVerificatie />} />
                 <Route path="/checkout" element={<Checkout />} />
@@ -130,8 +148,6 @@ export default function App() {
                   }
                 />
                 <Route path="/spel" element={<Game />} />
-                <Route path="/voorwaarden" element={<Voorwaarden />} />
-                <Route path="/privacy" element={<Privacy />} />
                 <Route
                   path="/notificaties"
                   element={
@@ -174,7 +190,6 @@ export default function App() {
                   }
                 />
 
-                <Route path="/catalogus" element={<Catalogus />} />
                 <Route
                   path="/aanbieding/:id/bewerken"
                   element={
@@ -288,6 +303,7 @@ export default function App() {
 
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </LocalizedRoutingManager>
             </main>
             <ConditionalFooter />
           </div>

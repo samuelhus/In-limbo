@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getRoutingAction, normalizeLanguage } from '@/lib/localizedRoutes';
+import { getRoutingAction, normalizeLanguage } from '../lib/localizedRoutes';
 
 export default function LocalizedRoutingManager({ children }) {
   const { i18n } = useTranslation();

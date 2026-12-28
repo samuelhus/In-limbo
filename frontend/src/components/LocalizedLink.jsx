@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { localizePath, normalizeLanguage } from '@/lib/localizedRoutes';
+import { localizePath, normalizeLanguage } from '../lib/localizedRoutes';
 
 function useLocalizedTarget(to) {
   const { i18n } = useTranslation();

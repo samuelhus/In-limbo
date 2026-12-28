@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { localizePath, normalizeLanguage } from '@/lib/localizedRoutes';
+import { localizePath, normalizeLanguage } from './localizedRoutes';
 
 export default function useLocalizedNavigate() {
   const navigate = useNavigate();

@@ -75,6 +75,11 @@
     "build": "craco build",
     "test": "craco test"
   },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "react-router"
+    }
+  },
   "browserslist": {
     "production": [
       ">0.2%",

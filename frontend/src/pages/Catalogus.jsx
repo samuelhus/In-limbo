@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
+import useNavigate from '@/lib/useLocalizedNavigate';
 import { useTranslation } from 'react-i18next';
 import html2canvas from 'html2canvas';
 import { api } from '@/lib/api';

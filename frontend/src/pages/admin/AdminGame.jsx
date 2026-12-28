@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from '@/components/LocalizedLink';
 import { api, formatApiError } from '@/lib/api';
 
 // Admin-uitbreiding voor Schat of Schroot? (PRD_Schat_of_Schroot.md §6) —

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import useNavigate from '@/lib/useLocalizedNavigate';
 import { api } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 
