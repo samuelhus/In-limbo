@@ -814,6 +814,40 @@
     "inactive": "Inactief",
     "rejected": "Afgewezen"
   },
+  "vrije_bijdrage": {
+    "overline": "Steun hergebruik",
+    "title": "Vrije bijdrage",
+    "intro": "Materiaal krijgt bij In Limbo een nieuwe bestemming. Met een vrije bijdrage help je de werking achter het platform en het magazijn draaiende te houden.",
+    "funding_title": "Hoe wordt In Limbo gefinancierd?",
+    "funding_text": "In Limbo wordt deels ondersteund door de Vlaamse Gemeenschap. Toestand VZW financiert het grootste deel zelf, vanuit haar eigen middelen. Vrije bijdragen helpen ons om het platform, het magazijn en de begeleiding te blijven organiseren.",
+    "contribution_title": "Welke bijdrage vragen we?",
+    "contribution_text": "Materialen die via het platform worden aangeboden, blijven gratis. Voor materiaal uit ons eigen magazijn vragen we een vrije financiële bijdrage voor de werking. Er is geen vast tarief: de gevende organisatie bepaalt zelf een bedrag dat past bij haar mogelijkheden. Je kan ook een vrije bijdrage geven wanneer je materialen ontvangt of wanneer je zelf materialen doneert.",
+    "criteria_title": "Zo bepaal je jouw bijdrage",
+    "criteria_intro": "Drie elementen wegen het zwaarst:",
+    "criteria": [
+      {
+        "title": "De middelen van de organisatie of het project",
+        "text": "Het belangrijkste criterium is wat de organisatie of het project financieel kan dragen."
+      },
+      {
+        "title": "Subsidies of eigen middelen",
+        "text": "Kijk of het project gesubsidieerd is, of het materiaal uit eigen zak wordt betaald."
+      },
+      {
+        "title": "De bestemming van de materialen",
+        "text": "Voor humanitaire hulp vragen we een lagere bijdrage dan voor vrijetijdsbesteding."
+      }
+    ],
+    "criteria_note": "Er is geen verplicht bedrag. Kies een bijdrage die eerlijk en haalbaar is voor jouw organisatie of project.",
+    "payment_overline": "Betalen via Wero of Bancontact",
+    "payment_title": "Jouw vrije bijdrage",
+    "payment_text": "Scan de QR-code met je betaalapp of open de betaallink. Je vult zelf het bedrag in.",
+    "account_holder_label": "Rekeninghouder",
+    "iban_label": "IBAN",
+    "reference_label": "Mededeling",
+    "payment_cta": "Open de betaallink",
+    "qr_label": "QR-code om een vrije bijdrage aan Toestand VZW te betalen"
+  },
   "privacy": {
     "overline": "Privacy",
     "title": "Privacybeleid",

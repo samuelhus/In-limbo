@@ -54,6 +54,7 @@ import Berichten from '@/pages/Berichten';
 import GesprekDetail from '@/pages/GesprekDetail';
 import Voorwaarden from '@/pages/Voorwaarden';
 import Privacy from '@/pages/Privacy';
+import VrijeBijdrage from '@/pages/VrijeBijdrage';
 import AdminDonateurListings from '@/pages/AdminDonateurListings';
 import Game from '@/pages/Game';
 import Kiosk from '@/pages/Kiosk';
@@ -108,6 +109,7 @@ export default function App() {
                 <Route path="/partners" element={<Partners />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/praktische-info" element={<PraktischeInfo />} />
+                <Route path="/vrije-bijdrage" element={<VrijeBijdrage />} />
                 <Route path="/nieuws" element={<Nieuws />} />
                 <Route path="/nieuws/:id" element={<NieuwsDetail />} />
                 <Route path="/inspiratie" element={<Inspiratie />} />
