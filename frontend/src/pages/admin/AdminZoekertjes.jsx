@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
-import { MATERIAL_CATEGORIES } from '@/lib/materialCategories';
+import { MATERIAL_CATEGORIES, getSortedMaterialCategories } from '@/lib/materialCategories';
 
 export default function AdminZoekertjes() {
   const [view, setView] = useState('list'); // 'list' | 'detail' | 'match'
@@ -209,6 +209,9 @@ function Row({ label, value }) {
 }
 
 function MatchTool({ onSelect }) {
+  const { i18n } = useTranslation();
+  const lang = i18n.language?.startsWith('fr') ? 'fr' : 'nl';
+  const sortedMaterialCategories = getSortedMaterialCategories(lang);
   const [mainCat, setMainCat] = useState('');
   const [subCat, setSubCat] = useState('');
   const [results, setResults] = useState(null);
@@ -237,8 +240,8 @@ function MatchTool({ onSelect }) {
       <div className="flex flex-wrap gap-4 mb-8">
         <select className="input-flat" value={mainCat} onChange={(e) => setMainCat(e.target.value)} data-testid="match-main-category-select">
           <option value="">Kies hoofdcategorie…</option>
-          {MATERIAL_CATEGORIES.map((c) => (
-            <option key={c.key} value={c.key}>{c.nl}</option>
+          {sortedMaterialCategories.map((c) => (
+            <option key={c.key} value={c.key}>{c[lang]}</option>
           ))}
         </select>
         {activeCat && activeCat.subcategories.length > 0 && (

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
 import { uploadToCloudinary, cloudinaryThumb } from '@/lib/cloudinary';
 import { useAuth } from '@/contexts/AuthContext';
-import { MATERIAL_CATEGORIES } from '@/lib/materialCategories';
+import { MATERIAL_CATEGORIES, getSortedMaterialCategories } from '@/lib/materialCategories';
 
 const PROJECT_TYPES = ['verbouwing', 'workshop', 'kunst', 'scenografie', 'voorstelling', 'infrastructuur', 'ander'];
 
@@ -25,6 +25,7 @@ const MAT_STEP_NOTE = 'note';       // opmerking-veld
 export default function SearchRequestWizard({ adminMode = false, editMode = false }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith('fr') ? 'fr' : 'nl';
+  const sortedMaterialCategories = getSortedMaterialCategories(lang);
   const navigate = useNavigate();
   const { id: searchRequestId } = useParams();
   const { user } = useAuth();
@@ -481,7 +482,7 @@ export default function SearchRequestWizard({ adminMode = false, editMode = fals
             <div>
               <p className="label-overline mb-3">{t('search_request.material_grid_label')}</p>
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {MATERIAL_CATEGORIES.map((cat) => (
+                {sortedMaterialCategories.map((cat) => (
                   <button
                     key={cat.key}
                     type="button"
