@@ -20,7 +20,8 @@ from auth import (
     get_current_user_optional, get_donateur_or_validated_user,
 )
 from search_keywords import enrich_listing_keywords, DICTIONARY
-from notifications import notify_ntfy, NTFY_TOPIC_LISTINGS, FRONTEND_URL
+from notifications import notify_ntfy, NTFY_TOPIC_LISTINGS
+from localized_urls import get_frontend_url
 from reports import create_report, report_already_exists
 
 router = APIRouter()
@@ -407,7 +408,7 @@ async def create_listing(body: ListingCreateBody, user: dict = Depends(get_donat
             message=f'{offerer_label} plaatste "{body.title}" ({body.material}).',
             priority="default",
             tags=["package"],
-            click_url=f"{FRONTEND_URL}/aanbieding/{slug}",
+            click_url=get_frontend_url("listingDetail", "nl", id=slug),
             topic=NTFY_TOPIC_LISTINGS,
         )
     except Exception:

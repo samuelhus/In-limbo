@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, Response
 from banner_render import render_banner_svg
 from banners import BannerTokenError, create_banner_token, verify_banner_token
 from deps import db
+from localized_urls import get_frontend_url
 from notifications import FRONTEND_URL
 from impact_data import load_organisation_impact
 
@@ -37,7 +38,8 @@ async def impact_banner_html(
     lang = _language(lang)
     org, _impact, _verification_url = await _load_banner(org_id, year)
     query = urlencode({**({"year": year} if year is not None else {}), "lang": lang, "variant": "embedded"})
-    org_url = f"{FRONTEND_URL}/organisaties/{org.get('slug') or org['id']}"
+    org_url = get_frontend_url("organisationDetail", lang, id=org.get("slug") or org["id"])
+    site_url = get_frontend_url("home", lang)
     alt = html.escape(f"{org['name']} - CO2-impact", quote=True)
     site_link = "Découvrir In Limbo →" if lang == "fr" else "Meer over In Limbo →"
     body = f"""<!doctype html>
@@ -56,7 +58,7 @@ img {{ display: block; width: 100%; height: auto; }}
 <a href="{html.escape(org_url, quote=True)}" target="_blank" rel="noopener noreferrer">
 <img src="impact.svg?{html.escape(query, quote=True)}" alt="{alt}" />
 </a>
-<a class="site-link" href="{html.escape(FRONTEND_URL, quote=True)}" target="_blank" rel="noopener noreferrer">{site_link}</a>
+<a class="site-link" href="{html.escape(site_url, quote=True)}" target="_blank" rel="noopener noreferrer">{site_link}</a>
 </body>
 </html>"""
     return HTMLResponse(body, headers={"Cache-Control": "no-store"})
@@ -81,7 +83,7 @@ async def impact_banner_svg(
         verification_url=verification_url,
         lang=lang,
         variant=variant,
-        site_url=FRONTEND_URL,
+        site_url=get_frontend_url("home", lang),
     )
     headers = {"Cache-Control": "no-store"}
     if download:

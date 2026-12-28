@@ -11,6 +11,7 @@ from fastapi.responses import Response
 from deps import db, now_iso, strip_mongo, anonymize_user, slugify, generate_unique_org_slug
 from models import AdminDecision, AdminUserUpdate, AdminOrgUpdate, EmailTemplateUpdate
 from auth import get_admin_user
+from localized_urls import get_frontend_url
 from notifications import maybe_send_email, render_email, FRONTEND_URL, pick_lang
 from reports import enrich_listing_report_contacts
 from tasks import archive_expired_listings, mark_inactive_orgs
@@ -359,7 +360,7 @@ async def admin_export_organisations(
             o.get("website") or "",
             c.get("email", ""),
             c.get("phone", ""),
-            f"{FRONTEND_URL}/organisaties/{o.get('slug') or o.get('id')}",
+            get_frontend_url("organisationDetail", "nl", id=o.get("slug") or o.get("id")),
             (o.get("createdAt") or "")[:10],
         ])
 

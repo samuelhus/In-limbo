@@ -8,8 +8,9 @@ from deps import db, now_iso, strip_mongo
 from models import ApplicationCreate, SelectApplicantBody
 from auth import get_validated_user, get_donateur_or_validated_user
 from email_templates import build_email
+from localized_urls import get_frontend_url
 from notifications import (
-    create_notification, maybe_send_email, FRONTEND_URL, pick_lang,
+    create_notification, maybe_send_email, pick_lang,
 )
 from routes.listings import _require_listing_owner_or_admin
 
@@ -74,8 +75,8 @@ async def apply_to_listing(
     applicant_name = applicant_org_name or user.get("username") or f'{user.get("firstName","")} {user.get("lastName","")}'.strip()
     msg = f'{applicant_name} heeft een aanvraag gedaan voor "{listing.get("title","")}"'
     await create_notification(db, listing["userId"], "new_application", msg, listing_id, listing.get("title"))
-    cta_url = f"{FRONTEND_URL}/aanbieding/{listing_id}"
     lang = pick_lang(offerer)
+    cta_url = get_frontend_url("listingDetail", lang, id=listing_id)
     if lang == "fr":
         applicant_msg_fr = f'{applicant_name} a soumis une demande pour "{listing.get("title","")}"'
         fallback = {
@@ -165,7 +166,7 @@ async def withdraw_application(application_id: str, user: dict = Depends(get_val
                     "subject": "Demande retirée — stock à nouveau disponible",
                     "body_lines": [msg_fr, "Du stock est à nouveau disponible pour cette annonce."],
                     "cta_text": "Voir l'annonce →",
-                    "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                    "cta_url": get_frontend_url("listingDetail", lang, id=listing_id),
                 }
             else:
                 fallback = {
@@ -173,7 +174,7 @@ async def withdraw_application(application_id: str, user: dict = Depends(get_val
                     "subject": "Aanvraag ingetrokken — voorraad terug beschikbaar",
                     "body_lines": [msg, "Er is opnieuw voorraad beschikbaar voor deze aanbieding."],
                     "cta_text": "Bekijk aanbieding →",
-                    "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                    "cta_url": get_frontend_url("listingDetail", lang, id=listing_id),
                 }
             html, subject = await build_email(
                 "application_withdrawn", lang,
@@ -343,7 +344,7 @@ async def select_applicant(
                 "subject": "Vous avez été sélectionné comme destinataire",
                 "body_lines": [msg_fr, "Convenez d'un rendez-vous avec le donateur et récupérez le matériel."],
                 "cta_text": "Voir l'annonce →",
-                "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                "cta_url": get_frontend_url("listingDetail", lang, id=listing_id),
             }
         else:
             fallback = {
@@ -351,7 +352,7 @@ async def select_applicant(
                 "subject": "Je bent geselecteerd als ontvanger",
                 "body_lines": [msg, "Spreek af met de aanbieder en haal het materiaal op."],
                 "cta_text": "Bekijk aanbieding →",
-                "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                "cta_url": get_frontend_url("listingDetail", lang, id=listing_id),
             }
         html, subject = await build_email(
             "selected_as_receiver", lang,
@@ -413,7 +414,7 @@ async def unrehome(listing_id: str, user: dict = Depends(get_donateur_or_validat
                         "subject": "Annonce à nouveau disponible",
                         "body_lines": [msg_fr, "Vous êtes de nouveau dans la file d'attente pour cette annonce."],
                         "cta_text": "Voir l'annonce →",
-                        "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                        "cta_url": get_frontend_url("listingDetail", lang, id=listing_id),
                     }
                 else:
                     fallback = {
@@ -421,7 +422,7 @@ async def unrehome(listing_id: str, user: dict = Depends(get_donateur_or_validat
                         "subject": 'Aanbieding terug beschikbaar',
                         "body_lines": [msg, "Je staat opnieuw in de wachtrij voor deze aanbieding."],
                         "cta_text": "Bekijk aanbieding →",
-                        "cta_url": f"{FRONTEND_URL}/aanbieding/{listing_id}",
+                        "cta_url": get_frontend_url("listingDetail", lang, id=listing_id),
                     }
                 html, subject = await build_email(
                     "unrehomed", lang, {"listing_title": listing.get("title", "")}, db, fallback,

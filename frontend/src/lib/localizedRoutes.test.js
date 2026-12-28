@@ -33,17 +33,40 @@ describe('localizedRoutes', () => {
     expect(getLocalizedPath('catalogus', 'de')).toBe('/nl/catalogus');
   });
 
+  it('genereert Nederlandse en Franse paden voor dynamische publieke routes', () => {
+    expect(getLocalizedPath('nieuwsDetail', 'fr', { id: 'nieuws-1' })).toBe('/fr/actualites/nieuws-1');
+    expect(getLocalizedPath('inspiratieDetail', 'nl', { id: 'inspiratie-1' })).toBe('/nl/inspiratie/inspiratie-1');
+    expect(getLocalizedPath('listingDetail', 'fr', { id: 'abc123' })).toBe('/fr/offre/abc123');
+    expect(getLocalizedPath('organisationDetail', 'nl', { id: 'org-1' })).toBe('/nl/organisaties/org-1');
+    expect(getLocalizedPath('game', 'fr')).toBe('/fr/jeu');
+  });
+
   it('vindt het equivalente pad vanuit legacy en gelokaliseerde URL’s', () => {
     expect(getAlternatePath('/over-ons', 'fr')).toBe('/fr/a-propos');
     expect(getAlternatePath('/nl/over-ons', 'fr')).toBe('/fr/a-propos');
     expect(getAlternatePath('/fr/a-propos', 'nl')).toBe('/nl/over-ons');
+    expect(getAlternatePath('/nl/aanbieding/abc123', 'fr')).toBe('/fr/offre/abc123');
+    expect(getAlternatePath('/fr/organisations/org-1', 'nl')).toBe('/nl/organisaties/org-1');
+    expect(getAlternatePath('/nl/nieuws/nieuws-1', 'fr')).toBe('/fr/actualites/nieuws-1');
+    expect(getAlternatePath('/fr/inspiration/inspiratie-1', 'nl')).toBe('/nl/inspiratie/inspiratie-1');
+    expect(getAlternatePath('/nl/spel', 'fr')).toBe('/fr/jeu');
     expect(getAlternatePath('/login', 'fr')).toBeNull();
   });
 
   it('redirect alleen legacy paden', () => {
     expect(getLegacyRedirect('/catalogus', 'fr')).toBe('/fr/catalogue');
+    expect(getLegacyRedirect('/aanbieding/abc123', 'fr')).toBe('/fr/offre/abc123');
+    expect(getLegacyRedirect('/organisaties/org-1', 'fr')).toBe('/fr/organisations/org-1');
+    expect(getLegacyRedirect('/spel', 'fr')).toBe('/fr/jeu');
     expect(getLegacyRedirect('/nl/catalogus', 'fr')).toBeNull();
     expect(getLegacyRedirect('/fr/catalogue', 'nl')).toBeNull();
+  });
+
+  it('laat functionele aanbiedingpaden buiten de dynamische detailroute', () => {
+    expect(getLegacyRedirect('/aanbieding/nieuw', 'fr')).toBeNull();
+    expect(getAlternatePath('/aanbieding/nieuw', 'fr')).toBeNull();
+    expect(getAlternatePath('/aanbieding/abc123/bewerken', 'fr')).toBeNull();
+    expect(localizePath('/aanbieding/nieuw', 'fr')).toBe('/aanbieding/nieuw');
   });
 
   it('bepaalt taal- en redirectacties voor de routingmanager', () => {

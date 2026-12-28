@@ -11,6 +11,7 @@ from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
 
 from deps import db
+from localized_urls import get_frontend_url
 
 router = APIRouter()
 
@@ -43,7 +44,7 @@ def _escape(text: str) -> str:
 
 
 @router.get("/og/aanbieding/{slug}", response_class=HTMLResponse)
-async def og_preview_listing(slug: str):
+async def og_preview_listing(slug: str, lang: str = "nl"):
     """Geeft minimale HTML terug met dynamische OG-tags voor 1 aanbieding.
 
     Wordt NOOIT rechtstreeks door een mens bezocht (Caddy filtert op
@@ -53,7 +54,8 @@ async def og_preview_listing(slug: str):
     """
     listing = await db.listings.find_one({"$or": [{"id": slug}, {"slug": slug}]})
 
-    real_url = f"{FRONTEND_URL}/aanbieding/{slug}"
+    lang = "fr" if isinstance(lang, str) and lang.lower().startswith("fr") else "nl"
+    real_url = get_frontend_url("listingDetail", lang, id=slug)
 
     if not listing:
         # Onbestaande/verwijderde aanbieding: toon generieke site-preview
@@ -73,7 +75,7 @@ async def og_preview_listing(slug: str):
     url_esc = _escape(real_url)
 
     html_body = f"""<!doctype html>
-<html lang="nl">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8" />
 <title>{title_esc}</title>
