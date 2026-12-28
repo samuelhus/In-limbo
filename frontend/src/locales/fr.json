@@ -814,6 +814,40 @@
     "inactive": "Inactif",
     "rejected": "Refusé"
   },
+  "vrije_bijdrage": {
+    "overline": "Soutenir le réemploi",
+    "title": "Contribution libre",
+    "intro": "À In Limbo, les matériaux reçoivent une nouvelle destination. Votre contribution libre aide à assurer le fonctionnement de la plateforme et de l’entrepôt.",
+    "funding_title": "Comment In Limbo est-il financé ?",
+    "funding_text": "In Limbo est partiellement soutenu par la Communauté flamande. Toestand VZW finance la plus grande partie elle-même, au moyen de ses ressources propres. Les contributions libres nous aident à continuer à organiser la plateforme, l’entrepôt et l’accompagnement.",
+    "contribution_title": "Quelle contribution demandons-nous ?",
+    "contribution_text": "Les matériaux proposés via la plateforme restent gratuits. Pour le matériel de notre propre entrepôt, nous demandons une contribution financière libre pour le fonctionnement. Il n’y a pas de tarif fixe : l’organisation qui contribue détermine elle-même un montant adapté à ses possibilités.",
+    "criteria_title": "Comment déterminer votre contribution",
+    "criteria_intro": "Trois éléments sont particulièrement importants :",
+    "criteria": [
+      {
+        "title": "Les ressources de l’organisation ou du projet",
+        "text": "Le critère principal est la capacité financière de l’organisation ou du projet."
+      },
+      {
+        "title": "Subside ou fonds propres",
+        "text": "Vérifiez si le projet est subsidié ou si le matériel est payé sur fonds propres."
+      },
+      {
+        "title": "La destination des matériaux",
+        "text": "Pour une aide humanitaire, nous demandons une contribution plus basse que pour des activités de loisirs."
+      }
+    ],
+    "criteria_note": "Il n’y a pas de montant obligatoire. Choisissez une contribution juste et réalisable pour votre organisation ou votre projet.",
+    "payment_overline": "Payer via Wero ou Bancontact",
+    "payment_title": "Votre contribution libre",
+    "payment_text": "Scannez le code QR avec votre application bancaire ou ouvrez le lien de paiement. Vous saisissez vous-même le montant.",
+    "account_holder_label": "Titulaire du compte",
+    "iban_label": "IBAN",
+    "reference_label": "Communication",
+    "payment_cta": "Ouvrir le lien de paiement",
+    "qr_label": "Code QR pour verser une contribution libre à Toestand VZW"
+  },
   "privacy": {
     "overline": "Confidentialité",
     "title": "Politique de confidentialité",
