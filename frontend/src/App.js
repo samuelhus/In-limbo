@@ -17,7 +17,7 @@ import DocumentMeta from '@/components/DocumentMeta';
 import KioskReturnButton from '@/components/kiosk/KioskReturnButton';
 import KioskIdleOverlay from '@/components/kiosk/KioskIdleOverlay';
 import LocalizedRoutingManager from '@/components/LocalizedRoutingManager';
-import { LOCALIZED_ROUTES } from '@/lib/localizedRoutes';
+import { findLocalizedRoute, LOCALIZED_ROUTES } from '@/lib/localizedRoutes';
 
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
@@ -69,9 +69,14 @@ const LOCALIZED_PAGES = {
   praktischeInfo: PraktischeInfo,
   vrijeBijdrage: VrijeBijdrage,
   nieuws: Nieuws,
+  nieuwsDetail: NieuwsDetail,
   inspiratie: Inspiratie,
+  inspiratieDetail: InspiratieDetail,
   impactMethodologie: ImpactMethodologie,
   catalogus: Catalogus,
+  listingDetail: ListingDetail,
+  organisationDetail: OrganisationPage,
+  game: Game,
   voorwaarden: Voorwaarden,
   privacy: Privacy,
 };
@@ -84,7 +89,7 @@ const LOCALIZED_PAGES = {
 // zelf rendert die pas als kind.
 function ConditionalFooter() {
   const { pathname } = useLocation();
-  if (pathname === '/spel') return null;
+  if (findLocalizedRoute(pathname)?.route.key === 'game') return null;
   return <Footer />;
 }
 
@@ -131,8 +136,6 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/registreer" element={<Register />} />
                 <Route path="/donateur/registreer" element={<DonateurRegister />} />
-                <Route path="/nieuws/:id" element={<NieuwsDetail />} />
-                <Route path="/inspiratie/:id" element={<InspiratieDetail />} />
                 <Route path="/verificatie/:certificateId" element={<Verificatie />} />
                 <Route path="/banner-verificatie/:token" element={<BannerVerificatie />} />
                 <Route path="/checkout" element={<Checkout />} />
@@ -147,7 +150,6 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
-                <Route path="/spel" element={<Game />} />
                 <Route
                   path="/notificaties"
                   element={
@@ -198,9 +200,6 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
-                <Route path="/aanbieding/:id" element={<ListingDetail />} />
-                <Route path="/organisaties/:id" element={<OrganisationPage />} />
-
                 <Route
                   path="/aanbieding/nieuw"
                   element={

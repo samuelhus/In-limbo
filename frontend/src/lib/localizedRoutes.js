@@ -6,9 +6,14 @@ export const LOCALIZED_ROUTES = [
   { key: 'praktischeInfo', nl: '/nl/praktische-info', fr: '/fr/infos-pratiques', legacy: '/praktische-info' },
   { key: 'vrijeBijdrage', nl: '/nl/vrije-bijdrage', fr: '/fr/prix-libre', legacy: '/vrije-bijdrage' },
   { key: 'nieuws', nl: '/nl/nieuws', fr: '/fr/actualites', legacy: '/nieuws' },
+  { key: 'nieuwsDetail', nl: '/nl/nieuws/:id', fr: '/fr/actualites/:id', legacy: '/nieuws/:id' },
   { key: 'inspiratie', nl: '/nl/inspiratie', fr: '/fr/inspiration', legacy: '/inspiratie' },
+  { key: 'inspiratieDetail', nl: '/nl/inspiratie/:id', fr: '/fr/inspiration/:id', legacy: '/inspiratie/:id' },
   { key: 'impactMethodologie', nl: '/nl/impact-methodologie', fr: '/fr/methodologie-impact', legacy: '/impact-methodologie' },
   { key: 'catalogus', nl: '/nl/catalogus', fr: '/fr/catalogue', legacy: '/catalogus' },
+  { key: 'listingDetail', nl: '/nl/aanbieding/:id', fr: '/fr/offre/:id', legacy: '/aanbieding/:id', legacyExclude: ['/aanbieding/nieuw'] },
+  { key: 'organisationDetail', nl: '/nl/organisaties/:id', fr: '/fr/organisations/:id', legacy: '/organisaties/:id' },
+  { key: 'game', nl: '/nl/spel', fr: '/fr/jeu', legacy: '/spel' },
   { key: 'voorwaarden', nl: '/nl/voorwaarden', fr: '/fr/conditions', legacy: '/voorwaarden' },
   { key: 'privacy', nl: '/nl/privacy', fr: '/fr/confidentialite', legacy: '/privacy' },
 ];
@@ -69,9 +74,11 @@ export function fillRouteTemplate(template, params = {}) {
 }
 
 export function findLocalizedRoute(pathname) {
+  const normalizedPathname = normalizePathname(pathname);
   for (const route of LOCALIZED_ROUTES) {
     for (const source of ['nl', 'fr', 'legacy']) {
       if (!route[source]) continue;
+      if (source === 'legacy' && route.legacyExclude?.includes(normalizedPathname)) continue;
       const params = matchRouteTemplate(route[source], pathname);
       if (params) return { route, params, source };
     }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from '@/components/LocalizedLink';
 import { api, formatApiError } from '@/lib/api';
+import { getLocalizedPath } from '@/lib/localizedRoutes';
 import { uploadToCloudinary, cloudinaryThumb } from '@/lib/cloudinary';
 import StatusBadge from '@/components/StatusBadge';
 import ImpactBannerManager from '@/components/ImpactBannerManager';
@@ -470,7 +471,7 @@ function AdminOrgStatsModal({ org, onClose }) {
 }
 
 function AdminOrgEditModal({ org, onSave, onClose, busy }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState({
     name: org.name || '',
     description: org.description || '',
@@ -544,7 +545,7 @@ function AdminOrgEditModal({ org, onSave, onClose, busy }) {
                  placeholder="wordt automatisch aangevuld indien leeg"
                  onChange={(e) => setForm({ ...form, slug: e.target.value })} />
           <p className="text-xs text-muted-foreground mt-1">
-            inlimbo.brussels/organisaties/<span className="font-mono">{form.slug || '...'}</span>
+            inlimbo.brussels{getLocalizedPath('organisationDetail', i18n.language, { id: form.slug || '...' })}
           </p>
         </div>
         <div>

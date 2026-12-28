@@ -7,8 +7,7 @@ import GamePlay from '@/components/game/GamePlay';
 // ProtectedRoute: het spel heeft een volledig eigen, losstaand account-
 // systeem (zie GameAuthContext) en regelt zijn eigen registratie/login-gate
 // hieronder. Taal: gewone i18next-taalkeuze met een toggle in de UI (zie
-// GamePlay -> LanguageSwitcher) — geen aparte /spel/nl en /spel/fr links
-// meer, op vraag van product (beide talen delen toch dezelfde database).
+// GamePlay -> LanguageSwitcher); de publieke URL volgt de centrale NL/FR-routing.
 function GameGate() {
   const { gameUser } = useGameAuth();
   if (gameUser === null) {

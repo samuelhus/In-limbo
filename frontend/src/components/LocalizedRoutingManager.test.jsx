@@ -100,6 +100,13 @@ describe('LocalizedRoutingManager', () => {
     expect(testI18n.language).toBe('fr');
   });
 
+  it('redirect een legacy dynamische URL met behoud van het ID', async () => {
+    const container = await renderAt('/aanbieding/abc123', 'fr');
+
+    expect(currentPath(container)).toBe('/fr/offre/abc123');
+    expect(testI18n.language).toBe('fr');
+  });
+
   it('zet de i18next-taal volgens de URL-prefix', async () => {
     const container = await renderAt('/nl/catalogus', 'fr');
 
@@ -113,6 +120,15 @@ describe('LocalizedRoutingManager', () => {
     await clickLanguage(container, 'fr');
 
     expect(currentPath(container)).toBe('/fr/catalogue?material=houd#resultaten');
+    expect(testI18n.language).toBe('fr');
+  });
+
+  it('wisselt van taal op een dynamische URL zonder ID, querystring of hash te verliezen', async () => {
+    const container = await renderAt('/nl/aanbieding/abc123?material=houd#details', 'nl');
+
+    await clickLanguage(container, 'fr');
+
+    expect(currentPath(container)).toBe('/fr/offre/abc123?material=houd#details');
     expect(testI18n.language).toBe('fr');
   });
 
@@ -132,6 +148,15 @@ describe('LocalizedRoutingManager', () => {
 
     expect(currentPath(container)).toBe('/login');
     expect(testI18n.language).toBe('fr');
+  });
+
+  it('leidt het functionele nieuwe-aanbiedingformulier niet om', async () => {
+    const container = await renderAt('/aanbieding/nieuw', 'fr');
+
+    expect(currentPath(container)).toBe('/aanbieding/nieuw');
+    await clickLanguage(container, 'nl');
+    expect(currentPath(container)).toBe('/aanbieding/nieuw');
+    expect(testI18n.language).toBe('nl');
   });
 
   it('localiseert links en programmatische navigatie', async () => {
