@@ -72,7 +72,7 @@ export default function Profiel() {
   const downloadReport = async () => {
     setReportBusy(true);
     try {
-      const lang = 'nl';
+      const lang = i18n.language?.startsWith('fr') ? 'fr' : 'nl';
       const response = await api.get('/donateur/me/stats/report', {
         params: { year: reportYear, lang },
         responseType: 'blob',

@@ -85,6 +85,7 @@ async def download_donateur_report(
     if user.get("role") != "donateur":
         raise HTTPException(403, "Enkel voor donateur-accounts")
 
+    lang = "fr" if isinstance(lang, str) and lang.lower().startswith("fr") else "nl"
     t = TRANSLATIONS.get(lang, TRANSLATIONS["nl"])
     report_name = _report_name(user)
 
@@ -128,7 +129,7 @@ async def download_donateur_report(
         page_num = 1
         y = _draw_header(c, t, year, report_name)
         y = _draw_summary_grid(c, y, t, stats)
-        y = _draw_co2_highlight(c, y, t, stats["co2_kg"])
+        y = _draw_co2_highlight(c, y, t, stats["co2_kg"], lang)
         total_holder = [target_pages]
         if checkins:
             page_num, y = _draw_checkin_detail(c, y, t, year, report_name,

@@ -8,13 +8,14 @@ from fastapi import APIRouter, Depends, Query
 
 from deps import db
 from auth import get_validated_user
+from localized_urls import get_frontend_path
 import impact as impact_calc
 
 router = APIRouter()
 
 
 @router.get("/impact/platform")
-async def platform_impact():
+async def platform_impact(lang: str = Query("nl")):
     """Platform-brede impact-cijfers (publiek, geen login nodig).
 
     Telt: platform_transfers (rechtstreekse listing-overdrachten) +
@@ -33,12 +34,12 @@ async def platform_impact():
 
     return {
         **combined,
-        "methodology": "/impact-methodologie",
+        "methodology": get_frontend_path("impactMethodologie", lang),
     }
 
 
 @router.get("/impact/platform/ytd")
-async def platform_impact_ytd():
+async def platform_impact_ytd(lang: str = Query("nl")):
     """Zelfde als /impact/platform, maar enkel sinds 1 januari van het huidige
     kalenderjaar (year-to-date) — voor de 'vandaag sinds begin van het jaar'
     live-blok op de verantwoordingspagina."""
@@ -59,13 +60,14 @@ async def platform_impact_ytd():
     return {
         **combined,
         "year": year,
-        "methodology": "/impact-methodologie",
+        "methodology": get_frontend_path("impactMethodologie", lang),
     }
 
 
 @router.get("/organisations/me/stats/impact")
 async def organisation_impact(
     year: int = Query(..., description="Kalenderjaar, bv. 2026"),
+    lang: str = Query("nl"),
     user: dict = Depends(get_validated_user),
 ):
     """Impact-cijfers voor de organisatie van de ingelogde gebruiker, over één
@@ -103,4 +105,4 @@ async def organisation_impact(
         impact_calc.summarize_nested(checkins),
         impact_calc.summarize_nested(checkouts),
     )
-    return {**combined, "year": year, "methodology": "/impact-methodologie"}
+    return {**combined, "year": year, "methodology": get_frontend_path("impactMethodologie", lang)}

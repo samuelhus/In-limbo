@@ -13,7 +13,7 @@ const CATS = [
 const MAX_PHOTOS = 10;
 
 export default function MijnOrganisatie() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const orgId = user.organisationId;
   const [org, setOrg] = useState(null);
@@ -121,7 +121,7 @@ export default function MijnOrganisatie() {
     setReportBusy(true);
     try {
       const response = await api.get('/organisations/me/stats/report', {
-        params: { year: reportYear, lang: 'nl' },
+        params: { year: reportYear, lang: i18n.language?.startsWith('fr') ? 'fr' : 'nl' },
         responseType: 'blob',
       });
       const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
