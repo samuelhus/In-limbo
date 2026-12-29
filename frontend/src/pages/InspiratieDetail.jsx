@@ -6,6 +6,7 @@ import { api, formatApiError } from '@/lib/api';
 import { formatDateNL } from './Nieuws';
 import { INSPIRATIE_CATEGORY_COLORS } from './Inspiratie';
 import Lightbox from '@/components/Lightbox';
+import { usePageMeta } from '@/components/DocumentMeta';
 import { sanitizeRichText, legacyContentToHtml, hydrateRichTextEmbeds } from '@/lib/richtext';
 
 function pickField(post, base, lang) {
@@ -34,6 +35,15 @@ export default function InspiratieDetail() {
 
   const lang = i18n.language?.startsWith('fr') ? 'fr' : 'nl';
   const content = post ? pickField(post, 'content', lang) : '';
+  const title = post ? pickField(post, 'title', lang) : '';
+  usePageMeta({
+    title,
+    description: content,
+    image: post?.photos?.[0] || post?.photo,
+    type: 'article',
+    availableLanguages: post ? ['nl', 'fr'] : [],
+    noindex: Boolean(error),
+  });
 
   useEffect(() => {
     hydrateRichTextEmbeds(contentRef.current);
@@ -56,7 +66,6 @@ export default function InspiratieDetail() {
 
   const color = INSPIRATIE_CATEGORY_COLORS[post.category] || INSPIRATIE_CATEGORY_COLORS.artikel;
   const label = t(`inspiratie.category_${post.category}`);
-  const title = pickField(post, 'title', lang);
   const gallery = post.photos && post.photos.length > 0 ? post.photos : (post.photo ? [post.photo] : []);
   const postTags = (post.tags || [])
     .map((tid) => allTags.find((tag) => tag.id === tid))

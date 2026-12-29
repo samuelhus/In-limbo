@@ -13,7 +13,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ScrollToTop from '@/components/ScrollToTop';
-import DocumentMeta from '@/components/DocumentMeta';
+import DocumentMeta, { DocumentMetaProvider } from '@/components/DocumentMeta';
 import KioskReturnButton from '@/components/kiosk/KioskReturnButton';
 import KioskIdleOverlay from '@/components/kiosk/KioskIdleOverlay';
 import LocalizedRoutingManager from '@/components/LocalizedRoutingManager';
@@ -107,6 +107,7 @@ function NotFound() {
 export default function App() {
   return (
     <BrowserRouter>
+      <DocumentMetaProvider>
       <DocumentMeta />
       <ScrollToTop />
       <AuthProvider>
@@ -310,6 +311,7 @@ export default function App() {
         </MessagesProvider>
         </ThemeProvider>
       </AuthProvider>
+      </DocumentMetaProvider>
     </BrowserRouter>
   );
 }
