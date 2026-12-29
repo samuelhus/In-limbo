@@ -17,5 +17,7 @@ Disallow: /admin
 # Individuele organisatiepagina's staan bewust niet in de sitemap (enkel de
 # /partners-overzichtspagina) — dicht dit af tegen bulkcrawling van partnerdata.
 Disallow: /organisaties/
+Disallow: /nl/organisaties/
+Disallow: /fr/organisations/
 
 Sitemap: https://www.inlimbo.brussels/sitemap.xml
