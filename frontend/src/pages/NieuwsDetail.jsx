@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
 import { CATEGORY_COLORS, formatDateNL, displayDateFor } from './Nieuws';
 import Lightbox from '@/components/Lightbox';
+import { usePageMeta } from '@/components/DocumentMeta';
 import { sanitizeRichText, legacyContentToHtml, hydrateRichTextEmbeds } from '@/lib/richtext';
 
 export default function NieuwsDetail() {
@@ -31,6 +32,16 @@ export default function NieuwsDetail() {
   const content = post
     ? (lang === 'fr' ? (post.contentFr || post.contentNl) : (post.contentNl || post.contentFr))
     : '';
+  const title = post ? (lang === 'fr' ? (post.titleFr || post.titleNl) : (post.titleNl || post.titleFr)) : '';
+  const availableLanguages = post ? (post.postType === 'nieuws' ? (post.languages || []) : ['nl', 'fr']) : [];
+  usePageMeta({
+    title,
+    description: content,
+    image: post?.photos?.[0] || post?.photo,
+    type: 'article',
+    availableLanguages,
+    noindex: Boolean(error),
+  });
 
   useEffect(() => {
     hydrateRichTextEmbeds(contentRef.current);
@@ -53,7 +64,6 @@ export default function NieuwsDetail() {
 
   const color = CATEGORY_COLORS[post.category] || CATEGORY_COLORS.nieuws;
   const label = t(`news.category_${post.category}`);
-  const title = lang === 'fr' ? (post.titleFr || post.titleNl) : (post.titleNl || post.titleFr);
   const gallery = post.photos && post.photos.length > 0 ? post.photos : (post.photo ? [post.photo] : []);
   const { date, isEventDate } = displayDateFor(post);
 

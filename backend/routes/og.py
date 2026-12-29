@@ -56,6 +56,9 @@ async def og_preview_listing(slug: str, lang: str = "nl"):
 
     lang = "fr" if isinstance(lang, str) and lang.lower().startswith("fr") else "nl"
     real_url = get_frontend_url("listingDetail", lang, id=slug)
+    alternate_lang = "nl" if lang == "fr" else "fr"
+    alternate_url = get_frontend_url("listingDetail", alternate_lang, id=slug)
+    default_url = real_url if lang == "nl" else get_frontend_url("listingDetail", "nl", id=slug)
 
     if not listing:
         # Onbestaande/verwijderde aanbieding: toon generieke site-preview
@@ -69,15 +72,19 @@ async def og_preview_listing(slug: str, lang: str = "nl"):
         photos = listing.get("photos") or []
         image = _cloudinary_thumbnail(photos[0]) if photos else DEFAULT_OG_IMAGE
 
+    robots = "noindex,nofollow" if not listing or listing.get("status") == "gearchiveerd" else "index,follow"
     title_esc = _escape(title)
     description_esc = _escape(description)
     image_esc = _escape(image)
     url_esc = _escape(real_url)
+    alternate_url_esc = _escape(alternate_url)
+    default_url_esc = _escape(default_url)
 
     html_body = f"""<!doctype html>
 <html lang="{lang}">
 <head>
 <meta charset="utf-8" />
+<meta name="robots" content="{robots}" />
 <title>{title_esc}</title>
 <meta property="og:type" content="website" />
 <meta property="og:title" content="{title_esc}" />
@@ -87,12 +94,17 @@ async def og_preview_listing(slug: str, lang: str = "nl"):
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="{url_esc}" />
 <meta property="og:site_name" content="in—limbo" />
+<meta property="og:locale" content="{lang}_BE" />
+<meta property="og:locale:alternate" content="{alternate_lang}_BE" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{title_esc}" />
 <meta name="twitter:description" content="{description_esc}" />
 <meta name="twitter:image" content="{image_esc}" />
 <meta http-equiv="refresh" content="0; url={url_esc}" />
 <link rel="canonical" href="{url_esc}" />
+<link rel="alternate" hreflang="{lang}-BE" href="{url_esc}" />
+<link rel="alternate" hreflang="{alternate_lang}-BE" href="{alternate_url_esc}" />
+<link rel="alternate" hreflang="x-default" href="{default_url_esc}" />
 </head>
 <body>
 <p>Doorverwijzen naar <a href="{url_esc}">{title_esc}</a>...</p>

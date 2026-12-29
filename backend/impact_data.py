@@ -3,9 +3,10 @@ from __future__ import annotations
 from fastapi import HTTPException
 
 import impact as impact_calc
+from localized_urls import get_frontend_path
 
 
-async def load_organisation_impact(db, org_id: str, year: int | None = None):
+async def load_organisation_impact(db, org_id: str, year: int | None = None, lang: str = "nl"):
     org = await db.organisations.find_one({"$or": [{"id": org_id}, {"slug": org_id}]})
     if not org or org.get("status") not in ("active", "inactive"):
         raise HTTPException(404, "Organisatie niet gevonden")
@@ -40,4 +41,4 @@ async def load_organisation_impact(db, org_id: str, year: int | None = None):
         impact_calc.summarize_nested(checkins),
         impact_calc.summarize_nested(checkouts),
     )
-    return org, {**combined, "year": year, "methodology": "/impact-methodologie"}
+    return org, {**combined, "year": year, "methodology": get_frontend_path("impactMethodologie", lang)}

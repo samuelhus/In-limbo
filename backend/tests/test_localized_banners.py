@@ -3,7 +3,7 @@ import asyncio
 from routes import banners as banner_routes
 
 
-async def fake_load_banner(_org_id, _year):
+async def fake_load_banner(_org_id, _year, _lang="nl"):
     return (
         {"id": "org1", "slug": "org 1", "name": "Test Org"},
         {"totalCo2Kg": 12.35},

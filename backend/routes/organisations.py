@@ -17,7 +17,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 from deps import db, now_iso, strip_mongo, limiter
 from models import OrgUpdate
 from auth import get_validated_user, get_admin_user
-from notifications import FRONTEND_URL
+from localized_urls import get_frontend_url
 from impact_data import load_organisation_impact
 from certificates import load_report_data, summarize_report_data, create_certificate, draw_certificate_page
 
@@ -347,7 +347,7 @@ def _draw_summary_grid(c: rl_canvas.Canvas, y: float, t: dict, stats: dict) -> f
     return y - 2 * cell_h - 8 * mm
 
 
-def _draw_co2_highlight(c: rl_canvas.Canvas, y: float, t: dict, co2_kg: float) -> float:
+def _draw_co2_highlight(c: rl_canvas.Canvas, y: float, t: dict, co2_kg: float, lang: str) -> float:
     """Highlighted single-line CO2 figure, mint background band, clickable
     link to the methodology page. Returns new y-cursor."""
     band_h = 16 * mm
@@ -366,7 +366,7 @@ def _draw_co2_highlight(c: rl_canvas.Canvas, y: float, t: dict, co2_kg: float) -
     link_x = A4_W - MARGIN_X - 5 * mm - c.stringWidth(link_label, "Helvetica-Oblique", 8)
     c.drawString(link_x, band_y + 9 * mm, link_label)
 
-    methodology_url = f"{FRONTEND_URL}/impact-methodologie"
+    methodology_url = get_frontend_url("impactMethodologie", lang)
     url_display = methodology_url.replace("https://", "").replace("http://", "")
     c.setFont("Helvetica-Oblique", 7)
     url_x = A4_W - MARGIN_X - 5 * mm - c.stringWidth(url_display, "Helvetica-Oblique", 7)
@@ -528,9 +528,11 @@ def _draw_transfer_detail(
 
 
 @router.get("/organisations/{org_id}/stats/impact")
-async def public_organisation_impact(org_id: str, year: int | None = Query(None)):
+async def public_organisation_impact(
+    org_id: str, year: int | None = Query(None), lang: str = Query("nl"),
+):
     """Publieke impact-cijfers voor een organisatie, eventueel per kalenderjaar."""
-    _org, impact = await load_organisation_impact(db, org_id, year)
+    _org, impact = await load_organisation_impact(db, org_id, year, lang)
     return impact
 
 
@@ -561,6 +563,7 @@ async def org_available_years(user: dict = Depends(get_validated_user)):
 
 
 async def _generate_org_report(org_id: str, year: int, lang: str):
+    lang = "fr" if isinstance(lang, str) and lang.lower().startswith("fr") else "nl"
     org = await db.organisations.find_one({"id": org_id})
     if not org:
         raise HTTPException(404, "Organisatie niet gevonden")
@@ -610,7 +613,7 @@ async def _generate_org_report(org_id: str, year: int, lang: str):
         page_num = 1
         y = _draw_header(c, t, year, org["name"])
         y = _draw_summary_grid(c, y, t, stats)
-        y = _draw_co2_highlight(c, y, t, stats["co2_kg"])
+        y = _draw_co2_highlight(c, y, t, stats["co2_kg"], lang)
         total_holder = [target_pages]
         if checkins:
             page_num, y = _draw_checkin_detail(c, y, t, year, org["name"],

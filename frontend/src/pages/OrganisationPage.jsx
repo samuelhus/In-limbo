@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import StatusBadge from '@/components/StatusBadge';
 import { cloudinaryThumb } from '@/lib/cloudinary';
 import Lightbox from '@/components/Lightbox';
+import { usePageMeta } from '@/components/DocumentMeta';
 
 export default function OrganisationPage() {
   const { t, i18n } = useTranslation();
@@ -23,6 +24,13 @@ export default function OrganisationPage() {
   const description = frLang
     ? (org?.descriptionFr || org?.description)
     : (org?.description || org?.descriptionFr);
+  usePageMeta({
+    title: org ? org.name : '',
+    description,
+    image: org?.photos?.[0],
+    availableLanguages: org ? ['nl', 'fr'] : [],
+    noindex: org === false,
+  });
 
   useEffect(() => {
     // Reset bij elke org-wissel (bv. via een link van org A naar org B, zonder

@@ -12,7 +12,7 @@ from deps import db, now_iso, strip_mongo, anonymize_user, slugify, generate_uni
 from models import AdminDecision, AdminUserUpdate, AdminOrgUpdate, EmailTemplateUpdate
 from auth import get_admin_user
 from localized_urls import get_frontend_url
-from notifications import maybe_send_email, render_email, FRONTEND_URL, pick_lang
+from notifications import maybe_send_email, render_email, pick_lang
 from reports import enrich_listing_report_contacts
 from tasks import archive_expired_listings, mark_inactive_orgs
 from email_templates import build_email, list_templates, reset_template, save_template
@@ -77,7 +77,7 @@ async def admin_decide_user(
                     "Merci de contribuer à un secteur culturel circulaire à Bruxelles.",
                 ],
                 "cta_text": "Accéder à la plateforme →",
-                "cta_url": f"{FRONTEND_URL}/catalogus",
+                "cta_url": get_frontend_url("catalogus", lang),
             }
         else:
             fallback = {
@@ -89,7 +89,7 @@ async def admin_decide_user(
                     "Bedankt om mee te bouwen aan een circulaire culturele sector in Brussel.",
                 ],
                 "cta_text": "Ga naar het platform →",
-                "cta_url": f"{FRONTEND_URL}/catalogus",
+                "cta_url": get_frontend_url("catalogus", lang),
             }
         html, subject = await build_email(
             "account_validated", lang, {"first": first}, db, fallback,

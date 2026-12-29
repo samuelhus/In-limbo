@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import ApplyModal from '@/components/ApplyModal';
 import ShareButton from '@/components/ShareButton';
 import ReportListingModal from '@/components/ReportListingModal';
+import { usePageMeta } from '@/components/DocumentMeta';
 
 const APP_STATUS_KEYS = {
   open: 'listing.status_open',
@@ -28,6 +29,13 @@ export default function ListingDetail() {
   const [applyOpen, setApplyOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportDone, setReportDone] = useState(false);
+  usePageMeta({
+    title: item ? item.title : '',
+    description: item ? item.description : '',
+    image: item?.photos?.[0],
+    availableLanguages: item ? ['nl', 'fr'] : [],
+    noindex: item === false || item?.status === 'gearchiveerd',
+  });
 
   // Herbruikbare refresh (na een geslaagde aanvraag, of wijzigingen vanuit
   // OwnerPanel) — bewust zonder reset/cancellation-guard: dit is een gerichte

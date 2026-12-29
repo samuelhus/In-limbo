@@ -17,8 +17,8 @@ from impact_data import load_organisation_impact
 router = APIRouter()
 
 
-async def _load_banner(org_id: str, year: int | None):
-    org, impact = await load_organisation_impact(db, org_id, year)
+async def _load_banner(org_id: str, year: int | None, lang: str = "nl"):
+    org, impact = await load_organisation_impact(db, org_id, year, lang)
     impact = {**impact, "totalCo2Kg": round(float(impact["totalCo2Kg"]), 2)}
     token = create_banner_token(org["id"], year, impact["totalCo2Kg"])
     verification_url = f"{FRONTEND_URL}/banner-verificatie/{token}"
@@ -36,7 +36,7 @@ async def impact_banner_html(
     lang: str = Query("nl"),
 ):
     lang = _language(lang)
-    org, _impact, _verification_url = await _load_banner(org_id, year)
+    org, _impact, _verification_url = await _load_banner(org_id, year, lang)
     query = urlencode({**({"year": year} if year is not None else {}), "lang": lang, "variant": "embedded"})
     org_url = get_frontend_url("organisationDetail", lang, id=org.get("slug") or org["id"])
     site_url = get_frontend_url("home", lang)
@@ -75,7 +75,7 @@ async def impact_banner_svg(
     lang = _language(lang)
     if variant not in ("embedded", "static"):
         raise HTTPException(422, "Onbekende bannervariant")
-    org, impact, verification_url = await _load_banner(org_id, year)
+    org, impact, verification_url = await _load_banner(org_id, year, lang)
     svg = render_banner_svg(
         organisation=org["name"],
         year=year,

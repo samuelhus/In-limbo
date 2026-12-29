@@ -1,48 +1,211 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<?xml version='1.0' encoding='utf-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://www.inlimbo.brussels/</loc>
+    <loc>https://www.inlimbo.brussels/nl</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/catalogus</loc>
+    <loc>https://www.inlimbo.brussels/fr</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/catalogus</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/catalogus" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/catalogue" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/catalogus" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/over-ons</loc>
+    <loc>https://www.inlimbo.brussels/fr/catalogue</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/catalogus" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/catalogue" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/catalogus" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/over-ons</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/over-ons" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/a-propos" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/over-ons" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/partners</loc>
+    <loc>https://www.inlimbo.brussels/fr/a-propos</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/over-ons" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/a-propos" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/over-ons" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/contact</loc>
+    <loc>https://www.inlimbo.brussels/nl/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/contact" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/contact" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/nieuws</loc>
+    <loc>https://www.inlimbo.brussels/fr/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/contact" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/contact" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/partners</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/partners" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/partenaires" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/partners" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/fr/partenaires</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/partners" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/partenaires" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/partners" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/nieuws</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/nieuws" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/actualites" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/nieuws" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/inspiratie</loc>
+    <loc>https://www.inlimbo.brussels/fr/actualites</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/nieuws" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/actualites" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/nieuws" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/impact-methodologie</loc>
+    <loc>https://www.inlimbo.brussels/nl/inspiratie</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/inspiratie" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/inspiration" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/inspiratie" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/fr/inspiration</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/inspiratie" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/inspiration" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/inspiratie" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/praktische-info</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/praktische-info" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/infos-pratiques" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/praktische-info" />
   </url>
   <url>
-    <loc>https://www.inlimbo.brussels/voorwaarden</loc>
+    <loc>https://www.inlimbo.brussels/fr/infos-pratiques</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/praktische-info" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/infos-pratiques" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/praktische-info" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/vrije-bijdrage</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/vrije-bijdrage" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/prix-libre" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/vrije-bijdrage" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/fr/prix-libre</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/vrije-bijdrage" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/prix-libre" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/vrije-bijdrage" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/impact-methodologie</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/impact-methodologie" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/methodologie-impact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/impact-methodologie" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/fr/methodologie-impact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/impact-methodologie" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/methodologie-impact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/impact-methodologie" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/spel</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/spel" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/jeu" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/spel" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/fr/jeu</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/spel" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/jeu" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/spel" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/voorwaarden</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/voorwaarden" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/conditions" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/voorwaarden" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/fr/conditions</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/voorwaarden" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/conditions" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/voorwaarden" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/nl/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/confidentialite" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/privacy" />
+  </url>
+  <url>
+    <loc>https://www.inlimbo.brussels/fr/confidentialite</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://www.inlimbo.brussels/nl/privacy" />
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://www.inlimbo.brussels/fr/confidentialite" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.inlimbo.brussels/nl/privacy" />
   </url>
 </urlset>

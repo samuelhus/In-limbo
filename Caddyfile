@@ -7,9 +7,13 @@ inlimbo.brussels, www.inlimbo.brussels {
         rewrite * /api/og/aanbieding/{re.og_slug.4}?lang={re.og_slug.2}
         reverse_proxy backend:8000
     }
+    handle /sitemap.xml {
+        rewrite * /api/sitemap.xml
+        reverse_proxy backend:8000
+    }
 
     # Overig verkeer loopt via de Anubis anti-bot-muur (docker-compose: anubis),
-    # die verder proxyt naar de frontend. OG-bots blijven hierboven uitgezonderd.
+    # die verder proxyt naar de frontend. OG-bots en de sitemap blijven hierboven uitgezonderd.
     reverse_proxy anubis:8923
 }
 ntfy.inlimbo.brussels {
