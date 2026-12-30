@@ -16,6 +16,8 @@ def _serialize_address(doc: dict) -> dict:
         "id": doc["id"],
         "name": doc["name"],
         "address": doc["address"],
+        "attention": doc.get("attention") or "",
+        "abbreviation": doc.get("abbreviation") or "",
         "createdAt": doc["createdAt"],
     }
     if doc.get("updatedAt"):
@@ -48,6 +50,8 @@ async def create_admin_address(
         "id": str(uuid.uuid4()),
         "name": body.name,
         "address": body.address,
+        "attention": body.attention,
+        "abbreviation": body.abbreviation,
         "createdAt": now_iso(),
     }
     await db.admin_addresses.insert_one(doc)

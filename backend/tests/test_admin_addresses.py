@@ -88,11 +88,15 @@ def test_admin_address_crud_and_search(address_client):
     first_response = client.post("/api/admin/addresses", json={
         "name": "Zeta",
         "address": "Straat 1\n1000 Brussel",
+        "attention": "Mevrouw Janssens",
+        "abbreviation": "Z",
     })
     assert first_response.status_code == 200
     first = first_response.json()
     assert first["id"]
     assert first["createdAt"]
+    assert first["attention"] == "Mevrouw Janssens"
+    assert first["abbreviation"] == "Z"
     assert "updatedAt" not in first
 
     second_response = client.post("/api/admin/addresses", json={
@@ -101,6 +105,8 @@ def test_admin_address_crud_and_search(address_client):
     })
     assert second_response.status_code == 200
     second = second_response.json()
+    assert second["attention"] == ""
+    assert second["abbreviation"] == ""
 
     response = client.get("/api/admin/addresses")
     assert response.status_code == 200
@@ -119,14 +125,26 @@ def test_admin_address_crud_and_search(address_client):
     response = client.patch(f"/api/admin/addresses/{first['id']}", json={
         "name": "Zeta aangepast",
         "address": "Nieuwe straat 3\n1080 Brussel",
+        "attention": "Dhr. Peeters",
+        "abbreviation": "ZA",
     })
     assert response.status_code == 200
     assert response.json()["name"] == "Zeta aangepast"
     assert response.json()["address"] == "Nieuwe straat 3\n1080 Brussel"
+    assert response.json()["attention"] == "Dhr. Peeters"
+    assert response.json()["abbreviation"] == "ZA"
     assert response.json()["updatedAt"]
 
     response = client.get("/api/admin/addresses", params={"q": "1080"})
     assert [item["id"] for item in response.json()] == [first["id"]]
+
+    response = client.patch(f"/api/admin/addresses/{first['id']}", json={
+        "attention": "",
+        "abbreviation": "",
+    })
+    assert response.status_code == 200
+    assert response.json()["attention"] == ""
+    assert response.json()["abbreviation"] == ""
 
     assert client.delete(f"/api/admin/addresses/{second['id']}").status_code == 200
     assert client.delete(f"/api/admin/addresses/{second['id']}").status_code == 404
@@ -134,10 +152,32 @@ def test_admin_address_crud_and_search(address_client):
     assert [item["id"] for item in response.json()] == [first["id"]]
 
 
+def test_admin_address_legacy_doc_defaults_to_empty_metadata(address_client):
+    client, collection = address_client
+    collection.docs.append({
+        "id": "legacy-id",
+        "name": "Bestaand adres",
+        "address": "Oude straat 1\n1000 Brussel",
+        "createdAt": "2026-01-01T00:00:00+00:00",
+    })
+
+    response = client.get("/api/admin/addresses")
+
+    assert response.status_code == 200
+    assert response.json()[0]["attention"] == ""
+    assert response.json()[0]["abbreviation"] == ""
+
+
 def test_admin_address_validation_and_not_found(address_client):
     client, _ = address_client
     assert client.post("/api/admin/addresses", json={"name": " ", "address": "Adres"}).status_code == 422
     assert client.post("/api/admin/addresses", json={"name": "Naam", "address": ""}).status_code == 422
+    assert client.post("/api/admin/addresses", json={
+        "name": "Naam", "address": "Adres", "attention": "x" * 201,
+    }).status_code == 422
+    assert client.post("/api/admin/addresses", json={
+        "name": "Naam", "address": "Adres", "abbreviation": "x" * 51,
+    }).status_code == 422
     assert client.patch("/api/admin/addresses/onbekend", json={"name": "Naam"}).status_code == 404
     assert client.delete("/api/admin/addresses/onbekend").status_code == 404
 

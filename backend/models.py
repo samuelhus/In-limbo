@@ -671,12 +671,16 @@ class AdminAddressCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(..., min_length=1, max_length=200)
     address: str = Field(..., min_length=1, max_length=2000)
+    attention: str = Field("", max_length=200)
+    abbreviation: str = Field("", max_length=50)
 
 
 class AdminAddressUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     address: Optional[str] = Field(None, min_length=1, max_length=2000)
+    attention: Optional[str] = Field(None, max_length=200)
+    abbreviation: Optional[str] = Field(None, max_length=50)
 
 
 # ---------- Organisatie-CRM (admin-only) ----------
