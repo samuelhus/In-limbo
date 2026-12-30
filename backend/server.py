@@ -55,6 +55,7 @@ from routes.news import router as news_router
 from routes.checkout import router as checkout_router
 from routes.checkin import router as checkin_router
 from routes.admin import router as admin_router
+from routes.addresses import router as addresses_router
 from routes.contact import router as contact_router
 from routes.impact import router as impact_router
 from certificates import router as certificates_router
@@ -294,6 +295,7 @@ api.include_router(news_router)
 api.include_router(checkout_router)
 api.include_router(checkin_router)
 api.include_router(admin_router)
+api.include_router(addresses_router)
 api.include_router(contact_router)
 api.include_router(impact_router)
 api.include_router(certificates_router)

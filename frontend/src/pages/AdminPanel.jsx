@@ -8,6 +8,7 @@ import AdminTransacties from './admin/AdminTransacties';
 import Statistieken from './admin/Statistieken';
 import AdminGebruikers from './admin/AdminGebruikers';
 import AdminOrganisaties from './admin/AdminOrganisaties';
+import AdminAdressen from './admin/AdminAdressen';
 import AdminZoekertjes from './admin/AdminZoekertjes';
 import AdminGame from './admin/AdminGame';
 import AdminMeldingen from './admin/AdminMeldingen';
@@ -23,6 +24,7 @@ const SECTIONS = [
   { key: 'validatie', label: 'Validatie' },
   { key: 'gebruikers', label: 'Gebruikers' },
   { key: 'organisaties', label: 'Organisaties' },
+  { key: 'adressen', labelKey: 'adminAddresses.title' },
   { key: 'nieuws', label: 'Nieuws' },
   { key: 'zoekertjes', label: 'Zoekertjes' },
   { key: 'spel', label: 'Schat of Schroot' },
@@ -60,6 +62,7 @@ export default function AdminPanel() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedSection = searchParams.get('tab');
   const section = SECTIONS.some((s) => s.key === requestedSection) ? requestedSection : 'validatie';
+  const sectionTitle = section === 'adressen' ? t('adminAddresses.title') : SECTION_TITLES[section];
   const setSection = (key) => setSearchParams(key === 'validatie' ? {} : { tab: key });
   const [queue, setQueue] = useState(null);
   const [err, setErr] = useState('');
@@ -174,7 +177,7 @@ export default function AdminPanel() {
               className={sidebarItemClass(s.key)}
               data-testid={`admin-nav-${s.key}`}
             >
-              {s.label}
+              {s.labelKey ? t(s.labelKey) : s.label}
               {s.key === 'meldingen' && openReportsCount > 0 && (
                 <span
                   className="ml-2 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-600 rounded-full"
@@ -197,7 +200,7 @@ export default function AdminPanel() {
             className={mobileTabClass(s.key)}
             data-testid={`admin-mobile-nav-${s.key}`}
           >
-            {s.label}
+            {s.labelKey ? t(s.labelKey) : s.label}
             {s.key === 'meldingen' && openReportsCount > 0 && (
               <span
                 className="ml-2 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-600 rounded-full"
@@ -214,8 +217,8 @@ export default function AdminPanel() {
       <div className="flex-1 px-4 sm:px-6 md:px-8 py-12" data-testid={`admin-section-${section}`}>
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
-            <p className="overline">Admin · {SECTION_TITLES[section]}</p>
-            <h1 className="mt-2 text-4xl font-bold tracking-tight">{SECTION_TITLES[section]}</h1>
+            <p className="overline">Admin · {sectionTitle}</p>
+            <h1 className="mt-2 text-4xl font-bold tracking-tight">{sectionTitle}</h1>
             {section === 'spel' && (
               <Link
                 to="/spel"
@@ -374,6 +377,8 @@ export default function AdminPanel() {
         {section === 'gebruikers' && <AdminGebruikers />}
 
         {section === 'organisaties' && <AdminOrganisaties />}
+
+        {section === 'adressen' && <AdminAdressen />}
 
         {section === 'nieuws' && <AdminNieuws />}
 
