@@ -41,6 +41,20 @@
     "not_found_title": "Perdu dans les limbes.",
     "not_found_body": "Cette page n'existe pas."
   },
+  "adminAddresses": {
+    "title": "Adresses",
+    "description": "Gérez des noms et adresses indépendants pour les cartes postales. Cette liste n’est pas liée aux profils des organisations.",
+    "add": "Ajouter une adresse",
+    "addTitle": "Nouvelle adresse",
+    "editTitle": "Modifier l’adresse",
+    "nameLabel": "Nom",
+    "addressLabel": "Adresse",
+    "addressPlaceholder": "Rue et numéro\nCode postal et commune",
+    "searchPlaceholder": "Rechercher par nom ou adresse...",
+    "empty": "Aucune adresse. Ajoutez la première adresse.",
+    "noResults": "Aucune adresse trouvée.",
+    "confirmDelete": "Supprimer l’adresse de « {{name}} » ?"
+  },
   "nav": {
     "catalogus": "Catalogue",
     "news": "Actualités",

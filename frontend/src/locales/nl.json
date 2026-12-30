@@ -41,6 +41,20 @@
     "not_found_title": "Verloren in limbo.",
     "not_found_body": "Deze pagina bestaat niet."
   },
+  "adminAddresses": {
+    "title": "Adressen",
+    "description": "Beheer zelfstandige naam- en adresgegevens voor postkaartjes. Deze lijst is niet gekoppeld aan organisatieprofielen.",
+    "add": "Adres toevoegen",
+    "addTitle": "Nieuw adres",
+    "editTitle": "Adres bewerken",
+    "nameLabel": "Naam",
+    "addressLabel": "Adres",
+    "addressPlaceholder": "Straat en nummer\nPostcode en gemeente",
+    "searchPlaceholder": "Zoek op naam of adres...",
+    "empty": "Nog geen adressen. Voeg het eerste adres toe.",
+    "noResults": "Geen adressen gevonden.",
+    "confirmDelete": "Adres voor \"{{name}}\" verwijderen?"
+  },
   "nav": {
     "catalogus": "Catalogus",
     "news": "Nieuws",

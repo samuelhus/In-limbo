@@ -667,6 +667,18 @@ class AdminOrgUpdate(BaseModel):
     tags: Optional[List[str]] = Field(None, max_length=50)
 
 
+class AdminAddressCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(..., min_length=1, max_length=200)
+    address: str = Field(..., min_length=1, max_length=2000)
+
+
+class AdminAddressUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: Optional[str] = Field(None, min_length=1, max_length=200)
+    address: Optional[str] = Field(None, min_length=1, max_length=2000)
+
+
 # ---------- Organisatie-CRM (admin-only) ----------
 # Tags: losstaande collectie 'orgTags' met enkel een NL-naam — bewust niet
 # dezelfde tags als nieuws/inspiratie, want deze zijn niet publiek.
