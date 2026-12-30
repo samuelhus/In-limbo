@@ -74,7 +74,7 @@ export default function AdminAdressen() {
           data-testid="admin-adressen-search"
         />
         <button
-          onClick={() => setEditor({ name: '', address: '' })}
+          onClick={() => setEditor({ name: '', address: '', attention: '', abbreviation: '' })}
           className="btn-primary sm:ml-auto"
           data-testid="admin-adres-add"
         >
@@ -87,19 +87,44 @@ export default function AdminAdressen() {
         <p className="py-8 text-muted-foreground text-sm">{t('common.loading')}</p>
       ) : (
         <div className="divide-y divide-border border-y border-border">
+          {addresses.length > 0 && (
+            <div className="hidden lg:grid grid-cols-12 gap-4 py-3" data-testid="admin-adressen-header">
+              <p className="lg:col-span-3 overline">{t('adminAddresses.nameLabel')}</p>
+              <p className="lg:col-span-2 overline" data-testid="admin-adres-column-attention">
+                {t('adminAddresses.attentionLabel')}
+              </p>
+              <p className="lg:col-span-2 overline" data-testid="admin-adres-column-abbreviation">
+                {t('adminAddresses.abbreviationLabel')}
+              </p>
+              <p className="lg:col-span-3 overline">{t('adminAddresses.addressLabel')}</p>
+              <p className="lg:col-span-2 overline text-right">{t('adminAddresses.actionsLabel')}</p>
+            </div>
+          )}
           {addresses.map((address) => (
             <div
               key={address.id}
-              className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
+              className="py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
               data-testid={`admin-adres-row-${address.id}`}
             >
-              <div className="md:col-span-4">
+              <div className="lg:col-span-3">
                 <p className="font-medium">{address.name}</p>
               </div>
-              <p className="md:col-span-5 text-sm text-foreground/80 whitespace-pre-line">
+              <div className="lg:col-span-2">
+                <p className="overline lg:hidden">{t('adminAddresses.attentionLabel')}</p>
+                <p className="text-sm text-foreground/80" data-testid={`admin-adres-attention-${address.id}`}>
+                  {address.attention || '—'}
+                </p>
+              </div>
+              <div className="lg:col-span-2">
+                <p className="overline lg:hidden">{t('adminAddresses.abbreviationLabel')}</p>
+                <p className="text-sm text-foreground/80" data-testid={`admin-adres-abbreviation-${address.id}`}>
+                  {address.abbreviation || '—'}
+                </p>
+              </div>
+              <p className="lg:col-span-3 text-sm text-foreground/80 whitespace-pre-line">
                 {address.address}
               </p>
-              <div className="md:col-span-3 flex gap-2 md:justify-end">
+              <div className="lg:col-span-2 flex flex-wrap gap-2 lg:justify-end">
                 <button
                   onClick={() => setEditor(address)}
                   disabled={busy}
@@ -141,13 +166,18 @@ export default function AdminAdressen() {
 
 function AdminAddressModal({ editor, busy, onSave, onClose }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ name: editor.name || '', address: editor.address || '' });
+  const [form, setForm] = useState({
+    name: editor.name || '',
+    address: editor.address || '',
+    attention: editor.attention || '',
+    abbreviation: editor.abbreviation || '',
+  });
   const valid = form.name.trim() && form.address.trim();
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-testid="admin-adres-modal">
       <form
-        className="bg-background border border-border p-8 w-full max-w-md space-y-4"
+        className="bg-background border border-border p-8 w-full max-w-md space-y-4 max-h-[90vh] overflow-y-auto"
         onSubmit={(e) => { e.preventDefault(); if (valid && !busy) onSave(form); }}
       >
         <h2 className="text-xl font-bold">
@@ -166,6 +196,32 @@ function AdminAddressModal({ editor, busy, onSave, onClose }) {
             required
             autoFocus
             data-testid="admin-adres-name-input"
+          />
+        </div>
+        <div>
+          <label className="label-overline" htmlFor="admin-address-attention">
+            {t('adminAddresses.attentionLabel')}
+          </label>
+          <input
+            id="admin-address-attention"
+            className="input-flat w-full"
+            value={form.attention}
+            onChange={(e) => setForm({ ...form, attention: e.target.value })}
+            maxLength={200}
+            data-testid="admin-adres-attention-input"
+          />
+        </div>
+        <div>
+          <label className="label-overline" htmlFor="admin-address-abbreviation">
+            {t('adminAddresses.abbreviationLabel')}
+          </label>
+          <input
+            id="admin-address-abbreviation"
+            className="input-flat w-full"
+            value={form.abbreviation}
+            onChange={(e) => setForm({ ...form, abbreviation: e.target.value })}
+            maxLength={50}
+            data-testid="admin-adres-abbreviation-input"
           />
         </div>
         <div>
