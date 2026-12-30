@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, formatApiError } from '@/lib/api';
 
@@ -164,8 +164,11 @@ export default function AdminAdressen() {
   );
 }
 
-function AdminAddressModal({ editor, busy, onSave, onClose }) {
+export function AdminAddressModal({ editor, busy, onSave, onClose }) {
   const { t } = useTranslation();
+  const attentionRef = useRef(null);
+  const abbreviationRef = useRef(null);
+  const addressRef = useRef(null);
   const [form, setForm] = useState({
     name: editor.name || '',
     address: editor.address || '',
@@ -174,15 +177,27 @@ function AdminAddressModal({ editor, busy, onSave, onClose }) {
   });
   const valid = form.name.trim() && form.address.trim();
 
+  const submit = () => {
+    if (valid && !busy) onSave(form);
+  };
+
+  const handleEnter = (e, action) => {
+    if (e.key !== 'Enter') return;
+    if (e.target.tagName === 'TEXTAREA' && e.shiftKey) return;
+    e.preventDefault();
+    action();
+  };
+
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" data-testid="admin-adres-modal">
       <form
         className="bg-background border border-border p-8 w-full max-w-md space-y-4 max-h-[90vh] overflow-y-auto"
-        onSubmit={(e) => { e.preventDefault(); if (valid && !busy) onSave(form); }}
+        onSubmit={(e) => { e.preventDefault(); submit(); }}
       >
         <h2 className="text-xl font-bold">
           {editor.id ? t('adminAddresses.editTitle') : t('adminAddresses.addTitle')}
         </h2>
+        <p className="text-xs text-muted-foreground">{t('adminAddresses.enterHint')}</p>
         <div>
           <label className="label-overline" htmlFor="admin-address-name">
             {t('adminAddresses.nameLabel')}
@@ -192,6 +207,7 @@ function AdminAddressModal({ editor, busy, onSave, onClose }) {
             className="input-flat w-full"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
+            onKeyDown={(e) => handleEnter(e, () => attentionRef.current?.focus())}
             maxLength={200}
             required
             autoFocus
@@ -204,9 +220,11 @@ function AdminAddressModal({ editor, busy, onSave, onClose }) {
           </label>
           <input
             id="admin-address-attention"
+            ref={attentionRef}
             className="input-flat w-full"
             value={form.attention}
             onChange={(e) => setForm({ ...form, attention: e.target.value })}
+            onKeyDown={(e) => handleEnter(e, () => abbreviationRef.current?.focus())}
             maxLength={200}
             data-testid="admin-adres-attention-input"
           />
@@ -217,9 +235,11 @@ function AdminAddressModal({ editor, busy, onSave, onClose }) {
           </label>
           <input
             id="admin-address-abbreviation"
+            ref={abbreviationRef}
             className="input-flat w-full"
             value={form.abbreviation}
             onChange={(e) => setForm({ ...form, abbreviation: e.target.value })}
+            onKeyDown={(e) => handleEnter(e, () => addressRef.current?.focus())}
             maxLength={50}
             data-testid="admin-adres-abbreviation-input"
           />
@@ -230,10 +250,12 @@ function AdminAddressModal({ editor, busy, onSave, onClose }) {
           </label>
           <textarea
             id="admin-address-address"
+            ref={addressRef}
             className="input-flat w-full"
             rows={4}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
+            onKeyDown={(e) => handleEnter(e, submit)}
             placeholder={t('adminAddresses.addressPlaceholder')}
             maxLength={2000}
             required
