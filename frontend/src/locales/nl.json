@@ -53,6 +53,7 @@
     "actionsLabel": "Acties",
     "addressLabel": "Adres",
     "addressPlaceholder": "Straat en nummer\nPostcode en gemeente",
+    "enterHint": "Enter gaat naar het volgende veld en slaat in het adresveld op. Shift+Enter maakt daar een nieuwe regel.",
     "searchPlaceholder": "Zoek op naam of adres...",
     "empty": "Nog geen adressen. Voeg het eerste adres toe.",
     "noResults": "Geen adressen gevonden.",

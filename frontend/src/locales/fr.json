@@ -53,6 +53,7 @@
     "actionsLabel": "Actions",
     "addressLabel": "Adresse",
     "addressPlaceholder": "Rue et numéro\nCode postal et commune",
+    "enterHint": "Entrée passe au champ suivant et enregistre depuis le champ d’adresse. Maj+Entrée y ajoute une nouvelle ligne.",
     "searchPlaceholder": "Rechercher par nom ou adresse...",
     "empty": "Aucune adresse. Ajoutez la première adresse.",
     "noResults": "Aucune adresse trouvée.",
